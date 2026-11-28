@@ -1,0 +1,27 @@
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Секреты и локальная конфигурация
+.env
+.env.*
+!.env.example
+
+# Python и Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+media/
+staticfiles/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Служебные каталоги
+.cache/
+tmp/

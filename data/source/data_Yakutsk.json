@@ -1,0 +1,65 @@
+{
+  "city": "Городской округ «Город Якутск»",
+  "districts": [
+    {
+      "value": "avtodorozhny",
+      "label": "Автодорожный округ"
+    },
+    {
+      "value": "gagarinsky",
+      "label": "Гагаринский округ"
+    },
+    {
+      "value": "gubinsky",
+      "label": "Губинский округ"
+    },
+    {
+      "value": "oktyabrsky",
+      "label": "Октябрьский округ"
+    },
+    {
+      "value": "promyshlenny",
+      "label": "Промышленный округ"
+    },
+    {
+      "value": "saisarsky",
+      "label": "Сайсарский округ"
+    },
+    {
+      "value": "stroitelny",
+      "label": "Строительный округ"
+    },
+    {
+      "value": "tsentralny",
+      "label": "Центральный округ"
+    },
+    {
+      "value": "kangalassy",
+      "label": "Микрорайон Кангалассы"
+    },
+    {
+      "value": "markha",
+      "label": "Микрорайон Марха"
+    },
+    {
+      "value": "magan",
+      "label": "Село Маган"
+    },
+    {
+      "value": "prigorodny",
+      "label": "Село Пригородный"
+    },
+    {
+      "value": "tabaga",
+      "label": "Село Табага"
+    },
+    {
+      "value": "tulagino-kildyamsky",
+      "label": "Тулагино-Кильдямский наслег"
+    },
+    {
+      "value": "khatassky",
+      "label": "Хатасский наслег"
+    }
+  ]
+}
