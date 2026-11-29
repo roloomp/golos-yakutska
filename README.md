@@ -31,4 +31,13 @@
 Инициализировать Django-проект, подключить PostgreSQL, описать запуск одной командой (этап 0 в [docs/roadmap.md](docs/roadmap.md)). Нерешённые детали стека в [docs/open-questions.md](docs/open-questions.md).
 
 ## Запуск
-TODO: появится после инициализации проекта. Команды не придуманы заранее, их нужно внести сюда и в `AGENTS.md`.
+Нужен Docker Desktop (на Windows с WSL 2).
+
+**База данных (локально, в Docker):**
+1. Скопируйте `.env.example` в `.env` и задайте `POSTGRES_PASSWORD`. Если порт 5432 занят, поменяйте `POSTGRES_PORT`.
+2. Запуск: `docker compose up -d db`. Проверка: `docker compose ps`, у службы `db` должен появиться статус `healthy`.
+3. Остановка: `docker compose down`. Полный сброс данных: `docker compose down -v`.
+
+Решение и причины: [docs/adr/0002-local-postgres-docker.md](docs/adr/0002-local-postgres-docker.md).
+
+**Django и тесты:** TODO: проекта ещё нет, команды не придуманы заранее. Когда появятся, внести сюда и в `AGENTS.md`.
