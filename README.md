@@ -28,7 +28,7 @@
 Регистрация (заглушка «Госуслуг») → идея с ИИ и «До и после» → модерация → карта → комментарий → голосование → повторный голос отклонён → итоги и решение службы. Подробности в [docs/roadmap.md](docs/roadmap.md).
 
 ## Следующий шаг
-Инициализировать Django-проект, подключить PostgreSQL, описать запуск одной командой (этап 0 в [docs/roadmap.md](docs/roadmap.md)). Нерешённые детали стека в [docs/open-questions.md](docs/open-questions.md).
+Каркас Django создан (приложения `accounts`, `catalog`, `polls`). Дальше: решения по схеме данных, модели и миграции, сид кейсодателя (этап 0 в [docs/roadmap.md](docs/roadmap.md)). Нерешённые детали стека в [docs/open-questions.md](docs/open-questions.md).
 
 ## Запуск
 Нужен Docker Desktop (на Windows с WSL 2).
@@ -40,4 +40,11 @@
 
 Решение и причины: [docs/adr/0002-local-postgres-docker.md](docs/adr/0002-local-postgres-docker.md).
 
-**Django и тесты:** TODO: проекта ещё нет, команды не придуманы заранее. Когда появятся, внести сюда и в `AGENTS.md`.
+**Django (после запуска базы).** Команды для Windows cmd, на macOS и Linux вместо активации `source .venv/bin/activate`.
+1. Окружение, один раз: `python -m venv .venv`, затем `.venv\Scripts\activate.bat` и `pip install -r requirements.txt`. Версия Python 3.14 ([ADR 0003](docs/adr/0003-python-django-dependencies.md)).
+2. В `.env` (шаблон `.env.example`) задайте `POSTGRES_PASSWORD` (тот же, что для Docker) и свой `DJANGO_SECRET_KEY`. Ключ получить командой `python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"`. Для разработки `DJANGO_DEBUG=1`.
+3. Применить миграции: `python manage.py migrate`.
+4. Запустить сервер: `python manage.py runserver`, открыть `http://127.0.0.1:8000/admin/`.
+5. Тесты: `python manage.py test`.
+
+Пока в проекте нет страниц, на главной `/` будет ошибка 404, это нормально.

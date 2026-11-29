@@ -19,7 +19,7 @@
 - **Голос:** только через один сервисный путь с `transaction.atomic()` и `select_for_update()` по опросу.
 - **Язык:** `/ru` и `/sah`, строки в файлах переводов. Не выдумывай якутские тексты.
 - **База:** PostgreSQL в Docker. Запуск `docker compose up -d db`, настройки из `.env` (шаблон `.env.example`), подробности в `README.md` и `docs/adr/0002-local-postgres-docker.md`.
-- **Команды запуска Django, тестов и миграций:** TODO: проекта ещё нет. Когда появятся, внести сюда и в `README.md`.
+- **Команды Django:** `python manage.py migrate`, `python manage.py runserver`, `python manage.py test` (в активированном `.venv`, при запущенной базе). Установка зависимостей: `pip install -r requirements.txt`. Подробнее в `README.md`.
 
 ## Как работать
 - Перед задачей прочитай релевантные разделы `docs/`. Делай минимальное изменение, которое закрывает задачу.
