@@ -2,7 +2,7 @@
 Настройки Django для проекта «Голос Якутии».
 
 Секреты и параметры базы читаются из файла .env (шаблон: .env.example).
-Решения и причины: docs/adr/0002-local-postgres-docker.md, 0003, 0004.
+Решения и причины: docs/architecture/decisions.md.
 """
 
 import os
@@ -57,10 +57,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Приложения проекта (по модулям из docs/architecture.md)
-    "accounts",
-    "catalog",
-    "polls",
+    # Приложения проекта, лежат в apps/ (см. docs/architecture/overview.md)
+    "apps.accounts",
+    "apps.catalog",
+    "apps.polls",
 ]
 
 MIDDLEWARE = [
@@ -94,7 +94,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# --- База данных (PostgreSQL в Docker, см. ADR 0002) ----------------------
+# --- База данных (PostgreSQL в Docker, см. docs/architecture/decisions.md) --
 
 DATABASES = {
     "default": {

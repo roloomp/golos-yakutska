@@ -1,50 +1,54 @@
 # Голос Якутии
 
-Проект кейса № 3 «Голос горожанина». Веб-платформа для жителей Якутска: инициатива → модерация → обсуждение → голосование → итоги и решение городской службы. Всё живёт в одной карточке. Интерфейс на русском и якутском.
+Веб-платформа, на которой жители Якутска предлагают улучшения городской среды, обсуждают их и голосуют. Проект делается для трека № 3 «Голос горожанина» хакатона (28.11–05.12.2026).
 
-**Статус:** старт проекта. Стек выбран: **Django** ([ADR 0001](docs/adr/0001-stack.md)), кода пока нет. Есть требования, данные кейсодателя, правила работы и план.
-**Срок:** хакатон 28.11–05.12.2026.
+## Какую проблему решает
 
-## С чего читать
+Жителю трудно понять, куда обратиться с идеей и что с ней стало, а городу — что действительно важно людям. Платформа связывает их: инициатива проходит модерацию, обсуждение и голосование, а итоги и решение городской службы публикуются в той же карточке.
 
-| Файл | Зачем |
-|---|---|
-| [docs/case-brief.md](docs/case-brief.md) | Условия кейсодателя и критерии оценки |
-| [docs/tz.md](docs/tz.md) | Подробное техническое задание (кейс № 3) |
-| [docs/tz-changes.md](docs/tz-changes.md) | Что изменилось относительно исходного ТЗ (стек Django) |
-| [docs/tech-solution.md](docs/tech-solution.md) | Техническое описание для разработчиков: стек, workflow ИИ, LLM-инструменты, архитектура ИИ-решения |
-| [docs/brand.md](docs/brand.md) | Стиль yakutskcity.ru: шаблон палитры и шрифтов (заполнить вручную) |
-| [docs/data-contracts.md](docs/data-contracts.md) | Формат данных кейсодателя и что фиксируем в сиде |
-| `data/source/` | Исходные JSON кейсодателя: районы, пример инициативы, пример голосования |
-| [docs/architecture.md](docs/architecture.md) | Модули, сущности, жизненные циклы, инварианты. Не зависит от стека |
-| [docs/glossary.md](docs/glossary.md) | Единые термины: инициатива, опрос, анкета и т.д. |
-| [docs/open-questions.md](docs/open-questions.md) | Что надо решить до или во время разработки |
-| [docs/roadmap.md](docs/roadmap.md) | Этапы и чеклисты по разделу 8 ТЗ |
-| [docs/adr/](docs/adr/) | Архитектурные решения, в том числе выбор стека (Django) |
-| [AGENTS.md](AGENTS.md) | Правила для ИИ-агентов и людей |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Как вести ветки, коммиты и PR |
+## Для кого
 
-## Что нужно показать на защите
-Регистрация (заглушка «Госуслуг») → идея с ИИ и «До и после» → модерация → карта → комментарий → голосование → повторный голос отклонён → итоги и решение службы. Подробности в [docs/roadmap.md](docs/roadmap.md).
+Для жителей Якутска (в том числе старшего возраста: крупный шрифт, высокий контраст), модераторов, организаторов голосований и специалистов городской службы. Интерфейс предполагается на русском и якутском языках.
 
-## Следующий шаг
-Каркас Django создан (приложения `accounts`, `catalog`, `polls`). Дальше: решения по схеме данных, модели и миграции, сид кейсодателя (этап 0 в [docs/roadmap.md](docs/roadmap.md)). Нерешённые детали стека в [docs/open-questions.md](docs/open-questions.md).
+## Что планируется
 
-## Запуск
-Нужен Docker Desktop (на Windows с WSL 2).
+Основа (то, что требует кейс): вход через заглушку «Госуслуг», подача инициатив, голосование с защитой от повторного голоса на уровне базы данных, итоги.
 
-**База данных (локально, в Docker):**
-1. Скопируйте `.env.example` в `.env` и задайте `POSTGRES_PASSWORD`. Если порт 5432 занят, поменяйте `POSTGRES_PORT`.
-2. Запуск: `docker compose up -d db`. Проверка: `docker compose ps`, у службы `db` должен появиться статус `healthy`.
-3. Остановка: `docker compose down`. Полный сброс данных: `docker compose down -v`.
+Дальше, по мере времени: модерация, комментарии, каталог с фильтрами и карта, якутский интерфейс, ИИ-помощник и визуализация «до и после», анкеты, личный кабинет и панель городской службы. Порядок работ в [docs/product/roadmap.md](docs/product/roadmap.md).
 
-Решение и причины: [docs/adr/0002-local-postgres-docker.md](docs/adr/0002-local-postgres-docker.md).
+## Стадия
 
-**Django (после запуска базы).** Команды для Windows cmd, на macOS и Linux вместо активации `source .venv/bin/activate`.
-1. Окружение, один раз: `python -m venv .venv`, затем `.venv\Scripts\activate.bat` и `pip install -r requirements.txt`. Версия Python 3.14 ([ADR 0003](docs/adr/0003-python-django-dependencies.md)).
-2. В `.env` (шаблон `.env.example`) задайте `POSTGRES_PASSWORD` (тот же, что для Docker) и свой `DJANGO_SECRET_KEY`. Ключ получить командой `python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"`. Для разработки `DJANGO_DEBUG=1`.
-3. Применить миграции: `python manage.py migrate`.
-4. Запустить сервер: `python manage.py runserver`, открыть `http://127.0.0.1:8000/admin/`.
-5. Тесты: `python manage.py test`.
+Начало разработки. **Реализован только каркас проекта**: Django с тремя пустыми приложениями, локальная база данных в Docker, настройки языков и часового пояса. Входа, инициатив, голосования и страниц пока нет, на главной `/` будет ошибка 404.
 
-Пока в проекте нет страниц, на главной `/` будет ошибка 404, это нормально.
+## Технологии
+
+Python 3.14, Django 5.2, PostgreSQL 17 (в Docker), серверные шаблоны и HTMX. Подробнее в [docs/architecture/overview.md](docs/architecture/overview.md).
+
+## Быстрый запуск
+
+Нужны Docker Desktop, Python 3.14 и Git. Команды для Windows cmd, остальные системы и разбор проблем в [docs/development/setup.md](docs/development/setup.md).
+
+```
+copy .env.example .env
+docker compose up -d db
+python -m venv .venv
+.venv\Scripts\activate.bat
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+До запуска откройте `.env` и задайте `POSTGRES_PASSWORD` и `DJANGO_SECRET_KEY` (как получить ключ, написано в [docs/development/setup.md](docs/development/setup.md)). После запуска откройте <http://127.0.0.1:8000/admin/>.
+
+## Структура репозитория
+
+```
+apps/           Django-приложения (accounts, catalog, polls)
+config/         настройки Django
+data/source/    исходные данные кейсодателя
+docs/           документация
+```
+
+## Документация
+
+Начните с [docs/README.md](docs/README.md): там навигация по документам и подсказка, что читать в зависимости от задачи. Правила работы с git в [CONTRIBUTING.md](CONTRIBUTING.md), инструкции для ИИ-агентов в [AGENTS.md](AGENTS.md).

@@ -1,5 +1,5 @@
 # Только база данных для локальной разработки. Django запускается на компьютере, не в контейнере.
-# Настройки берутся из файла .env (шаблон: .env.example). Описание: docs/adr/0002-local-postgres-docker.md
+# Настройки берутся из файла .env (шаблон: .env.example). Описание: docs/development/setup.md
 services:
   db:
     image: postgres:17
