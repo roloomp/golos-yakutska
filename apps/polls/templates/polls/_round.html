@@ -1,0 +1,56 @@
+{% if round.is_demo %}<p>Демонстрационное голосование. Проверка инициативы тестовая.</p>{% endif %}
+<section id="round-{{ round.round_id }}" aria-labelledby="ballot-title-{{ round.round_id }}" data-initiative-id="{{ round.initiative_id }}" data-round-id="{{ round.round_id }}" data-state="{{ round.state }}">
+  <h2 id="ballot-title-{{ round.round_id }}">{{ round.question }}</h2>
+  <dl>
+    <dt>Организатор</dt><dd>{{ round.organizer_name }}</dd>
+    <dt>Зачем проводится</dt><dd>{{ round.purpose|linebreaksbr }}</dd>
+    <dt>Кто может участвовать</dt><dd>Аккаунты с подключённой заглушкой «Госуслуг» (демо).</dd>
+    <dt>Срок (время Якутска)</dt>
+    <dd>с <time datetime="{{ round.starts_at|date:'c' }}">{{ round.starts_at|date:"d.m.Y H:i:s" }}</time>
+      по <time datetime="{{ round.ends_at|date:'c' }}">{{ round.ends_at|date:"d.m.Y H:i:s" }}</time></dd>
+    <dt>Как используют итоги</dt><dd>{{ round.results_use|linebreaksbr }}</dd>
+  </dl>
+  <p>Версия правил {{ round.rules_version }}. Один аккаунт — один голос в туре. Выбор после отправки изменить нельзя.</p>
+  <p>Большинство считают по голосам «Поддерживаю» и «Не поддерживаю». Воздержавшихся показывают отдельно. При равенстве большинства нет. Итоги публикует организатор после завершения тура.</p>
+  <p>Голосование не гарантирует выполнение работ и не заменяет официальное обращение.</p>
+  {% if vote_code and vote_code != "ALREADY_VOTED" %}
+    <p role="alert" data-code="{{ vote_code }}">{{ vote_error }}</p>
+  {% endif %}
+  {% if round.participation.hasVoted %}
+    <div data-code="ALREADY_VOTED">
+      <h3>Вы уже голосовали</h3>
+      <p>Ваш предыдущий голос учтён. Повторный голос не добавлен</p>
+    </div>
+  {% endif %}
+  {% if round.state == "CLOSED" or round.state == "RESULTS_PUBLISHED" %}
+    <p>Голосование завершено</p>
+  {% elif round.state != "OPEN" %}
+    <p>Голосование ещё не открыто</p>
+  {% elif round.participation.canVote %}
+    <form method="post" action="{% url 'polls:vote' round.round_id %}" class="vote-form"
+          data-status-url="{% url 'polls:status' round.round_id %}" data-detail-url="{{ round.detail_url }}">
+      {% csrf_token %}
+      {% if round.on_initiative %}<input type="hidden" name="return_to" value="initiative">{% endif %}
+      <fieldset>
+        <legend>{{ round.form.option.label }}</legend>
+        {% for option in round.form.option %}<div class="vote-option">{{ option }}</div>{% endfor %}
+      </fieldset>
+      <button type="submit">Подтвердить голос</button>
+      <p role="status" class="vote-status"></p>
+      <a href="{{ round.detail_url }}" class="vote-refresh" hidden>Обновить статус голосования</a>
+    </form>
+  {% elif not round.write_enabled %}
+    <p>В публичном демо доступен просмотр голосования.</p>
+  {% elif not round.participation.hasVoted %}
+    {% if round.authenticated %}
+      <p><a href="{% url 'accounts:profile' %}?next={{ round.detail_url|urlencode }}">Подключите Госуслуги в профиле, чтобы голосовать</a> (демо).</p>
+    {% else %}
+      <p><a href="{% url 'accounts:login' %}?next={{ round.detail_url|urlencode }}">Войти, чтобы голосовать</a></p>
+    {% endif %}
+  {% endif %}
+  {% if round.summary %}
+    {% include "polls/_results.html" with summary=round.summary round_id=round.round_id only %}
+  {% else %}
+    <p>Итоги ещё не опубликованы</p>
+  {% endif %}
+</section>

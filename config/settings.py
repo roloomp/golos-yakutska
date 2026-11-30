@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     # Приложения проекта, лежат в apps/ (см. docs/architecture/overview.md)
     "apps.accounts",
     "apps.catalog",
+    "apps.decisions",
     "apps.polls",
 ]
 
@@ -151,6 +152,11 @@ USE_I18N = True
 # Время хранится с часовым поясом, сравнения интервалов идут на сервере.
 USE_TZ = True
 TIME_ZONE = "Asia/Yakutsk"
+
+
+# Запись инициатив, модерация и голосование включаются в контролируемом контуре.
+CATALOG_WRITE_ENABLED = env("CATALOG_WRITE_ENABLED", "0") == "1"
+POLLS_WRITE_ENABLED = env("POLLS_WRITE_ENABLED", "0") == "1"
 
 
 # --- Статические файлы ----------------------------------------------------

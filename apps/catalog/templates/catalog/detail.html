@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} · Голос Якутии{% endblock %}
+{% block content %}
+  <p><a href="{{ back_url }}">Каталог инициатив</a></p>
+  <article class="initiative-detail" data-state="{{ state }}">
+    <h1>{{ title }}</h1>
+    <p><strong>{{ state_label }}</strong></p>
+    <p>{{ description|linebreaksbr }}</p>
+    {% if territory %}<p>Территория: {{ territory }}</p>{% endif %}
+    {% if latitude != None and longitude != None %}
+      <p>Координаты объекта: {{ latitude }}, {{ longitude }}</p>
+    {% endif %}
+    {% if can_edit %}
+      <h2>Перед отправкой на модерацию</h2>
+      <p>Если идею опубликуют, всем будут видны её название, описание, территория и координаты объекта. Не указывайте в тексте адрес проживания и контакты.</p>
+      <p>Это не официальное обращение</p>
+      <p><a href="{% url 'catalog:edit' id %}">Исправить идею</a></p>
+      <form method="post" action="{% url 'catalog:submit' id %}" data-once>
+        {% csrf_token %}
+        <button type="submit">Отправить на модерацию</button>
+      </form>
+    {% endif %}
+    {% if moderation_form %}
+      <h2>Модерация</h2>
+      <form method="post" action="{% url 'catalog:moderate' id %}" class="catalog-form">
+        {% csrf_token %}
+        {{ moderation_form.action.errors }}
+        {{ moderation_form.non_field_errors }}
+        {{ moderation_form.reason.as_field_group }}
+        <p>
+          <button type="submit" name="action" value="publish">Опубликовать</button>
+          <button class="button--secondary" type="submit" name="action" value="return">Вернуть на доработку</button>
+        </p>
+      </form>
+    {% endif %}
+    {% if events %}
+      <h2>История статусов</h2>
+      <ul>
+        {% for event in events %}
+          <li>
+            {{ event.date|date:"d.m.Y H:i" }} · {{ event.state }}
+            {% if event.reason %}<p>{{ event.reason|linebreaksbr }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if state == "PUBLISHED" %}
+      {% if rounds %}
+        {% for round in rounds %}
+          {% include "polls/_round.html" with round=round csrf_token=csrf_token only %}
+        {% endfor %}
+        <script src="{% static 'polls/vote.js' %}" defer></script>
+      {% endif %}
+    {% endif %}
+  </article>
+{% endblock %}
