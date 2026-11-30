@@ -18,7 +18,7 @@ from apps.catalog.models import Initiative
 from apps.decisions.models import Review
 
 from . import services
-from .models import Vote, VotingOption, VotingRound
+from .models import Vote, VotingRound
 
 State = VotingRound.State
 
