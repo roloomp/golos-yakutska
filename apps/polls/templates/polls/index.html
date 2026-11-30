@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Голосования · Голос Якутии{% endblock %}
+{% block content %}
+  <h1>Голосования</h1>
+  {% if can_organize %}
+    <p><a href="{% url 'polls:organize' %}">Управление голосованиями</a></p>
+  {% endif %}
+  <ul>
+    {% for round in rounds %}
+      <li><a href="{% url 'polls:detail' round.id %}">{{ round.question }}</a></li>
+    {% empty %}
+      <li>Опубликованных голосований пока нет.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

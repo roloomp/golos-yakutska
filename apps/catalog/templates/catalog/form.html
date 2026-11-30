@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Голос Якутии{% endblock %}
+{% block content %}
+  {% if initiative_id %}
+    <p><a href="{% url 'catalog:detail' initiative_id %}">Вернуться к инициативе</a></p>
+  {% else %}
+    <p><a href="{% url 'catalog:mine' %}">Мои инициативы</a></p>
+  {% endif %}
+  <h1>{{ heading }}</h1>
+  <p>Не указывайте в тексте адрес проживания и контакты. Это не официальное обращение.</p>
+  <form method="post" class="catalog-form" data-once>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить черновик</button>
+  </form>
+{% endblock %}

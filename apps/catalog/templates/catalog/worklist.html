@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Голос Якутии{% endblock %}
+{% block content %}
+  <p><a href="{% url 'catalog:index' %}">Каталог инициатив</a></p>
+  <h1>{{ heading }}</h1>
+  {% if can_create %}<p><a class="button" href="{% url 'catalog:create' %}">Предложить инициативу</a></p>{% endif %}
+  {% if items %}
+    <ul class="initiative-list">
+      {% for item in items %}
+        <li>
+          <a href="{% url 'catalog:detail' item.id %}">{{ item.title }}</a>
+          {% if item.state %}<span>{{ item.state }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{{ empty }}</p>
+  {% endif %}
+{% endblock %}

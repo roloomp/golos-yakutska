@@ -1,0 +1,72 @@
+from django.conf import settings
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+
+from apps.accounts.models import Role
+
+from .models import Initiative, StatusEvent
+
+Status = Initiative.Status
+EDITABLE = (Status.DRAFT, Status.NEEDS_REVISION)
+
+
+def can_write(user):
+    return settings.CATALOG_WRITE_ENABLED and user.is_authenticated and user.is_active
+
+
+def can_moderate(user):
+    return can_write(user) and user.role == Role.MODERATOR
+
+
+def is_author(initiative, user):
+    return user.is_authenticated and initiative.author_id == user.pk
+
+
+def require_author(initiative, user):
+    if not is_author(initiative, user):
+        raise Http404
+
+
+def locked_initiative(pk):
+    return get_object_or_404(Initiative.objects.select_for_update(), pk=pk)
+
+
+@transaction.atomic
+def submit(pk, user):
+    if not can_write(user):
+        raise PermissionDenied
+    initiative = locked_initiative(pk)
+    require_author(initiative, user)
+    if initiative.status not in EDITABLE:
+        return "Отправить на модерацию можно только черновик или исправленную инициативу."
+    if initiative.territory_id is None or initiative.latitude is None or initiative.longitude is None:
+        return "Перед отправкой укажите территорию и координаты объекта."
+    _record_transition(initiative, user, Status.IN_MODERATION)
+    return None
+
+
+@transaction.atomic
+def moderate(pk, moderator, action, reason):
+    if not can_moderate(moderator):
+        raise PermissionDenied
+    initiative = locked_initiative(pk)
+    if initiative.status != Status.IN_MODERATION:
+        return "Инициатива уже вышла из модерации."
+    if action == "publish":
+        _record_transition(initiative, moderator, Status.PUBLISHED)
+    elif action == "return" and reason.strip():
+        _record_transition(initiative, moderator, Status.NEEDS_REVISION, reason.strip())
+    else:
+        return "Выберите действие и укажите причину возврата."
+    return None
+
+
+def _record_transition(initiative, actor, next_status, reason=""):
+    StatusEvent.objects.create(
+        initiative=initiative, actor=actor, previous_status=initiative.status,
+        next_status=next_status, reason=reason,
+    )
+    initiative.status = next_status
+    initiative.save(update_fields=["status"])

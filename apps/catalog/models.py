@@ -1,3 +1,65 @@
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-# Create your models here.
+
+class Territory(models.Model):
+    key = models.SlugField(primary_key=True, max_length=48)
+    name = models.CharField("название", max_length=120)
+
+    class Meta:
+        ordering = ("name", "key")
+
+    def __str__(self):
+        return self.name
+
+
+class Initiative(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Черновик"
+        IN_MODERATION = "IN_MODERATION", "На модерации"
+        NEEDS_REVISION = "NEEDS_REVISION", "Нужна доработка"
+        PUBLISHED = "PUBLISHED", "Опубликовано"
+
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    title = models.CharField("заголовок", max_length=200)
+    description = models.TextField("описание")
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
+    territory = models.ForeignKey(
+        Territory, on_delete=models.PROTECT, null=True, blank=True, verbose_name="территория"
+    )
+    latitude = models.DecimalField(
+        "широта", max_digits=8, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude = models.DecimalField(
+        "долгота", max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("status", "-id"), name="catalog_status_recent_idx")]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(latitude__isnull=True, longitude__isnull=True)
+                | models.Q(latitude__isnull=False, longitude__isnull=False,
+                           latitude__range=(-90, 90), longitude__range=(-180, 180)),
+                name="catalog_initiative_valid_point",
+            ),
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class StatusEvent(models.Model):
+    initiative = models.ForeignKey(Initiative, on_delete=models.PROTECT, related_name="status_events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    previous_status = models.CharField(max_length=16, choices=Initiative.Status.choices)
+    next_status = models.CharField(max_length=16, choices=Initiative.Status.choices)
+    reason = models.CharField(max_length=1000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-id",)

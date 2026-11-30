@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Каталог инициатив · Голос Якутии{% endblock %}
+{% block content %}
+  <h1>Каталог инициатив</h1>
+  {% if user.is_authenticated %}
+    <p><a href="{% url 'catalog:mine' %}">Мои инициативы</a></p>
+  {% endif %}
+  {% if can_moderate %}<p><a href="{% url 'catalog:queue' %}">Очередь модерации</a></p>{% endif %}
+  {% if can_create %}<p><a class="button" href="{% url 'catalog:create' %}">Предложить инициативу</a></p>{% endif %}
+  <form method="get" action="{% url 'catalog:index' %}" class="catalog-form">
+    {{ form.as_p }}
+    <button type="submit">Найти</button>
+    <a href="{% url 'catalog:index' %}">Сбросить фильтры</a>
+  </form>
+  {% if page.object_list %}
+    <ul class="initiative-list">
+      {% for item in page %}
+        <li>
+          <a href="{% url 'catalog:detail' item.id %}{% if detail_query %}?{{ detail_query }}{% endif %}">{{ item.title }}</a>
+          {% if item.territory__name %}<span>{{ item.territory__name }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+      <nav aria-label="Страницы каталога">
+        {% if page.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}">Предыдущая</a>{% endif %}
+        <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}">Следующая</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% elif has_published %}
+    <p>По этим фильтрам ничего не найдено</p>
+  {% else %}
+    <p>Пока нет опубликованных инициатив</p>
+  {% endif %}
+{% endblock %}
