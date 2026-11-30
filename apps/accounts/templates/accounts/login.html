@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Вход — Голос Якутии{% endblock %}
+{% block content %}
+  <h1>Вход</h1>
+  <form method="post" data-once novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<div class="errorlist" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% include "accounts/_field.html" with field=form.username %}
+    {% include "accounts/_field.html" with field=form.password %}
+    <button type="submit">Войти</button>
+  </form>
+  <p>Нет аккаунта? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>
+{% endblock %}

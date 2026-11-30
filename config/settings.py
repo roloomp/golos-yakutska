@@ -76,10 +76,17 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
+# --- Пользователи и вход --------------------------------------------------
+# Своя модель пользователя (вход по телефону) задаётся до первой миграции.
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:profile"
+LOGOUT_REDIRECT_URL = "accounts:login"
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -149,5 +156,6 @@ TIME_ZONE = "Asia/Yakutsk"
 # --- Статические файлы ----------------------------------------------------
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

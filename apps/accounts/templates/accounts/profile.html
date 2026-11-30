@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Профиль — Голос Якутии{% endblock %}
+{% block content %}
+  <h1>Профиль</h1>
+  <dl class="profile">
+    <dt>Номер телефона</dt><dd>{{ user.phone }}</dd>
+    <dt>Имя для комментариев</dt><dd>{{ user.public_name }}</dd>
+    <dt>Роль</dt><dd>{{ user.get_role_display }}</dd>
+  </dl>
+
+  <h2>Госуслуги</h2>
+  {% if user.has_gosuslugi %}
+    <p class="notice">Госуслуги подключены (демонстрационная заглушка). Вы можете голосовать.</p>
+  {% else %}
+    <p class="notice">Чтобы голосовать, подключите Госуслуги. Без этого голос не принимается.</p>
+    <form method="post" action="{% url 'accounts:gosuslugi' %}" data-once>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">Подключить Госуслуги (демо)</button>
+    </form>
+  {% endif %}
+  <p class="field__help">Это демонстрационная заглушка: реальный вход через Госуслуги не подключён и личность не проверяется.</p>
+{% endblock %}

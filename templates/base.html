@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Голос Якутии{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'accounts:profile' %}">Голос Якутии<small>Хакатонный прототип</small></a>
+      <nav class="nav" aria-label="Основная навигация">
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}">Профиль</a>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button--secondary">Выйти</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">Войти</a>
+          <a class="button" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    {% if messages %}
+      <ul class="messages" role="status">
+        {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Хакатонный прототип. Не официальный сайт. Все данные вымышленные.
+  </footer>
+
+  <script>
+    // Пока форма отправляется, повторная отправка недоступна.
+    document.addEventListener("submit", function (event) {
+      var form = event.target;
+      if (!form.matches || !form.matches("form[data-once]")) return;
+      if (form.dataset.sent) { event.preventDefault(); return; }
+      form.dataset.sent = "1";
+      form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
+    });
+    window.addEventListener("pageshow", function () {
+      document.querySelectorAll("form[data-once]").forEach(function (form) {
+        delete form.dataset.sent;
+        form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = false; });
+      });
+    });
+  </script>
+</body>
+</html>

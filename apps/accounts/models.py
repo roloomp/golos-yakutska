@@ -1,3 +1,83 @@
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import PermissionsMixin
 from django.db import models
+from django.utils import timezone
 
-# Create your models here.
+from .phone import normalize_phone, validate_phone
+
+
+class Role(models.TextChoices):
+    RESIDENT = "RESIDENT", "Житель"
+    MODERATOR = "MODERATOR", "Модератор"
+    ORGANIZER = "ORGANIZER", "Организатор"
+
+
+class UserManager(BaseUserManager):
+    def _create_user(self, phone, password, **extra_fields):
+        user = self.model(phone=normalize_phone(phone), **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_user(self, phone, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+        return self._create_user(phone, password, **extra_fields)
+
+    def create_superuser(self, phone, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        if extra_fields["is_staff"] is not True:
+            raise ValueError("У суперпользователя должно быть is_staff=True.")
+        if extra_fields["is_superuser"] is not True:
+            raise ValueError("У суперпользователя должно быть is_superuser=True.")
+        return self._create_user(phone, password, **extra_fields)
+
+
+class User(AbstractBaseUser, PermissionsMixin):
+    """Аккаунт жителя. Вход по номеру телефона и паролю.
+
+    Подключение «Госуслуг» это демонстрационная заглушка: она только ставит
+    отметку gosuslugi_linked_at и ничего не проверяет. Голосовать можно
+    только с этой отметкой (apps.accounts.services.is_eligible_to_vote).
+    """
+
+    phone = models.CharField(
+        "номер телефона",
+        max_length=12,
+        unique=True,
+        validators=[validate_phone],
+        error_messages={"unique": "Этот номер уже зарегистрирован."},
+    )
+    display_name = models.CharField("имя для комментариев", max_length=60, blank=True)
+    role = models.CharField("роль", max_length=16, choices=Role.choices, default=Role.RESIDENT)
+    gosuslugi_linked_at = models.DateTimeField(
+        "«Госуслуги» подключены (заглушка)", null=True, blank=True
+    )
+    is_active = models.BooleanField("активен", default=True)
+    is_staff = models.BooleanField("доступ в админку", default=False)
+    date_joined = models.DateTimeField("дата регистрации", default=timezone.now)
+
+    objects = UserManager()
+
+    USERNAME_FIELD = "phone"
+    REQUIRED_FIELDS = []
+
+    class Meta:
+        verbose_name = "пользователь"
+        verbose_name_plural = "пользователи"
+
+    def __str__(self):
+        return self.phone
+
+    def get_short_name(self):
+        return self.public_name
+
+    @property
+    def public_name(self):
+        """Имя, которое можно показывать другим людям. Телефон сюда не попадает."""
+        return self.display_name or f"Житель №{self.pk}"
+
+    @property
+    def has_gosuslugi(self):
+        return self.gosuslugi_linked_at is not None
