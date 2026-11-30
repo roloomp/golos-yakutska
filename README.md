@@ -38,7 +38,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-До запуска откройте `.env` и задайте `POSTGRES_PASSWORD` и `DJANGO_SECRET_KEY` (как получить ключ, написано в [docs/development/setup.md](docs/development/setup.md)). После запуска откройте <http://127.0.0.1:8000/admin/>.
+До запуска откройте `.env` и задайте `POSTGRES_PASSWORD` и `DJANGO_SECRET_KEY` (как получить ключ, написано в [docs/development/setup.md](docs/development/setup.md)). Админка доступна по адресу <http://127.0.0.1:8000/admin/>. Готового логина и пароля нет: суперпользователя нужно создать командой `python manage.py createsuperuser`, подробности в [docs/development/setup.md](docs/development/setup.md#вход-в-админку).
 
 ## Структура репозитория
 
