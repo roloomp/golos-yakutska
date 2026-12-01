@@ -1,5 +1,9 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ heading }} · Голос горожанина{% endblock %}
+{% block extra_head %}
+<link id="leaflet-css" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'catalog:mine' %}">Мои инициативы</a>
 <h1>{{ heading }}</h1><p class="lead">Расскажите, что можно улучшить в вашем округе.</p>
@@ -7,6 +11,12 @@
   {% csrf_token %}{{ form.non_field_errors }}
   <div class="form-grid">
     {% for field in form %}
+      {% if field.name == 'latitude' %}
+      <div class="form-field">
+        <div id="initiative-map" role="region" aria-label="Карта для выбора местоположения объекта" hidden></div>
+        <small id="initiative-map-error" role="status" hidden>Не удалось загрузить карту. Введите координаты вручную.</small>
+      </div>
+      {% endif %}
       <div class="form-field {% if field.name == 'territory' or field.name == 'topic' or field.name == 'latitude' or field.name == 'longitude' %}half{% endif %}">
         {% if field.name == 'remove_photos' and field.field.choices %}
         <div class="preview-strip">{% for pk, label in field.field.choices %}<figure><img src="{% url 'catalog:photo' pk %}" alt="{{ label }}"><figcaption>{{ label }}</figcaption></figure>{% endfor %}</div>
@@ -30,5 +40,7 @@
   <p class="muted">После одобрения в ленте появятся имя для публикации, текст, адрес объекта и проверенные фото. Не указывайте домашний адрес и контакты.</p>
   <div class="form-actions"><button type="submit" name="action" value="submit">На модерацию</button><button type="submit" class="button--secondary">Сохранить черновик</button></div>
 </form>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
 <script src="{% static 'initiative-form.js' %}" defer></script>
 {% endblock %}

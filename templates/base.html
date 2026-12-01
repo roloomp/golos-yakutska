@@ -6,6 +6,7 @@
   <title>{% block title %}Голос горожанина · Якутск{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/city.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>

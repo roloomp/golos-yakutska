@@ -184,7 +184,7 @@ def queue(request):
 def create(request):
     if not services.can_write(request.user):
         raise PermissionDenied
-    form = InitiativeForm(request.POST if request.method == "POST" else None, request.FILES)
+    form = InitiativeForm(request.POST, request.FILES) if request.method == "POST" else InitiativeForm()
     if request.method == "POST" and form.is_valid():
         initiative = form.save(commit=False)
         initiative.author = request.user
@@ -255,7 +255,8 @@ def _edit(request, initiative):
     services.require_author(initiative, request.user)
     if initiative.status not in services.EDITABLE:
         raise PermissionDenied
-    form = InitiativeForm(request.POST if request.method == "POST" else None, request.FILES, instance=initiative)
+    form_data = (request.POST, request.FILES) if request.method == "POST" else ()
+    form = InitiativeForm(*form_data, instance=initiative)
     if request.method == "POST" and form.is_valid():
         _save_form(request, form, form.save(commit=False))
         return redirect("catalog:detail", pk=initiative.pk)

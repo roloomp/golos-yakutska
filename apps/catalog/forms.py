@@ -14,6 +14,13 @@ class InitiativeForm(forms.ModelForm):
                                widget=forms.Textarea(attrs={"rows": 3}))
     photos = PhotoField(label="Добавить фото", required=False,
                         help_text="До четырёх файлов JPEG или PNG по 4 МБ.")
+    latitude = forms.DecimalField(
+        label="Широта объекта", min_value=-90, max_value=90, max_digits=8, decimal_places=6,
+        help_text="Выберите точку на карте или введите координаты вручную.",
+    )
+    longitude = forms.DecimalField(
+        label="Долгота объекта", min_value=-180, max_value=180, max_digits=9, decimal_places=6,
+    )
 
     class Meta:
         model = Initiative
@@ -23,14 +30,11 @@ class InitiativeForm(forms.ModelForm):
         )
         labels = {
             "territory": "Округ или населённый пункт", "topic": "Категория",
-            "latitude": "Широта объекта", "longitude": "Долгота объекта",
         }
-        help_texts = {"latitude": "Укажите координаты объекта вручную."}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in ("territory", "latitude", "longitude"):
-            self.fields[field].required = True
+        self.fields["territory"].required = True
 
         if self.instance.pk:
             self.fields["remove_photos"] = forms.MultipleChoiceField(

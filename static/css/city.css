@@ -134,6 +134,8 @@ select {appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='h
 .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .form-field {grid-column:1/-1;min-width:0}
 .form-field.half {grid-column:auto}
+#initiative-map {height:clamp(240px,45vh,380px);isolation:isolate;border-radius:var(--radius, 8px);cursor:crosshair}
+#initiative-map-error[hidden] {display:none}
 .form-field small,.helptext,.muted {display:block;color:var(--muted);font-size:.925rem}
 .form-field:has(input[type=checkbox]) {display:flex;align-items:center;gap:10px}
 .form-field:has(input[type=checkbox]) label {margin:0}

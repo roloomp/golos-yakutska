@@ -21,6 +21,56 @@ input.addEventListener("change", () => {
   });
 });
 
+function initLocationMap() {
+  const container = document.getElementById("initiative-map");
+  const error = document.getElementById("initiative-map-error");
+  if (!window.L || !document.getElementById("leaflet-css").sheet) {
+    error.hidden = false;
+    return;
+  }
+
+  const latitude = document.getElementById("id_latitude");
+  const longitude = document.getElementById("id_longitude");
+  const fields = [latitude, longitude];
+  const readPoint = () => fields.every(field => field.validity.valid)
+    ? fields.map(field => field.valueAsNumber)
+    : null;
+
+  container.hidden = false;
+  const point = readPoint();
+  const map = L.map(container, {scrollWheelZoom: false}).setView(point ?? [62.0281, 129.7325], point ? 16 : 12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    referrerPolicy: "strict-origin-when-cross-origin",
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).on("loading", () => { error.hidden = true; })
+    .on("tileerror", () => { error.hidden = false; })
+    .addTo(map);
+
+  const marker = L.circleMarker([0, 0], {
+    radius: 8, color: "#fff", weight: 2, fillColor: "#154d91", fillOpacity: 1, interactive: false,
+  });
+  function showPoint(position) {
+    if (position) marker.setLatLng(position).addTo(map);
+    else marker.remove();
+  }
+
+  showPoint(point);
+  map.on("click", ({latlng}) => {
+    const position = latlng.wrap();
+    latitude.value = position.lat.toFixed(6);
+    longitude.value = position.lng.toFixed(6);
+    showPoint(readPoint());
+  });
+  for (const field of fields) {
+    field.addEventListener("change", () => {
+      const position = readPoint();
+      showPoint(position);
+      if (position && !map.getBounds().contains(position)) map.panTo(position);
+    });
+  }
+}
+
 const helper = document.getElementById("assistant-button");
 if (helper) {
   const advice = document.getElementById("advice-text");
@@ -55,3 +105,5 @@ if (helper) {
     use.hidden = true;
   });
 }
+
+initLocationMap();

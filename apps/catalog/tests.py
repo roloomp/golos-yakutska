@@ -1,6 +1,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from decimal import Decimal
 from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
@@ -174,6 +175,51 @@ class CatalogTests(TestCase):
         legacy = Initiative.objects.create(author=self.author, title="Старый черновик", description="Текст")
         self.client.post(self.url("submit", legacy.pk))
         self.assertFalse(legacy.status_events.exists())
+
+    def test_create_and_edit_use_the_same_coordinate_fields_as_the_map(self):
+        self.client.force_login(self.author)
+        create = self.url("create")
+        response = self.client.get(create)
+        self.assertContains(response, 'id="initiative-map"')
+        self.assertFalse(response.context["form"].is_bound)
+        response = self.client.post(create, self.data(latitude="0.000000", longitude="129.732501"))
+        initiative = Initiative.objects.get()
+        self.assertRedirects(response, self.url("detail", initiative.pk))
+        self.assertEqual((initiative.latitude, initiative.longitude), (Decimal("0"), Decimal("129.732501")))
+
+        edit = self.url("edit", initiative.pk)
+        response = self.client.get(edit)
+        self.assertContains(response, 'id="initiative-map"')
+        self.assertContains(response, 'value="0.000000"')
+        self.assertContains(response, 'value="129.732501"')
+
+        response = self.client.post(edit, self.data(latitude="62.030123", longitude="129.740321"))
+        self.assertRedirects(response, self.url("detail", initiative.pk))
+        initiative.refresh_from_db()
+        self.assertEqual(
+            (initiative.latitude, initiative.longitude), (Decimal("62.030123"), Decimal("129.740321")),
+        )
+        self.assertEqual(initiative.status, Status.DRAFT)
+
+    def test_invalid_coordinate_edit_keeps_saved_point(self):
+        initiative = self.initiative(status=Status.NEEDS_REVISION)
+        self.client.force_login(self.author)
+        edit = self.url("edit", initiative.pk)
+        for field, value, code in (
+            ("latitude", "", "required"),
+            ("latitude", "NaN", "invalid"),
+            ("latitude", "-90.000001", "min_value"),
+            ("longitude", "180.000001", "max_value"),
+            ("longitude", "29.1234567", "max_decimal_places"),
+        ):
+            with self.subTest(field=field, value=value):
+                response = self.client.post(edit, self.data(**{field: value}))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["form"].errors.as_data()[field][0].code, code)
+                self.assertContains(response, 'id="initiative-map"')
+        initiative.refresh_from_db()
+        self.assertEqual((initiative.latitude, initiative.longitude), (Decimal("62.028100"), Decimal("129.732500")))
+        self.assertEqual(initiative.status, Status.NEEDS_REVISION)
 
     def test_database_rejects_partial_and_invalid_coordinates(self):
         for latitude, longitude in ((None, 20), (91, 20), (20, -181)):
