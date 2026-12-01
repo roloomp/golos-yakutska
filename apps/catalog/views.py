@@ -6,8 +6,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Func, Q, TextField, Value
-from django.http import Http404, HttpResponse, JsonResponse
+from django.db.models import Exists, Func, OuterRef, Q, TextField, Value
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -20,7 +20,7 @@ from apps.surveys.models import Survey
 
 from . import assistant, services
 from .forms import CatalogFilter, CommentForm, InitiativeForm, ModerationForm
-from .models import Comment, Initiative, Photo
+from .models import Comment, Favorite, Initiative, Photo
 from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls, order_catalog
 
 Status = Initiative.Status
@@ -120,6 +120,8 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
         for comment in initiative.comments.filter(visible).select_related("author").order_by("-pk"):
             comments.append({"author": comment.author.public_name, "text": comment.text,
                              "date": comment.created_at, "state": comment.get_state_display()})
+    can_favorite = published and services.can_write(request.user)
+    favorite_saved = can_favorite and Favorite.objects.filter(account=request.user, initiative=initiative).exists()
     params = urlencode(_catalog_query(request))
     back_url = reverse("catalog:index")
     if params:
@@ -135,6 +137,9 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
         "territory": initiative.territory.name if initiative.territory_id else "",
         "latitude": initiative.latitude, "longitude": initiative.longitude,
         "state": initiative.status, "state_label": initiative.get_status_display(),
+        "can_favorite": can_favorite,
+        "favorite_saved": favorite_saved,
+        "favorite_query": params,
         "can_edit": owner and services.can_write(request.user) and initiative.status in services.EDITABLE,
         "moderation_form": (moderation_form or ModerationForm()) if moderator else None,
         "can_create_survey": published and is_organizer(request.user),
@@ -157,12 +162,56 @@ def detail(request, pk):
 @never_cache
 @require_GET
 def mine(request):
-    items = Initiative.objects.filter(author=request.user).order_by("-id")
-    return render(request, "catalog/worklist.html", {
-        "heading": "Мои инициативы", "empty": "У вас пока нет инициатив.",
-        "items": [{"id": item.pk, "title": item.title, "state": item.get_status_display()} for item in items],
+    groups = {status: [] for status in Status}
+    for item in _personal_rows(Initiative.objects.filter(author=request.user).order_by("-pk")):
+        groups[item["status"]].append(item)
+    return render(request, "catalog/personal.html", {
+        "heading": "Мои инициативы",
+        "groups": [(status.label, groups[status]) for status in (
+            Status.IN_MODERATION, Status.PUBLISHED, Status.NEEDS_REVISION, Status.DRAFT,
+        ) if groups[status]],
         "can_create": services.can_write(request.user),
     })
+
+
+def _personal_rows(items):
+    return items.annotate(
+        voting=Exists(open_polls().filter(ballot__initiative_id=OuterRef("pk"))),
+    ).values("id", "title", "status", "voting")
+
+
+@login_required
+@never_cache
+@require_GET
+def favorites(request):
+    items = Initiative.objects.filter(
+        status=Status.PUBLISHED, favorites__account=request.user,
+    ).order_by("-favorites__pk")
+    return render(request, "catalog/personal.html", {
+        "heading": "Избранное", "favorite_list": True, "items": _personal_rows(items),
+        "can_remove": services.can_write(request.user),
+    })
+
+
+@login_required
+@never_cache
+@require_POST
+def favorite(request, pk):
+    if not services.can_write(request.user):
+        raise PermissionDenied
+    action = request.POST.get("action")
+    if action == "add":
+        initiative = get_object_or_404(Initiative, pk=pk, status=Status.PUBLISHED)
+        Favorite.objects.get_or_create(account=request.user, initiative=initiative)
+    elif action == "remove":
+        Favorite.objects.filter(account=request.user, initiative_id=pk).delete()
+    else:
+        return HttpResponseBadRequest()
+    if request.POST.get("source") == "favorites":
+        return redirect("catalog:favorites")
+    target = reverse("catalog:detail", args=[pk])
+    params = urlencode(_catalog_query(request))
+    return redirect(f"{target}?{params}" if params else target)
 
 
 @login_required

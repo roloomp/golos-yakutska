@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Разделы личного кабинета">
+  <a href="{% url 'catalog:mine' %}"{% if request.resolver_match.view_name == "catalog:mine" %} aria-current="page"{% endif %}>Мои инициативы</a>
+  <a href="{% url 'catalog:favorites' %}"{% if request.resolver_match.view_name == "catalog:favorites" %} aria-current="page"{% endif %}>Избранное</a>
+  <a href="{% url 'accounts:profile' %}"{% if request.resolver_match.view_name == "accounts:profile" %} aria-current="page"{% endif %}>Профиль</a>
+</nav>

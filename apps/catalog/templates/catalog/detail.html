@@ -9,6 +9,14 @@
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:"Якутск" }}{% if territory %} · {{ territory }}{% endif %}</p>
     <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{{ author }}<small>{{ created|date:"j E Y" }}</small></div></div>
     {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} Обсуждение</a>{% endif %}</div>
+    {% if can_favorite %}
+      <form method="post" action="{% url 'catalog:favorite' id %}{% if favorite_query %}?{{ favorite_query }}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="button--secondary" name="action" value="{{ favorite_saved|yesno:'remove,add' }}">
+          {% if favorite_saved %}Убрать из избранного{% else %}Добавить в избранное{% endif %}
+        </button>
+      </form>
+    {% endif %}
     {% if demo_photo or photos %}
       <div class="detail-gallery {% if concept %}paired{% endif %}">
         {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="Городское пространство из демонстрационной инициативы"><figcaption>До · Исходное фото</figcaption></figure>{% endif %}

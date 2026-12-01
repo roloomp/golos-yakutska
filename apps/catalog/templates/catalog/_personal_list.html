@@ -1,0 +1,18 @@
+<ul class="initiative-list">
+  {% for item in items %}
+    <li>
+      <a href="{% url 'catalog:detail' item.id %}">{{ item.title }}</a>
+      {% if show_status %}<span>Опубликовано</span>{% endif %}
+      <span>{% if item.voting %}Идёт голосование{% else %}Без активного голосования{% endif %}</span>
+      {% if can_remove %}
+        <form method="post" action="{% url 'catalog:favorite' item.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="source" value="favorites">
+          <button type="submit" class="button--secondary" name="action" value="remove">Убрать из избранного</button>
+        </form>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li>В избранном пока нет инициатив. <a href="{% url 'catalog:index' %}">Перейти в каталог</a></li>
+  {% endfor %}
+</ul>

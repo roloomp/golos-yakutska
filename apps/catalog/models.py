@@ -66,6 +66,16 @@ class Initiative(models.Model):
         return self.title
 
 
+class Favorite(models.Model):
+    account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE, related_name="favorites")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("account", "initiative"), name="catalog_favorite_account_initiative_uniq"),
+        ]
+
+
 class StatusEvent(models.Model):
     initiative = models.ForeignKey(Initiative, on_delete=models.PROTECT, related_name="status_events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Профиль — Голос Якутска{% endblock %}
 {% block content %}
-  <h1>Личный кабинет</h1>
-  <div class="profile-actions"><a class="button" href="{% url 'catalog:mine' %}">Мои инициативы</a>
+  <h1>Профиль</h1>
+  {% include "accounts/_cabinet_nav.html" %}
+  <div class="profile-actions">
   {% if catalog_writable and user.role == "MODERATOR" %}<a class="button button--secondary" href="{% url 'catalog:queue' %}">Интерфейс модератора</a>{% endif %}
   {% if polls_writable and user.role == "ORGANIZER" %}<a class="button button--secondary" href="{% url 'polls:organize' %}">Управление голосованиями</a>{% endif %}
   </div>
