@@ -21,6 +21,19 @@ class Initiative(models.Model):
         NEEDS_REVISION = "NEEDS_REVISION", "Нужна доработка"
         PUBLISHED = "PUBLISHED", "Опубликовано"
 
+    class Topic(models.TextChoices):
+        YARDS = "yards", "Дворы"
+        LIGHT = "light", "Освещение"
+        TRANSPORT = "transport", "Дороги и транспорт"
+        PLAY = "play", "Детские площадки"
+        SPACES = "spaces", "Общественные пространства"
+        OTHER = "other", "Другое"
+
+    address = models.CharField("Адрес объекта", max_length=240, blank=True)
+    solution = models.TextField("Предлагаемое решение", blank=True)
+    demo_slug = models.SlugField(unique=True, null=True, editable=False)
+    citywide = models.BooleanField("Общегородская инициатива", default=False)
+    topic = models.CharField("Тема", choices=Topic.choices, max_length=12, blank=True)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     title = models.CharField("заголовок", max_length=200)
     description = models.TextField("описание")
@@ -63,3 +76,23 @@ class StatusEvent(models.Model):
 
     class Meta:
         ordering = ("-id",)
+
+
+class Photo(models.Model):
+    initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE, related_name="photos")
+    # Only the resized, metadata-free JPEG is retained in the private database.
+    image = models.BinaryField()
+    approved = models.BooleanField(default=False)
+
+
+class Comment(models.Model):
+    class State(models.TextChoices):
+        PENDING = "pending", "На модерации"
+        APPROVED = "approved", "Опубликован"
+        REJECTED = "rejected", "Отклонён"
+
+    initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    text = models.CharField(max_length=1500)
+    state = models.CharField(max_length=10, choices=State.choices, default=State.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)

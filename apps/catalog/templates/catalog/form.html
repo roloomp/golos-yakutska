@@ -1,16 +1,34 @@
-{% extends "base.html" %}
-{% block title %}{{ heading }} · Голос Якутии{% endblock %}
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ heading }} · Голос горожанина{% endblock %}
 {% block content %}
-  {% if initiative_id %}
-    <p><a href="{% url 'catalog:detail' initiative_id %}">Вернуться к инициативе</a></p>
-  {% else %}
-    <p><a href="{% url 'catalog:mine' %}">Мои инициативы</a></p>
+<a class="back" href="{% url 'catalog:mine' %}">Мои инициативы</a>
+<h1>{{ heading }}</h1><p class="lead">Расскажите, что можно улучшить в вашем округе.</p>
+<form method="post" enctype="multipart/form-data" class="catalog-form idea-form" action="{% if initiative_id %}{% url 'catalog:edit' initiative_id %}{% else %}{% url 'catalog:create' %}{% endif %}">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="form-field {% if field.name == 'territory' or field.name == 'topic' or field.name == 'latitude' or field.name == 'longitude' %}half{% endif %}">
+        {% if field.name == 'remove_photos' and field.field.choices %}
+        <div class="preview-strip">{% for pk, label in field.field.choices %}<figure><img src="{% url 'catalog:photo' pk %}" alt="{{ label }}"><figcaption>{{ label }}</figcaption></figure>{% endfor %}</div>
+        {% endif %}
+        {% if field.name != 'remove_photos' or field.field.choices %}{{ field.as_field_group }}{% endif %}
+        {% if field.name == 'photos' %}
+        <div class="preview-strip" id="photo-preview" aria-live="polite"></div>
+        <small>Не загружайте фото с узнаваемыми людьми, номерами машин, документами или личными сведениями. Используйте свои фото или материалы, на публикацию которых у вас есть разрешение.</small>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  {% if ai_backend and ai_backend != "off" %}
+    <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}">{% include "icon.html" with name="bulb" %}Помочь составить заявку</button>
+    <div class="notice" id="advice-panel">
+      <strong>{% if ai_backend == "example" %}Демонстрационный пример — ИИ не вызывается{% else %}Подсказка локальной модели{% endif %}</strong>
+      <p id="advice-text" aria-live="polite">{{ advice|default:"Выберите категорию, чтобы получить редактируемую подсказку." }}</p>
+      <button id="use-advice" type="button" class="button--secondary" hidden>Добавить в решение</button>
+    </div>
   {% endif %}
-  <h1>{{ heading }}</h1>
-  <p>Не указывайте в тексте адрес проживания и контакты. Это не официальное обращение.</p>
-  <form method="post" class="catalog-form" data-once>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Сохранить черновик</button>
-  </form>
+  <p class="muted">После одобрения в ленте появятся имя для публикации, текст, адрес объекта и проверенные фото. Не указывайте домашний адрес и контакты.</p>
+  <div class="form-actions"><button type="submit" name="action" value="submit">На модерацию</button><button type="submit" class="button--secondary">Сохранить черновик</button></div>
+</form>
+<script src="{% static 'initiative-form.js' %}" defer></script>
 {% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Анкета · Голос Якутска{% endblock %}
+{% block content %}
+  <a href="{% url 'catalog:detail' initiative_id %}">Вернуться к инициативе</a>
+  <h1>Анкета об использовании места</h1>
+  <p>{{ purpose }}</p>
+  <dl><dt>Организатор</dt><dd>{{ organizer }}</dd>
+    <dt>Кто может ответить</dt><dd>Жители, вошедшие в аккаунт</dd>
+    <dt>Срок по Якутску</dt><dd>{{ start|date:"d.m.Y H:i" }} — {{ end|date:"d.m.Y H:i" }}</dd>
+    <dt>Как используют ответы</dt><dd>{{ results_use }}</dd></dl>
+  {% if answered %}<p class="notice">Ваш ответ уже сохранён.</p>{% endif %}
+  {% if future %}<p>Анкета ещё не открыта</p>
+  {% elif closed %}<p>Анкета закрыта</p>
+  {% elif not write %}<p>В публичном демо доступен просмотр анкеты.</p>
+  {% elif not user.is_authenticated %}<a href="{% url 'accounts:login' %}?next={{ request.path }}">Войти, чтобы ответить</a>
+  {% elif not answered %}
+    <form method="post" class="vote-form-survey">{% csrf_token %}
+      <fieldset><legend>{{ question }}</legend>{{ form.answer.errors }}
+      {% for choice in form.answer %}<div class="vote-option">{{ choice }}</div>{% endfor %}</fieldset>
+      <button type="submit">Отправить ответ</button>
+    </form>
+  {% endif %}
+  {% if summary %}<h2>Сводка для организатора</h2><dl>
+    {% for label, count in summary %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}</dl>{% endif %}
+{% endblock %}

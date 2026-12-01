@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
+from django.core.paginator import Paginator
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,6 +13,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.services import NOT_ELIGIBLE
+from apps.catalog.forms import TerritoryFilter
 
 from . import services
 from .forms import DraftForm, RulesForm, VoteForm
@@ -27,11 +29,17 @@ VOTE_ERRORS = {
 }
 
 
+@never_cache
 @require_GET
 def index(request):
     rounds = services.public_rounds().select_related("ballot").order_by("-starts_at", "-pk")
+    form = TerritoryFilter(request)
+    rounds = form.apply(rounds, "ballot__initiative__").values(
+        "id", "ballot__question", "ballot__initiative__territory__name", "ends_at",
+    )
+    page = Paginator(rounds, 20).get_page(request.GET.get("page"))
     return render(request, "polls/index.html", {
-        "rounds": [{"id": round_.pk, "question": round_.ballot.question} for round_ in rounds],
+        "rounds": page, "form": form,
         "can_organize": services.is_organizer(request.user),
     })
 
@@ -99,7 +107,7 @@ def vote(request, pk):
 def organize(request):
     if not services.is_organizer(request.user):
         raise PermissionDenied
-    form = DraftForm(request.POST if request.method == "POST" else None)
+    form = DraftForm(request.POST if request.method == "POST" else None, initial={"initiative": request.GET.get("initiative")})
     if request.method == "POST" and form.is_valid():
         round_ = services.create_draft(organizer=request.user, **form.cleaned_data)
         return redirect("polls:manage", pk=round_.pk)

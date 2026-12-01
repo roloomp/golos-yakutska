@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Новая анкета · Голос Якутска{% endblock %}
+{% block content %}
+  <h1>Анкета к инициативе «{{ title }}»</h1>
+  <p>Вопрос для жителей — «{{ question }}»</p>
+  <form method="post" class="catalog-form">{% csrf_token %}{{ form.as_p }}
+    <button type="submit">Опубликовать анкету</button>
+  </form>
+{% endblock %}

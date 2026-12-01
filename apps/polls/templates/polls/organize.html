@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Управление голосованиями · Голос Якутии{% endblock %}
+{% block title %}Управление голосованиями · Голос Якутска{% endblock %}
 {% block content %}
   <h1>Управление голосованиями</h1>
   <ul>
@@ -9,7 +9,7 @@
   </ul>
   <section class="card">
     <h2>Создать демонстрационный тур</h2>
-    <form method="post">
+    <form class="catalog-form" method="post">
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit">Создать черновик</button>

@@ -1,16 +1,26 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}{{ title }} · Голос Якутии{% endblock %}
+{% block title %}{{ title }} · Голос Якутска{% endblock %}
 {% block content %}
-  <p><a href="{{ back_url }}">Каталог инициатив</a></p>
+  <a class="back" href="{{ back_url }}">Лента инициатив</a>
   <article class="initiative-detail" data-state="{{ state }}">
+    <div class="detail-labels"><span class="category">{{ topic|default:"Инициатива" }}</span><span class="state-chip">{{ state_label }}</span></div>
     <h1>{{ title }}</h1>
-    <p><strong>{{ state_label }}</strong></p>
-    <p>{{ description|linebreaksbr }}</p>
-    {% if territory %}<p>Территория: {{ territory }}</p>{% endif %}
-    {% if latitude != None and longitude != None %}
-      <p>Координаты объекта: {{ latitude }}, {{ longitude }}</p>
+    <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:"Якутск" }}{% if territory %} · {{ territory }}{% endif %}</p>
+    <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{{ author }}<small>{{ created|date:"j E Y" }}</small></div></div>
+    {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} Обсуждение</a>{% endif %}</div>
+    {% if demo_photo or photos %}
+      <div class="detail-gallery {% if concept %}paired{% endif %}">
+        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="Городское пространство из демонстрационной инициативы"><figcaption>До · Исходное фото</figcaption></figure>{% endif %}
+        {% if concept %}<figure><img src="{% static 'city/courtyard-after.webp' %}" alt="Тот же двор с освещённой пешеходной дорожкой"><figcaption>После · Демонстрационный концепт</figcaption></figure>{% endif %}
+        {% for pk in photos %}<figure><img src="{% url 'catalog:photo' pk %}" alt="Фотография объекта {{ forloop.counter }}"><figcaption>До · Исходное фото</figcaption></figure>{% endfor %}
+      </div>
+      {% if concept %}<p class="field__help">Демонстрационный концепт. По вашему фото ничего не генерировалось.</p>{% endif %}
     {% endif %}
+    <section class="story-section"><h2>Описание проблемы</h2><p>{{ description|linebreaksbr }}</p>
+    {% if solution %}<h2>Предлагаемое решение</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
+    {% if citywide %}<p>Общегородская инициатива</p>{% endif %}
+    {% if latitude != None %}<details><summary>Координаты объекта</summary>{{ latitude }}, {{ longitude }}</details>{% endif %}</section>
     {% if can_edit %}
       <h2>Перед отправкой на модерацию</h2>
       <p>Если идею опубликуют, всем будут видны её название, описание, территория и координаты объекта. Не указывайте в тексте адрес проживания и контакты.</p>
@@ -22,7 +32,7 @@
       </form>
     {% endif %}
     {% if moderation_form %}
-      <h2>Модерация</h2>
+      <h2>Модерация</h2><p>Проверьте текст и все фото. Публикация одобрит приложенные снимки. Если видны лица, номера или документы, верните заявку автору.</p>
       <form method="post" action="{% url 'catalog:moderate' id %}" class="catalog-form">
         {% csrf_token %}
         {{ moderation_form.action.errors }}
@@ -46,12 +56,23 @@
       </ul>
     {% endif %}
     {% if state == "PUBLISHED" %}
+      {% if surveys %}<h2>Анкеты</h2><ul class="initiative-list">
+        {% for survey in surveys %}<li><a href="{% url 'surveys:detail' survey.id %}">{{ survey.purpose }}</a></li>{% endfor %}
+      </ul>{% endif %}
+      {% if can_create_survey %}<p><a href="{% url 'polls:organize' %}?initiative={{ id }}">Создать голосование</a></p><a href="{% url 'surveys:create' id %}">Создать анкету</a>{% endif %}
       {% if rounds %}
         {% for round in rounds %}
           {% include "polls/_round.html" with round=round csrf_token=csrf_token only %}
         {% endfor %}
         <script src="{% static 'polls/vote.js' %}" defer></script>
       {% endif %}
+      <section id="discussion" class="discussion"><h2>Обсуждение</h2>
+      {% for comment in comments %}<article class="comment"><div class="byline"><span class="avatar">{{ comment.author|slice:":1" }}</span><div>{{ comment.author }}<small>{{ comment.date|date:"j E Y" }}{% if comment.state != 'Опубликован' %} · {{ comment.state }}{% endif %}</small></div></div>
+        <p>{{ comment.text|linebreaksbr }}</p></article>{% empty %}<p>Комментариев пока нет</p>{% endfor %}
+      {% if can_comment %}<form method="post" class="catalog-form" action="{% url 'catalog:comment' id %}" data-once>{% csrf_token %}{{ comment_form.as_p }}
+      <p class="muted">Комментарий появится после проверки. Не указывайте контакты и данные других людей.</p><button type="submit">Отправить комментарий</button></form>
+      {% elif write_enabled %}<a class="button button--secondary" href="{% url 'accounts:login' %}?next={% url 'catalog:detail' id %}%23discussion">Войти для обсуждения</a>{% endif %}
+      </section>
     {% endif %}
   </article>
 {% endblock %}

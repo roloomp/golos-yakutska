@@ -16,7 +16,7 @@ document.querySelectorAll(".vote-form").forEach((form) => {
     async function recoverStatus() {
         message.textContent = "Проверяем доступ...";
         try {
-            const response = await fetch(form.dataset.statusUrl, {cache: "no-store"});
+            const response = await fetch(form.dataset.statusUrl, {cache: "no-store", signal: AbortSignal.timeout(10000)});
             if (!response.ok) throw new Error();
             const status = await response.json();
             if (status.hasVoted === true || status.canVote === false) {
@@ -36,11 +36,14 @@ document.querySelectorAll(".vote-form").forEach((form) => {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (button.disabled) return;
+        const chosen = form.querySelector("input[name=option]:checked");
+        if (!chosen || !window.confirm("Подтвердить голос «" + chosen.labels[0].textContent.trim() + "»? Изменить выбор после отправки нельзя.")) return;
         button.disabled = true;
         message.textContent = "Отправляем голос...";
         try {
             const response = await fetch(form.action, {
                 method: "POST",
+                signal: AbortSignal.timeout(18000),
                 body: new FormData(form),
                 headers: {Accept: "application/json"},
             });
@@ -49,7 +52,7 @@ document.querySelectorAll(".vote-form").forEach((form) => {
                 openDetails();
                 return;
             }
-            if (result.code === "INVALID_OPTION") {
+            if (result.code === "INVALID_OPTION" || result.code === "RATE_LIMITED") {
                 message.textContent = result.message;
                 button.disabled = false;
                 return;

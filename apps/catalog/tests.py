@@ -238,7 +238,7 @@ class CatalogTests(TestCase):
             response = browser.get(detail)
             self.assertContains(response, "Поставить фонари?")
             self.assertNotContains(response, "Скрытый черновик голосования")
-            self.assertContains(response, "Подтвердить голос")
+            self.assertContains(response, "Проголосовать")
             self.assertContains(Client().get(detail), "Войти, чтобы голосовать")
             self.assertContains(response, f'data-detail-url="{target}"')
             vote_url = reverse("polls:vote", args=[round_.pk])

@@ -7,6 +7,12 @@ from .models import User
 from .phone import PHONE_EXAMPLE, normalize_phone
 
 
+class TerritoryPreferenceForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("territory",)
+
+
 class PhoneLoginMixin:
     """Вход по телефону: номер приводится к одному виду до проверки пароля."""
 

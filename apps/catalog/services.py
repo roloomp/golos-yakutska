@@ -52,9 +52,12 @@ def moderate(pk, moderator, action, reason):
     if not can_moderate(moderator):
         raise PermissionDenied
     initiative = locked_initiative(pk)
+    if is_author(initiative, moderator):
+        raise PermissionDenied
     if initiative.status != Status.IN_MODERATION:
         return "Инициатива уже вышла из модерации."
     if action == "publish":
+        initiative.photos.update(approved=True)
         _record_transition(initiative, moderator, Status.PUBLISHED)
     elif action == "return" and reason.strip():
         _record_transition(initiative, moderator, Status.NEEDS_REVISION, reason.strip())

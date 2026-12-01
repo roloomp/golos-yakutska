@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from .models import Role, User
@@ -50,6 +50,7 @@ class UserModelTests(TestCase):
         self.assertTrue(admin.is_staff and admin.is_superuser)
 
 
+@override_settings(PUBLIC_DEMO=False)
 class RegistrationTests(TestCase):
     url = reverse("accounts:register")
 
@@ -62,6 +63,12 @@ class RegistrationTests(TestCase):
         }
         data.update(overrides)
         return data
+
+    @override_settings(PUBLIC_DEMO=True)
+    def test_public_demo_has_closed_registration(self):
+        self.assertNotContains(self.client.get(reverse("accounts:login")), self.url)
+        self.assertEqual(self.client.post(self.url, self.data()).status_code, 403)
+        self.assertFalse(User.objects.exists())
 
     def test_registration_creates_user_and_logs_in(self):
         response = self.client.post(self.url, self.data())
