@@ -1,17 +1,17 @@
 # Как вносить изменения
 
 ## Ветки
-- `main`: всегда рабочая и готовая к демонстрации.
+- `main` всегда рабочая и готовая к показу.
 - Рабочие ветки: `feat/<кратко>`, `fix/<кратко>`, `docs/<кратко>`.
 
 ## Коммиты
-Формат: `тип: что и зачем`, например `feat: голос принимается только в интервале тура`.
-Типы: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`. Коммиты небольшие, сообщение объясняет зачем.
+Формат: `тип: что и зачем`, например `feat: голос принимается только пока тур открыт`.
+Типы: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`. Коммиты небольшие.
 
 ## Pull request
-1. В описании: что изменено и зачем, ссылка на ID требования из [docs/product/requirements.md](docs/product/requirements.md) (например, `VOTE-6`).
-2. Проверки из [docs/development/testing.md](docs/development/testing.md) проходят, CI в pull request зелёный.
-3. Документация обновлена, если изменились поведение, структура, команды или термины.
-4. Если принято трудно откатываемое решение или добавлена зависимость, есть запись в [docs/architecture/decisions.md](docs/architecture/decisions.md).
+1. В описании: что изменено и зачем.
+2. Проверки из [testing.md](docs/development/testing.md) проходят, CI зелёный.
+3. Если изменились поведение, команды или термины, документация обновлена.
+4. Если добавлена зависимость или принято решение, которое трудно откатить, оно записано в [decisions.md](docs/architecture/decisions.md).
 
-Остальные правила разработки: [docs/development/conventions.md](docs/development/conventions.md).
+Остальные правила: [conventions.md](docs/development/conventions.md).
