@@ -25,10 +25,12 @@ class RulesForm(forms.Form):
     purpose = forms.CharField(label="Зачем проводится", max_length=2000, widget=forms.Textarea)
     results_use = forms.CharField(label="Как используют итоги", max_length=2000, widget=forms.Textarea)
     starts_at = forms.DateTimeField(
-        label="Начало (время Якутска)", widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"})
+        label="Начало (время Якутска)",
+        widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
     )
     ends_at = forms.DateTimeField(
-        label="Окончание (время Якутска)", widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"})
+        label="Окончание (время Якутска)",
+        widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
     )
 
     def clean(self):

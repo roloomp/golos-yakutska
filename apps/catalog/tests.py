@@ -56,7 +56,7 @@ class CatalogTests(TestCase):
         return Initiative.objects.create(author=self.author, status=status, **fields)
 
     def test_migrations_load_exact_territory_names(self):
-        data = json.loads(Path(settings.BASE_DIR, "data/source/data_Yakutsk.json").read_text())
+        data = json.loads(Path(settings.BASE_DIR, "data/source/data_Yakutsk.json").read_text(encoding="utf-8"))
         self.assertEqual(
             dict(Territory.objects.values_list("key", "name")),
             {item["value"]: item["label"] for item in data["districts"]},

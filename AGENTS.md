@@ -53,9 +53,12 @@ docs/                                     документация, начало
 В активированном `.venv` при запущенной базе (`docker compose up -d db`):
 
 ```
+ruff check .
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
 Если вы не могли запустить проверки, так и скажите, не изображайте приёмку. Установка и запуск: `docs/development/setup.md`. Правила git: `CONTRIBUTING.md`.
+
+Ruff также запускается хуком pre-commit при коммите, а те же проверки запускает CI на GitHub (`.github/workflows/ci.yml`). Не отключайте хук и шаги CI и не ослабляйте `ruff.toml` ради прохождения проверки.
