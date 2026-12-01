@@ -18,7 +18,8 @@
         <label class="sr" for="id_q">Поиск по инициативам</label>
         <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="Поиск по инициативам">
         {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
-        {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
+        {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
+        {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
         {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
         <button aria-label="Найти">{% include "icon.html" with name="search" %}</button>
       </form>

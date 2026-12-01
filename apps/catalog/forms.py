@@ -85,6 +85,13 @@ class TerritoryFilter(forms.Form):
 
 
 class CatalogFilter(TerritoryFilter):
+    sort = forms.ChoiceField(
+        label="Сортировка", required=False,
+        choices=[
+            ("", "Сначала новые"), ("oldest", "Сначала старые"),
+            ("votes", "По числу голосов в опубликованных итогах"),
+        ],
+    )
     voting = forms.ChoiceField(
         label="Статус участия", required=False,
         choices=[("", "Все инициативы"), ("open", "Идёт голосование"), ("discussion", "Без активного голосования")],

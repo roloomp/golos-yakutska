@@ -19,7 +19,7 @@
       {% for key, name in topics %}<a {% if form.topic.value == key %}aria-current="true"{% endif %} href="{% querystring topic=key page=None %}">{{ name }}</a>{% endfor %}
     </nav>
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
-    {% if form.q.value or form.territory.value or form.voting.value %}<p class="filter-note">{% if form.q.value %}Поиск «{{ form.q.value }}» · {% endif %}<a href="?territory=">Сбросить фильтры</a></p>{% endif %}
+    {% if form.q.value or form.territory.value or form.topic.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}Поиск «{{ form.q.value }}» · {% endif %}<a href="?territory=">Сбросить фильтры</a></p>{% endif %}
     <div class="cards">
     {% for item in page %}
       {% url 'catalog:detail' item.id as target %}
@@ -48,11 +48,15 @@
     </nav>{% endif %}
   </section>
   <aside class="rail">
-    <section class="district-panel"><div class="side-label">{% include "icon.html" with name="pin" %}<h2>Территория</h2></div>
+    <section class="district-panel"><div class="side-label">{% include "icon.html" with name="pin" %}<h2>Фильтры каталога</h2></div>
       <form method="get" class="district-form">
         {% if form.q.value %}<input type="hidden" name="q" value="{{ form.q.value }}">{% endif %}
         {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
-        <div class="filter-controls"><label for="id_territory">Выбрать территорию</label>{{ form.territory }}<label for="id_voting">Статус участия</label>{{ form.voting }}</div>
+        <div class="filter-controls">
+          {{ form.territory.label_tag }}{{ form.territory }}
+          {{ form.voting.label_tag }}{{ form.voting }}
+          {{ form.sort.label_tag }}{{ form.sort }}
+        </div>
         <button class="district-apply" type="submit">Применить</button>
       </form>
     </section>

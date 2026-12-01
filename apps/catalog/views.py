@@ -21,7 +21,7 @@ from apps.surveys.models import Survey
 from . import assistant, services
 from .forms import CatalogFilter, CommentForm, InitiativeForm, ModerationForm
 from .models import Comment, Initiative, Photo
-from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls
+from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls, order_catalog
 
 Status = Initiative.Status
 # PostgreSQL with locale C does not fold Cyrillic case.
@@ -39,7 +39,9 @@ def _search_text(field):
 def _catalog_query(request):
     return {
         key: request.GET[key]
-        for key, limit in (("q", 200), ("territory", 48), ("topic", 12), ("voting", 12), ("page", 12))
+        for key, limit in (
+            ("q", 200), ("territory", 48), ("topic", 12), ("voting", 12), ("sort", 12), ("page", 12),
+        )
         if key in request.GET and len(request.GET[key]) <= limit
     }
 
@@ -49,7 +51,7 @@ def _catalog_query(request):
 def index(request):
     form = CatalogFilter(request)
     published = Initiative.objects.filter(status=Status.PUBLISHED)
-    items = form.apply(published).order_by("-id")
+    items = form.apply(published)
     if form.is_valid():
         if query := form.cleaned_data["q"]:
             items = items.alias(
@@ -67,6 +69,7 @@ def index(request):
     rows = card_rows(items)
     if form.is_valid() and form.cleaned_data["voting"]:
         rows = rows.filter(voting=form.cleaned_data["voting"] == "open")
+    rows = order_catalog(rows, form.cleaned_data.get("sort"))
     page = Paginator(rows, 20).get_page(params.pop("page", None))
     page.object_list = [decorate_card(row) for row in page.object_list]
     detail_params = {**params, "page": page.number} if page.number > 1 else params

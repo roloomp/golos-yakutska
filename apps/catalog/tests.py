@@ -5,6 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
+from urllib.parse import parse_qsl
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -15,10 +16,10 @@ from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.polls import services as polls
-from apps.polls.models import Vote
+from apps.polls.models import Vote, VotingRound
 
 from . import services
-from .models import Initiative, Territory
+from .models import Comment, Initiative, Territory
 
 Status = Initiative.Status
 
@@ -55,6 +56,20 @@ class CatalogTests(TestCase):
         fields = self.data(**kwargs)
         fields["territory_id"] = fields.pop("territory")
         return Initiative.objects.create(author=self.author, status=status, **fields)
+
+    def catalog_round(self, initiative, state, *, count=None):
+        now = timezone.now()
+        round_ = polls.create_draft(
+            organizer=self.organizer, initiative=initiative, question="Поддерживаете инициативу?",
+            organizer_name="Тестовый организатор", demo_review=True, purpose="Сбор мнений",
+            results_use="Подготовить сводку", starts_at=now - timedelta(hours=1),
+            ends_at=now + timedelta(hours=1),
+        )
+        round_.state = state
+        if count is not None:
+            round_.published_counts = {str(round_.options.first().pk): count}
+        round_.save(update_fields=["state", "published_counts"])
+        return round_
 
     def test_migrations_load_exact_territory_names(self):
         data = json.loads(Path(settings.BASE_DIR, "data/source/data_Yakutsk.json").read_text(encoding="utf-8"))
@@ -259,6 +274,82 @@ class CatalogTests(TestCase):
         page_two = self.client.get(listing, {"q": "Двор", "page": "2"})
         self.assertContains(page_two, "Двор 00")
         self.assertContains(page_two, "&amp;page=2")
+
+    def test_catalog_filters_separately_and_in_combination(self):
+        first = self.initiative(status=Status.PUBLISHED, title="Ёлки на площади", topic="yards")
+        second = self.initiative(
+            status=Status.PUBLISHED, title="Сквер", description="Посадить ЁЛКИ",
+            territory=self.second_territory.pk, topic="yards",
+        )
+        third = self.initiative(status=Status.PUBLISHED, title="Парковка", topic="transport")
+        self.catalog_round(first, VotingRound.State.OPEN)
+        self.catalog_round(third, VotingRound.State.OPEN)
+        self.catalog_round(second, VotingRound.State.DRAFT)
+
+        for params, expected in (
+            ({"q": "ёлки"}, {first.pk, second.pk}),
+            ({"territory": self.territory.pk}, {first.pk, third.pk}),
+            ({"topic": "yards"}, {first.pk, second.pk}),
+            ({"voting": "open"}, {first.pk, third.pk}),
+            ({"voting": "discussion"}, {second.pk}),
+            ({"q": "ёлки", "territory": self.territory.pk, "topic": "yards", "voting": "open"}, {first.pk}),
+        ):
+            with self.subTest(params=params):
+                response = self.client.get(self.url("index"), params)
+                self.assertEqual({row["id"] for row in response.context["page"]}, expected)
+
+    def test_catalog_sorts_by_actual_date_and_published_vote_totals(self):
+        first = self.initiative(status=Status.PUBLISHED)
+        second = self.initiative(status=Status.PUBLISHED)
+        third = self.initiative(status=Status.PUBLISHED)
+        Initiative.objects.filter(pk=second.pk).update(created_at=first.created_at - timedelta(days=1))
+        Initiative.objects.filter(pk=third.pk).update(created_at=None)
+        self.catalog_round(first, VotingRound.State.RESULTS_PUBLISHED, count=2)
+        self.catalog_round(second, VotingRound.State.RESULTS_PUBLISHED, count=1)
+        self.catalog_round(second, VotingRound.State.RESULTS_PUBLISHED, count=2)
+        open_round = self.catalog_round(third, VotingRound.State.OPEN)
+        option = open_round.options.first()
+        for account in (self.author, self.other, self.organizer, self.moderator):
+            Vote.objects.create(round=open_round, option=option, account=account)
+        for _ in range(2):
+            Comment.objects.create(initiative=first, author=self.author, state=Comment.State.APPROVED, text="Мнение")
+
+        for sort, expected in (
+            ("", [first.pk, second.pk, third.pk]),
+            ("oldest", [second.pk, first.pk, third.pk]),
+            ("votes", [second.pk, first.pk, third.pk]),
+        ):
+            with self.subTest(sort=sort):
+                response = self.client.get(self.url("index"), {"sort": sort})
+                self.assertEqual([row["id"] for row in response.context["page"]], expected)
+
+    def test_catalog_pagination_retains_combined_parameters(self):
+        listing = self.url("index")
+        params = {
+            "q": "Двор", "territory": self.territory.pk, "topic": "yards", "voting": "discussion", "sort": "oldest",
+        }
+        ids = [self.initiative(status=Status.PUBLISHED, topic="yards").pk for _ in range(21)]
+        first = self.client.get(listing, params)
+        query = first.context["query_string"]
+        self.assertEqual(dict(parse_qsl(query)), params)
+        self.assertContains(first, f'?{query.replace("&", "&amp;")}&amp;page=2')
+        self.assertEqual([row["id"] for row in first.context["page"]], ids[:20])
+        second = self.client.get(f"{listing}?{query}&page=2")
+        self.assertEqual(second.context["page"].number, 2)
+        self.assertEqual([row["id"] for row in second.context["page"]], ids[20:])
+        detail = self.client.get(f'{self.url("detail", ids[-1])}?{second.context["detail_query"]}')
+        self.assertEqual(detail.context["back_url"], f"{listing}?{query}&page=2")
+        invalid_page = self.client.get(listing, {**params, "page": "invalid"})
+        self.assertEqual(invalid_page.context["page"].number, 1)
+
+    def test_catalog_invalid_choices_show_errors(self):
+        self.initiative(status=Status.PUBLISHED)
+        for field in ("territory", "topic", "voting", "sort"):
+            with self.subTest(field=field):
+                response = self.client.get(self.url("index"), {field: "invalid"})
+                self.assertEqual(response.context["form"].errors.as_data()[field][0].code, "invalid_choice")
+                self.assertContains(response, 'role="alert"')
+                self.assertFalse(response.context["page"].object_list)
 
     def test_card_reuses_poll_endpoint_and_shows_only_published_results(self):
         initiative = self.initiative(status=Status.PUBLISHED)

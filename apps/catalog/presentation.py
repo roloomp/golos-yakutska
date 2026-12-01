@@ -1,9 +1,10 @@
-from django.db.models import Count, Exists, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, F, Func, IntegerField, OuterRef, Q, Subquery, Sum, TextField
+from django.db.models.functions import Cast, Coalesce
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.polls.models import VotingRound
+from apps.polls.models import VotingOption, VotingRound
 from apps.polls.services import public_rounds
 
 from .models import Comment, Initiative, Photo
@@ -24,6 +25,23 @@ def open_polls():
         state__in=(VotingRound.State.SCHEDULED, VotingRound.State.OPEN),
         starts_at__lte=now, ends_at__gt=now,
     )
+
+
+def order_catalog(rows, sort):
+    newest = F("created_at").desc(nulls_last=True)
+    if sort == "oldest":
+        return rows.order_by(F("created_at").asc(nulls_last=True), "pk")
+    if sort == "votes":
+        # Read the same frozen tally as the public results, independently of comments.
+        option_count = Cast(
+            Func("round__published_counts", Cast("pk", TextField()), function="jsonb_extract_path_text"),
+            IntegerField(),
+        )
+        totals = VotingOption.objects.filter(
+            round__ballot__initiative_id=OuterRef("pk"), round__state=VotingRound.State.RESULTS_PUBLISHED,
+        ).order_by().values("round__ballot__initiative_id").annotate(total=Sum(option_count)).values("total")
+        return rows.alias(vote_total=Coalesce(Subquery(totals), 0)).order_by("-vote_total", newest, "-pk")
+    return rows.order_by(newest, "-pk")
 
 
 def card_rows(items):
