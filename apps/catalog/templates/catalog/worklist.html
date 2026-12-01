@@ -20,6 +20,7 @@
     {% for comment in pending_comments %}<article class="review">
       <h3>{{ comment.initiative__title }}</h3><p>{{ comment.text }}</p>
       <form method="post" action="{% url 'catalog:review_comment' comment.id %}">{% csrf_token %}
+        <input type="hidden" name="revision" value="{{ comment.edited_at|date:'c' }}">
         <button name="action" value="publish">Одобрить</button>
         <button name="action" value="reject" class="button--secondary">Отклонить</button>
       </form></article>{% endfor %}

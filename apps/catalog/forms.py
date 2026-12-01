@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django import forms
 
 from .models import Initiative, Territory
@@ -59,6 +61,19 @@ class InitiativeForm(forms.ModelForm):
 class CommentForm(forms.Form):
     text = forms.CharField(label="Ваш комментарий", max_length=1500,
                            widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class NewCommentForm(CommentForm):
+    submission_id = forms.UUIDField(required=False, widget=forms.HiddenInput, initial=uuid4)
+
+
+class EditCommentForm(CommentForm):
+    revision = forms.DateTimeField(required=False, widget=forms.HiddenInput)
+
+
+class ReviewCommentForm(forms.Form):
+    action = forms.ChoiceField(choices=(("publish", "Одобрить"), ("reject", "Отклонить")))
+    revision = forms.DateTimeField(required=False)
 
 
 class TerritoryFilter(forms.Form):

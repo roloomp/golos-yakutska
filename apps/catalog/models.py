@@ -106,3 +106,13 @@ class Comment(models.Model):
     text = models.CharField(max_length=1500)
     state = models.CharField(max_length=10, choices=State.choices, default=State.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, editable=False)
+    published_at = models.DateTimeField(null=True, editable=False)
+    submission_id = models.UUIDField(null=True, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("initiative", "author", "submission_id"), name="catalog_comment_unique_submission",
+            ),
+        ]

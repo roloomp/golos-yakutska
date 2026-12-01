@@ -20,6 +20,10 @@ def can_moderate(user):
     return can_write(user) and user.role == Role.MODERATOR
 
 
+def can_manage_comment(comment, user):
+    return can_write(user) and (is_author(comment, user) or can_moderate(user))
+
+
 def is_author(initiative, user):
     return user.is_authenticated and initiative.author_id == user.pk
 

@@ -126,6 +126,7 @@ select {appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='h
 .story-section p,.inner-page>p {max-width:78ch}
 .comment {padding:18px 0;border-top:1px solid var(--line)}
 .comment p {margin:13px 0 0}
+.comment-actions {margin-top:12px}
 .inner-page .catalog-form {background:#f5f8fc;border:1px solid var(--line);border-radius:8px;max-width:760px}
 .inner-page .idea-form {max-width:none;padding:clamp(15px,3vw,30px)}
 .catalog-form label {margin-bottom:5px}

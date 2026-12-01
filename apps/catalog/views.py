@@ -7,9 +7,11 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Exists, Func, OuterRef, Q, TextField, Value
-from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.db.models.functions import Coalesce
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -19,7 +21,7 @@ from apps.polls.services import is_organizer, public_rounds
 from apps.surveys.models import Survey
 
 from . import assistant, services
-from .forms import CatalogFilter, CommentForm, InitiativeForm, ModerationForm
+from .forms import CatalogFilter, EditCommentForm, InitiativeForm, ModerationForm, NewCommentForm, ReviewCommentForm
 from .models import Comment, Favorite, Initiative, Photo
 from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls, order_catalog
 
@@ -90,6 +92,39 @@ def _moderator_access(initiative, user):
             and not services.is_author(initiative, user))
 
 
+def _discussion_query(request):
+    params = _catalog_query(request)
+    if request.GET.get("comments_sort") == "oldest":
+        params["comments_sort"] = "oldest"
+    page = request.GET.get("comments_page", "")
+    if page and len(page) <= 12:
+        params["comments_page"] = page
+    return QueryDict(urlencode(params))
+
+
+def _discussion_url(pk, query):
+    return reverse("catalog:detail", args=[pk], query=query, fragment="discussion")
+
+
+def _comment_page(initiative, user, query):
+    visible = Q(state=Comment.State.APPROVED)
+    if user.is_authenticated:
+        visible |= Q(author=user)
+    if services.can_moderate(user):
+        visible |= Q(state=Comment.State.PENDING)
+    order = ("display_date", "pk") if query.get("comments_sort") == "oldest" else ("-display_date", "-pk")
+    items = initiative.comments.filter(visible).select_related("author").annotate(
+        display_date=Coalesce("published_at", "created_at"),
+    ).order_by(*order)
+    page = Paginator(items, 10).get_page(query.get("comments_page"))
+    page.object_list = [{
+        "id": item.pk, "author": item.author.public_name, "text": item.text,
+        "date": item.display_date, "edited_at": item.edited_at, "state": item.get_state_display(),
+        "can_manage": services.can_manage_comment(item, user),
+    } for item in page.object_list]
+    return page
+
+
 def _detail(request, initiative, *, moderation_form=None, comment_form=None, status=200):
     owner = services.is_author(initiative, request.user)
     moderator = _moderator_access(initiative, request.user)
@@ -110,16 +145,8 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
     photos = initiative.photos.order_by("pk")
     if not (owner or moderator):
         photos = photos.filter(approved=True)
-    visible = Q(state=Comment.State.APPROVED)
-    if request.user.is_authenticated:
-        visible |= Q(author=request.user)
-    if services.can_moderate(request.user):
-        visible |= Q(state=Comment.State.PENDING)
-    comments = []
-    if published:
-        for comment in initiative.comments.filter(visible).select_related("author").order_by("-pk"):
-            comments.append({"author": comment.author.public_name, "text": comment.text,
-                             "date": comment.created_at, "state": comment.get_state_display()})
+    discussion_query = _discussion_query(request)
+    comments = _comment_page(initiative, request.user, discussion_query) if published else None
     can_favorite = published and services.can_write(request.user)
     favorite_saved = can_favorite and Favorite.objects.filter(account=request.user, initiative=initiative).exists()
     params = urlencode(_catalog_query(request))
@@ -131,7 +158,8 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
         "address": initiative.address, "solution": initiative.solution, "author": initiative.author.public_name,
         "created": initiative.created_at, "photos": photos.values_list("pk", flat=True),
         "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug), "concept": initiative.demo_slug == "lermontova",
-        "comments": comments, "comment_form": comment_form or CommentForm(),
+        "comments": comments, "comment_form": comment_form or NewCommentForm(),
+        "discussion_query": discussion_query,
         "can_comment": services.can_write(request.user), "write_enabled": settings.CATALOG_WRITE_ENABLED,
         "topic": initiative.get_topic_display(), "citywide": initiative.citywide,
         "territory": initiative.territory.name if initiative.territory_id else "",
@@ -225,7 +253,7 @@ def queue(request):
         "heading": "Очередь модерации", "empty": "Новых инициатив нет",
         "items": items.values("id", "title"),
         "pending_comments": Comment.objects.filter(state=Comment.State.PENDING, initiative__status=Status.PUBLISHED)
-            .exclude(author=request.user).order_by("pk").values("id", "text", "initiative__title"),
+            .exclude(author=request.user).order_by("pk").values("id", "text", "initiative__title", "edited_at"),
     })
 
 
@@ -365,17 +393,81 @@ def photo(request, pk):
 
 @login_required
 @sensitive_post_parameters()
+@never_cache
 @require_POST
 def comment(request, pk):
     if not services.can_write(request.user):
         raise PermissionDenied
     idea = get_object_or_404(Initiative, pk=pk, status=Status.PUBLISHED)
-    form = CommentForm(request.POST)
+    form = NewCommentForm(request.POST)
     if not form.is_valid():
         return _detail(request, idea, comment_form=form, status=400)
-    Comment.objects.create(initiative=idea, author=request.user, text=form.cleaned_data["text"])
+    text = form.cleaned_data["text"]
+    if submission_id := form.cleaned_data["submission_id"]:
+        Comment.objects.get_or_create(
+            initiative=idea, author=request.user, submission_id=submission_id, defaults={"text": text},
+        )
+    else:
+        Comment.objects.create(initiative=idea, author=request.user, text=text)
     messages.success(request, "Комментарий отправлен на модерацию.")
-    return redirect(reverse("catalog:detail", args=[pk]) + "#discussion")
+    return redirect(_discussion_url(pk, _discussion_query(request)))
+
+
+def _get_manageable_comment(request, pk, comment_id, *, lock=False):
+    items = Comment.objects.filter(initiative_id=pk, initiative__status=Status.PUBLISHED)
+    if lock:
+        items = items.select_for_update(of=("self",))
+    item = get_object_or_404(items, pk=comment_id)
+    if not services.can_manage_comment(item, request.user):
+        raise Http404
+    return item
+
+
+@login_required
+@sensitive_post_parameters()
+@never_cache
+@require_http_methods(["GET", "POST"])
+def edit_comment(request, pk, comment_id):
+    query = _discussion_query(request)
+    back_url = _discussion_url(pk, query)
+    status = 200
+    if request.method == "POST":
+        with transaction.atomic():
+            item = _get_manageable_comment(request, pk, comment_id, lock=True)
+            form = EditCommentForm(request.POST)
+            if not form.is_valid():
+                status = 400
+            elif form.cleaned_data["text"] == item.text:
+                return redirect(back_url)
+            elif form.cleaned_data["revision"] != item.edited_at:
+                messages.error(request, "Комментарий уже изменён. Проверьте текущий текст перед редактированием.")
+                return redirect(reverse("catalog:edit_comment", args=[pk, comment_id], query=query))
+            else:
+                if item.state == Comment.State.APPROVED and item.published_at is None:
+                    item.published_at = item.created_at
+                item.text = form.cleaned_data["text"]
+                item.edited_at = timezone.now()
+                item.state = Comment.State.PENDING
+                item.save(update_fields=["text", "edited_at", "state", "published_at"])
+                messages.success(request, "Изменённый комментарий отправлен на модерацию.")
+                return redirect(back_url)
+    else:
+        item = _get_manageable_comment(request, pk, comment_id)
+        form = EditCommentForm(initial={
+            "text": item.text, "revision": item.edited_at.isoformat() if item.edited_at else "",
+        })
+    return render(request, "catalog/comment_edit.html", {"form": form, "back_url": back_url}, status=status)
+
+
+@login_required
+@never_cache
+@require_POST
+def delete_comment(request, pk, comment_id):
+    with transaction.atomic():
+        item = _get_manageable_comment(request, pk, comment_id, lock=True)
+        item.delete()
+    messages.success(request, "Комментарий удалён.")
+    return redirect(_discussion_url(pk, _discussion_query(request)))
 
 
 @login_required
@@ -383,11 +475,19 @@ def comment(request, pk):
 def review_comment(request, pk):
     if not services.can_moderate(request.user):
         raise PermissionDenied
-    state = {"publish": Comment.State.APPROVED, "reject": Comment.State.REJECTED}.get(request.POST.get("action"))
-    if not state:
-        return HttpResponse(status=400)
-    changed = Comment.objects.filter(pk=pk, state=Comment.State.PENDING, initiative__status=Status.PUBLISHED).exclude(
-        author=request.user).update(state=state)
+    form = ReviewCommentForm(request.POST)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+    items = Comment.objects.filter(
+        pk=pk, state=Comment.State.PENDING, edited_at=form.cleaned_data["revision"],
+        initiative__status=Status.PUBLISHED,
+    ).exclude(author=request.user)
+    if form.cleaned_data["action"] == "publish":
+        changed = items.update(
+            state=Comment.State.APPROVED, published_at=Coalesce("published_at", Value(timezone.now())),
+        )
+    else:
+        changed = items.update(state=Comment.State.REJECTED)
     if not changed:
         raise Http404
     messages.success(request, "Решение по комментарию сохранено.")

@@ -75,9 +75,34 @@
         <script src="{% static 'polls/vote.js' %}" defer></script>
       {% endif %}
       <section id="discussion" class="discussion"><h2>Обсуждение</h2>
-      {% for comment in comments %}<article class="comment"><div class="byline"><span class="avatar">{{ comment.author|slice:":1" }}</span><div>{{ comment.author }}<small>{{ comment.date|date:"j E Y" }}{% if comment.state != 'Опубликован' %} · {{ comment.state }}{% endif %}</small></div></div>
-        <p>{{ comment.text|linebreaksbr }}</p></article>{% empty %}<p>Комментариев пока нет</p>{% endfor %}
-      {% if can_comment %}<form method="post" class="catalog-form" action="{% url 'catalog:comment' id %}" data-once>{% csrf_token %}{{ comment_form.as_p }}
+      {% url 'catalog:detail' id as discussion_target %}
+      {% if comments.paginator.count %}
+        <nav class="tabs" aria-label="Сортировка комментариев">
+          <a {% if not discussion_query.comments_sort %}aria-current="true"{% endif %} href="{{ discussion_target }}{% querystring discussion_query comments_sort=None comments_page=None %}#discussion">Сначала новые</a>
+          <a {% if discussion_query.comments_sort %}aria-current="true"{% endif %} href="{{ discussion_target }}{% querystring discussion_query comments_sort='oldest' comments_page=None %}#discussion">Сначала старые</a>
+        </nav>
+      {% endif %}
+      {% for comment in comments %}<article class="comment">
+        <div class="byline"><span class="avatar">{{ comment.author|slice:":1" }}</span><div>{{ comment.author }}<small>{{ comment.date|date:"j E Y" }}{% if comment.state != 'Опубликован' %} · {{ comment.state }}{% endif %}</small>
+          {% if comment.edited_at %}<small>Изменён <time datetime="{{ comment.edited_at|date:'c' }}">{{ comment.edited_at|date:"j E Y, H:i" }}</time></small>{% endif %}</div></div>
+        <p>{{ comment.text|linebreaksbr }}</p>
+        {% if comment.can_manage %}
+          <div class="form-actions comment-actions">
+            <a href="{% url 'catalog:edit_comment' id comment.id %}{% querystring discussion_query %}">Редактировать</a>
+            <form method="post" action="{% url 'catalog:delete_comment' id comment.id %}{% querystring discussion_query %}" data-once>
+              {% csrf_token %}<button type="submit" class="button--secondary">Удалить</button>
+            </form>
+          </div>
+        {% endif %}
+      </article>{% empty %}<p>Комментариев пока нет</p>{% endfor %}
+      {% if comments.has_other_pages %}
+        <nav class="pagination" aria-label="Страницы комментариев">
+          {% if comments.has_previous %}<a href="{{ discussion_target }}{% querystring discussion_query comments_page=comments.previous_page_number %}#discussion">Предыдущая</a>{% endif %}
+          {{ comments.number }} из {{ comments.paginator.num_pages }}
+          {% if comments.has_next %}<a href="{{ discussion_target }}{% querystring discussion_query comments_page=comments.next_page_number %}#discussion">Следующая</a>{% endif %}
+        </nav>
+      {% endif %}
+      {% if can_comment %}<form method="post" class="catalog-form" action="{% url 'catalog:comment' id %}{% querystring discussion_query %}#discussion" data-once>{% csrf_token %}{{ comment_form.as_p }}
       <p class="muted">Комментарий появится после проверки. Не указывайте контакты и данные других людей.</p><button type="submit">Отправить комментарий</button></form>
       {% elif write_enabled %}<a class="button button--secondary" href="{% url 'accounts:login' %}?next={% url 'catalog:detail' id %}%23discussion">Войти для обсуждения</a>{% endif %}
       </section>
