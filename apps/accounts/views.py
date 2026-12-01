@@ -1,12 +1,17 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import PhoneAuthenticationForm, RegistrationForm
+from .forms import PhoneAuthenticationForm, RegistrationForm, TerritoryPreferenceForm
 from .services import link_gosuslugi_stub
 
 
@@ -28,25 +33,45 @@ class UserLoginView(LoginView):
     redirect_authenticated_user = True
 
 
+@sensitive_post_parameters()
+@never_cache
 @require_http_methods(["GET", "POST"])
 def register(request):
+    if settings.PUBLIC_DEMO:
+        raise PermissionDenied
     if request.user.is_authenticated:
         return redirect(_next_url(request) or "accounts:profile")
     if request.method == "POST":
         form = RegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            messages.success(request, "Аккаунт создан.")
-            return redirect(_next_url(request) or "accounts:profile")
+            try:
+                with transaction.atomic():
+                    user = form.save()
+            except IntegrityError as exc:
+                if getattr(exc.__cause__, "sqlstate", None) != "23505":
+                    raise
+                form.add_error("phone", "Этот номер уже зарегистрирован.")
+            else:
+                login(request, user)
+                messages.success(request, "Аккаунт создан.")
+                return redirect(_next_url(request) or "accounts:profile")
     else:
         form = RegistrationForm()
     return render(request, "accounts/register.html", {"form": form, "next": _next_url(request)})
 
 
 @login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
 def profile(request):
-    return render(request, "accounts/profile.html", {"next": _next_url(request)})
+    form = TerritoryPreferenceForm(
+        request.POST if request.method == "POST" else None, instance=request.user,
+    )
+    if request.method == "POST" and form.is_valid():
+        request.user.save(update_fields=["territory"])
+        messages.success(request, "Округ сохранён.")
+        return redirect(_next_url(request) or "accounts:profile")
+    return render(request, "accounts/profile.html", {"next": _next_url(request), "form": form})
 
 
 @login_required

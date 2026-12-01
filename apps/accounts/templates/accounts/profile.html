@@ -1,13 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Профиль — Голос Якутии{% endblock %}
+{% block title %}Профиль — Голос Якутска{% endblock %}
 {% block content %}
-  <h1>Профиль</h1>
+  <h1>Личный кабинет</h1>
+  <div class="profile-actions"><a class="button" href="{% url 'catalog:mine' %}">Мои инициативы</a>
+  {% if catalog_writable and user.role == "MODERATOR" %}<a class="button button--secondary" href="{% url 'catalog:queue' %}">Интерфейс модератора</a>{% endif %}
+  {% if polls_writable and user.role == "ORGANIZER" %}<a class="button button--secondary" href="{% url 'polls:organize' %}">Управление голосованиями</a>{% endif %}
+  </div>
   <dl class="profile">
     <dt>Номер телефона</dt><dd>{{ user.phone }}</dd>
     <dt>Имя для комментариев</dt><dd>{{ user.public_name }}</dd>
     <dt>Роль</dt><dd>{{ user.get_role_display }}</dd>
   </dl>
 
+  <form method="post" class="catalog-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p>Каталог и голосования откроются с выбранным округом. Вы сможете посмотреть и другие территории.</p>
+    <button type="submit">Сохранить округ</button>
+  </form>
   <h2>Госуслуги</h2>
   {% if user.has_gosuslugi %}
     <p class="notice">Госуслуги подключены (демонстрационная заглушка). Вы можете голосовать.</p>
@@ -20,4 +30,5 @@
     </form>
   {% endif %}
   <p class="field__help">Это демонстрационная заглушка: реальный вход через Госуслуги не подключён и личность не проверяется.</p>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="button--secondary">Выйти и сменить аккаунт</button></form>
 {% endblock %}

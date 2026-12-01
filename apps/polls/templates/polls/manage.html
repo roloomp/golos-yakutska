@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Управление туром · Голос Якутии{% endblock %}
+{% block title %}Управление туром · Голос Якутска{% endblock %}
 {% block content %}
   <p><a href="{% url 'polls:organize' %}">Управление голосованиями</a></p>
   <h1>{{ question }}</h1>
@@ -8,7 +8,7 @@
   {% if form %}
     <section aria-labelledby="edit-draft-title">
       <h2 id="edit-draft-title">Правила тура</h2>
-      <form method="post">
+      <form class="catalog-form" method="post">
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Сохранить черновик</button>

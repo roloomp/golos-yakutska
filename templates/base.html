@@ -3,31 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Голос Якутии{% endblock %}</title>
+  <title>{% block title %}Голос горожанина · Якутск{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/city.css' %}">
 </head>
 <body>
-  <header class="site-header">
-    <div class="site-header__inner">
-      <a class="brand" href="{% url 'catalog:index' %}">Голос Якутии<small>Хакатонный прототип</small></a>
-      <nav class="nav" aria-label="Основная навигация">
-        <a href="{% url 'catalog:index' %}">Инициативы</a>
-        <a href="{% url 'polls:index' %}">Голосования</a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'accounts:profile' %}">Профиль</a>
-          <form method="post" action="{% url 'accounts:logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="button--secondary">Выйти</button>
-          </form>
-        {% else %}
-          <a href="{% url 'accounts:login' %}">Войти</a>
-          <a class="button" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
-        {% endif %}
-      </nav>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  {% include "icons.html" %}
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="wordmark" href="{% url 'catalog:index' %}"><svg aria-hidden="true"><use href="#i-city"></use></svg><span>Голос горожанина<small>Якутск</small></span></a>
+      <form class="head-search" action="{% url 'catalog:index' %}" method="get" role="search">
+        <label class="sr" for="id_q">Поиск по инициативам</label>
+        <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="Поиск по инициативам">
+        {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
+        {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
+        {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
+        <button aria-label="Найти">{% include "icon.html" with name="search" %}</button>
+      </form>
+      <a class="account-link" href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span>{% if user.is_authenticated %}Личный кабинет{% else %}Войти{% endif %}</span></a>
+      <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Меню" hidden>{% include "icon.html" with name="menu" %}</button>
     </div>
   </header>
-
-  <main class="site-main">
+  <div class="nav-band">
+    <nav id="navigation" class="wrap tabs" aria-label="Основная навигация">
+      <a {% if request.resolver_match.namespace == 'catalog' %}aria-current="page"{% endif %} href="{% url 'catalog:index' %}">Инициативы</a>
+      <a {% if request.resolver_match.namespace == 'polls' %}aria-current="page"{% endif %} href="{% url 'polls:index' %}">Голосования</a>
+      <a {% if request.resolver_match.url_name == 'guide' %}aria-current="page"{% endif %} href="{% url 'guide' %}">Как это работает</a>
+      <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">О проекте</a>
+      {% if catalog_writable and user.role == 'MODERATOR' %}<a href="{% url 'catalog:queue' %}">Модерация</a>{% endif %}
+      {% if polls_writable and user.role == 'ORGANIZER' %}<a href="{% url 'polls:organize' %}">Управление турами</a>{% endif %}
+    </nav>
+  </div>
+  <main id="content" class="site-main {% block main_class %}inner-page{% endblock %}">
     {% if messages %}
       <ul class="messages" role="status">
         {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
@@ -40,6 +48,7 @@
     Хакатонный прототип. Не официальный сайт. Все данные вымышленные.
   </footer>
 
+  <script src="{% static 'navigation.js' %}" defer></script>
   <script>
     // Пока форма отправляется, повторная отправка недоступна.
     document.addEventListener("submit", function (event) {

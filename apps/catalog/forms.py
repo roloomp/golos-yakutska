@@ -1,18 +1,24 @@
 from django import forms
 
 from .models import Initiative, Territory
+from .photos import PhotoField
 
 
 class InitiativeForm(forms.ModelForm):
-    title = forms.CharField(label="Заголовок", max_length=200)
+    title = forms.CharField(label="Название инициативы", max_length=200)
     description = forms.CharField(
-        label="Описание", max_length=5000, widget=forms.Textarea(attrs={"rows": 7}),
+        label="Описание проблемы", max_length=5000, widget=forms.Textarea(attrs={"rows": 4}),
     )
+
+    solution = forms.CharField(label="Предлагаемое решение", required=False, max_length=5000,
+                               widget=forms.Textarea(attrs={"rows": 3}))
+    photos = PhotoField(label="Добавить фото", required=False,
+                        help_text="До четырёх файлов JPEG или PNG по 4 МБ.")
 
     class Meta:
         model = Initiative
-        fields = ("title", "description", "territory", "latitude", "longitude")
-        labels = {"territory": "Территория", "latitude": "Широта объекта", "longitude": "Долгота объекта"}
+        fields = ("title", "address", "territory", "topic", "description", "solution", "latitude", "longitude", "citywide")
+        labels = {"territory": "Округ или населённый пункт", "topic": "Категория", "latitude": "Широта объекта", "longitude": "Долгота объекта"}
         help_texts = {"latitude": "Укажите координаты объекта вручную."}
 
     def __init__(self, *args, **kwargs):
@@ -20,12 +26,59 @@ class InitiativeForm(forms.ModelForm):
         for field in ("territory", "latitude", "longitude"):
             self.fields[field].required = True
 
+        if self.instance.pk:
+            self.fields["remove_photos"] = forms.MultipleChoiceField(
+                label="Удалить ранее добавленные фото", required=False,
+                choices=[(str(pk), f"Фото {i}") for i, pk in enumerate(
+                    self.instance.photos.order_by("pk").values_list("pk", flat=True), start=1)],
+                widget=forms.CheckboxSelectMultiple,
+            )
+        if self.is_bound and self.data.get("action") == "submit":
+            for field in ("address", "topic", "solution"):
+                self.fields[field].required = True
 
-class CatalogFilter(forms.Form):
+    def clean(self):
+        cleaned = super().clean()
+        if self.instance.pk:
+            remaining = self.instance.photos.exclude(pk__in=cleaned.get("remove_photos", [])).count()
+            if remaining + len(cleaned.get("photos", [])) > 4:
+                self.add_error("photos", "У инициативы может быть не более четырёх фотографий.")
+        return cleaned
+
+
+class CommentForm(forms.Form):
+    text = forms.CharField(label="Ваш комментарий", max_length=1500,
+                           widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class TerritoryFilter(forms.Form):
+    territory = forms.ChoiceField(label="Территория", required=False)
+
+    def __init__(self, request):
+        params = request.GET.copy()
+        params.setdefault("territory", getattr(request.user, "territory_id", "") or "")
+        super().__init__(params)
+        self.fields["territory"].choices = [
+            ("", "Все территории"), ("citywide", "Общегородские"),
+            *Territory.objects.values_list("pk", "name"),
+        ]
+
+    def apply(self, queryset, prefix=""):
+        if not self.is_valid():
+            return queryset.none()
+        territory = self.cleaned_data["territory"]
+        if territory == "citywide":
+            return queryset.filter(**{prefix + "citywide": True})
+        if territory:
+            return queryset.filter(**{prefix + "territory_id": territory})
+        return queryset
+
+
+class CatalogFilter(TerritoryFilter):
+    voting = forms.ChoiceField(label="Статус участия", required=False, choices=[("", "Все инициативы"), ("open", "Идёт голосование"), ("discussion", "Без активного голосования")])
     q = forms.CharField(label="Поиск по заголовку и описанию", max_length=200, required=False)
-    territory = forms.ModelChoiceField(
-        label="Территория", empty_label="Все территории",
-        queryset=Territory.objects.all(), required=False,
+    topic = forms.ChoiceField(
+        label="Тема", required=False, choices=[("", "Все темы"), *Initiative.Topic.choices],
     )
 
 

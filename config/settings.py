@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.decisions",
     "apps.polls",
+    "apps.surveys",
 ]
 
 MIDDLEWARE = [
@@ -70,6 +71,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "config.limits.RequestLimits",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -93,6 +95,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "apps.accounts.context_processors.registration",
                 "django.contrib.messages.context_processors.messages",
             ],
         },
@@ -155,8 +158,9 @@ TIME_ZONE = "Asia/Yakutsk"
 
 
 # Запись инициатив, модерация и голосование включаются в контролируемом контуре.
-CATALOG_WRITE_ENABLED = env("CATALOG_WRITE_ENABLED", "0") == "1"
-POLLS_WRITE_ENABLED = env("POLLS_WRITE_ENABLED", "0") == "1"
+PUBLIC_DEMO = env("PUBLIC_DEMO", "0" if DEBUG else "1") == "1"
+CATALOG_WRITE_ENABLED = not PUBLIC_DEMO and env("CATALOG_WRITE_ENABLED", "0") == "1"
+POLLS_WRITE_ENABLED = not PUBLIC_DEMO and env("POLLS_WRITE_ENABLED", "0") == "1"
 
 
 # --- Статические файлы ----------------------------------------------------
@@ -165,3 +169,15 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 100
+DATA_UPLOAD_MAX_NUMBER_FILES = 4
+DATABASES["default"]["OPTIONS"] = {
+    "connect_timeout": 5,
+    "options": "-c statement_timeout=15000 -c lock_timeout=5000",
+}
+AI_BACKEND = "off" if PUBLIC_DEMO else env("AI_BACKEND", "off")
+AI_MODEL = env("AI_MODEL", "")
+if AI_BACKEND not in {"off", "example", "local"} or (AI_BACKEND == "local" and not AI_MODEL):
+    raise ImproperlyConfigured("Проверьте AI_BACKEND и AI_MODEL.")

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ heading }} · Голос Якутии{% endblock %}
+{% block title %}{{ heading }} · Голос Якутска{% endblock %}
 {% block content %}
   <p><a href="{% url 'catalog:index' %}">Каталог инициатив</a></p>
   <h1>{{ heading }}</h1>
@@ -15,5 +15,13 @@
     </ul>
   {% else %}
     <p>{{ empty }}</p>
+  {% endif %}
+  {% if pending_comments %}<h2>Комментарии на проверке</h2>
+    {% for comment in pending_comments %}<article class="review">
+      <h3>{{ comment.initiative__title }}</h3><p>{{ comment.text }}</p>
+      <form method="post" action="{% url 'catalog:review_comment' comment.id %}">{% csrf_token %}
+        <button name="action" value="publish">Одобрить</button>
+        <button name="action" value="reject" class="button--secondary">Отклонить</button>
+      </form></article>{% endfor %}
   {% endif %}
 {% endblock %}

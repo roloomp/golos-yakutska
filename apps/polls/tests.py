@@ -91,7 +91,7 @@ class PollViewsTests(TestCase):
             self.assertEqual(repeat.json()["code"], "ALREADY_VOTED")
             page = second_device.get(self.url("detail"))
             self.assertContains(page, "Вы уже голосовали")
-            self.assertNotContains(page, "Подтвердить голос")
+            self.assertNotContains(page, "Проголосовать")
             self.assertNotContains(page, self.voter.phone)
             self.client.force_login(self.other)
             status = self.client.get(self.url("status"))

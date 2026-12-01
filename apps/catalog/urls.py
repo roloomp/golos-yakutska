@@ -6,7 +6,11 @@ app_name = "catalog"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("photos/<int:pk>/", views.photo, name="photo"),
+    path("<int:pk>/comment/", views.comment, name="comment"),
+    path("moderation/comments/<int:pk>/", views.review_comment, name="review_comment"),
     path("mine/", views.mine, name="mine"),
+    path("new/suggestion/", views.suggestion, name="suggestion"),
     path("new/", views.create, name="create"),
     path("moderation/", views.queue, name="queue"),
     path("<int:pk>/", views.detail, name="detail"),

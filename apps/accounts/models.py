@@ -49,6 +49,10 @@ class User(AbstractBaseUser, PermissionsMixin):
         validators=[validate_phone],
         error_messages={"unique": "Этот номер уже зарегистрирован."},
     )
+    territory = models.ForeignKey(
+        "catalog.Territory", on_delete=models.SET_NULL, null=True, blank=True,
+        verbose_name="Мой округ",
+    )
     display_name = models.CharField("имя для комментариев", max_length=60, blank=True)
     role = models.CharField("роль", max_length=16, choices=Role.choices, default=Role.RESIDENT)
     gosuslugi_linked_at = models.DateTimeField(
@@ -68,7 +72,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name_plural = "пользователи"
 
     def __str__(self):
-        return self.phone
+        return self.public_name
 
     def get_short_name(self):
         return self.public_name

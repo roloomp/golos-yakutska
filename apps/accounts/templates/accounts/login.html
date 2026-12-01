@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Вход — Голос Якутии{% endblock %}
+{% block title %}Вход — Голос Якутска{% endblock %}
 {% block content %}
   <h1>Вход</h1>
   <form method="post" data-once novalidate>
@@ -10,5 +10,5 @@
     {% include "accounts/_field.html" with field=form.password %}
     <button type="submit">Войти</button>
   </form>
-  <p>Нет аккаунта? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>
+  {% if registration_open %}<p>Нет аккаунта? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>{% endif %}
 {% endblock %}

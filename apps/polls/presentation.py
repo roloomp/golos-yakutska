@@ -25,6 +25,7 @@ def round_context(round_, user, *, on_initiative=False):
         "starts_at": round_.starts_at,
         "ends_at": round_.ends_at,
         "rules_version": round_.rules_version,
+        "participants": round_.votes.count(),
         "state": round_.effective_state(timezone.now()),
         "is_demo": round_.review.is_demo,
         "write_enabled": settings.POLLS_WRITE_ENABLED,
