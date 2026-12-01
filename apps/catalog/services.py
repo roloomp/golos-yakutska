@@ -5,6 +5,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from apps.accounts.models import Role
+from apps.accounts.notifications import notify_initiative_status
 
 from .models import Initiative, StatusEvent
 
@@ -71,9 +72,10 @@ def moderate(pk, moderator, action, reason):
 
 
 def _record_transition(initiative, actor, next_status, reason=""):
-    StatusEvent.objects.create(
+    event = StatusEvent.objects.create(
         initiative=initiative, actor=actor, previous_status=initiative.status,
         next_status=next_status, reason=reason,
     )
     initiative.status = next_status
     initiative.save(update_fields=["status"])
+    notify_initiative_status(event, initiative.author_id)

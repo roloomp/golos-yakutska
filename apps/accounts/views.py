@@ -4,14 +4,17 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import PhoneAuthenticationForm, RegistrationForm, TerritoryPreferenceForm
+from .notifications import inbox
 from .services import link_gosuslugi_stub
 
 
@@ -82,3 +85,24 @@ def link_gosuslugi(request):
         request, "Госуслуги подключены в демонстрационном режиме. Теперь можно голосовать."
     )
     return redirect(_next_url(request) or "accounts:profile")
+
+
+@login_required
+@never_cache
+@require_GET
+def notifications(request):
+    entries = inbox(request.user).select_related(
+        "status_event__initiative", "round__ballot__initiative",
+    ).order_by("-available_at", "-pk")
+    page = Paginator(entries, 20).get_page(request.GET.get("page"))
+    return render(request, "accounts/notifications.html", {"page": page})
+
+
+@login_required
+@never_cache
+@require_POST
+def read_notification(request, pk):
+    entries = inbox(request.user)
+    entry = get_object_or_404(entries.only("pk"), pk=pk)
+    entries.filter(pk=entry.pk, read_at__isnull=True).update(read_at=timezone.now())
+    return redirect("accounts:notifications")

@@ -33,6 +33,7 @@
       <a {% if request.resolver_match.namespace == 'polls' %}aria-current="page"{% endif %} href="{% url 'polls:index' %}">Голосования</a>
       <a {% if request.resolver_match.url_name == 'guide' %}aria-current="page"{% endif %} href="{% url 'guide' %}">Как это работает</a>
       <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">О проекте</a>
+      {% if user.is_authenticated and unread_notifications %}<a href="{% url 'accounts:notifications' %}">Уведомления <span class="count">{{ unread_notifications }}<span class="sr"> непрочитанных</span></span></a>{% endif %}
       {% if catalog_writable and user.role == 'MODERATOR' %}<a href="{% url 'catalog:queue' %}">Модерация</a>{% endif %}
       {% if polls_writable and user.role == 'ORGANIZER' %}<a href="{% url 'polls:organize' %}">Управление турами</a>{% endif %}
     </nav>

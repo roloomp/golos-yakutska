@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
@@ -85,3 +86,29 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def has_gosuslugi(self):
         return self.gosuslugi_linked_at is not None
+
+
+class Notification(models.Model):
+    class Kind(models.TextChoices):
+        INITIATIVE_STATUS = "initiative_status", "Статус инициативы изменился"
+        ROUND_STARTED = "round_started", "Голосование началось"
+        ROUND_ENDED = "round_ended", "Голосование завершилось"
+
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=17, choices=Kind.choices)
+    status_event = models.ForeignKey("catalog.StatusEvent", null=True, on_delete=models.CASCADE)
+    round = models.ForeignKey("polls.VotingRound", null=True, on_delete=models.CASCADE)
+    available_at = models.DateTimeField()
+    read_at = models.DateTimeField(null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("recipient", "-available_at", "-id"), name="accounts_notification_inbox")]
+        constraints = [
+            models.UniqueConstraint(fields=("recipient", "status_event"), name="accounts_notification_status_event"),
+            models.UniqueConstraint(fields=("recipient", "round", "kind"), name="accounts_notification_round_event"),
+            models.CheckConstraint(
+                condition=models.Q(kind="initiative_status", status_event__isnull=False, round__isnull=True)
+                | models.Q(kind__in=("round_started", "round_ended"), status_event__isnull=True, round__isnull=False),
+                name="accounts_notification_event_source",
+            ),
+        ]

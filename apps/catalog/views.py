@@ -16,6 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.accounts.notifications import sync_favorite_notifications
 from apps.polls.presentation import round_context
 from apps.polls.services import is_organizer, public_rounds
 from apps.surveys.models import Survey
@@ -253,13 +254,19 @@ def favorite(request, pk):
     if not services.can_write(request.user):
         raise PermissionDenied
     action = request.POST.get("action")
-    if action == "add":
-        initiative = get_object_or_404(Initiative, pk=pk, status=Status.PUBLISHED)
-        Favorite.objects.get_or_create(account=request.user, initiative=initiative)
-    elif action == "remove":
-        Favorite.objects.filter(account=request.user, initiative_id=pk).delete()
-    else:
+    if action not in ("add", "remove"):
         return HttpResponseBadRequest()
+    with transaction.atomic():
+        if action == "add":
+            initiative = services.locked_initiative(pk)
+            if initiative.status != Status.PUBLISHED:
+                raise Http404
+            _, changed = Favorite.objects.get_or_create(account=request.user, initiative=initiative)
+        else:
+            initiative = Initiative.objects.select_for_update().filter(pk=pk).first()
+            changed, _ = Favorite.objects.filter(account=request.user, initiative_id=pk).delete()
+        if changed:
+            sync_favorite_notifications(initiative, request.user.pk, added=action == "add")
     if request.POST.get("source") == "favorites":
         return redirect("catalog:favorites")
     target = reverse("catalog:detail", args=[pk])

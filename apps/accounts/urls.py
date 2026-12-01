@@ -11,4 +11,6 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("profile/", views.profile, name="profile"),
     path("profile/gosuslugi/", views.link_gosuslugi, name="gosuslugi"),
+    path("notifications/", views.notifications, name="notifications"),
+    path("notifications/<int:pk>/read/", views.read_notification, name="read_notification"),
 ]

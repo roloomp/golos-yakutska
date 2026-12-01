@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
 from apps.accounts.models import Role
+from apps.accounts.notifications import schedule_round_notifications
 from apps.accounts.services import NOT_ELIGIBLE, is_eligible_to_vote
 from apps.catalog.models import Initiative
 from apps.decisions.models import Review
@@ -116,8 +117,9 @@ def create_draft(
 
 def _lock_owned_round(round_id, organizer):
     try:
+        # Favorite changes hold the initiative lock while inserting references to scheduled rounds.
         round_ = VotingRound.objects.select_related("ballot", "review").select_for_update(
-            of=("self", "ballot")
+            of=("self", "ballot"), no_key=True,
         ).get(pk=round_id)
     except VotingRound.DoesNotExist as exc:
         raise Http404 from exc
@@ -177,6 +179,8 @@ def transition(*, round_id, organizer, action):
     else:
         return INVALID_TRANSITION
     round_.save(update_fields=["state", "published_counts"])
+    if action == "schedule":
+        schedule_round_notifications(round_, initiative)
     return None
 
 
