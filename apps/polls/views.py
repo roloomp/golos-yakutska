@@ -18,7 +18,7 @@ from apps.catalog.forms import TerritoryFilter
 from . import services
 from .forms import DraftForm, RulesForm, VoteForm
 from .models import VotingRound
-from .presentation import round_context
+from .presentation import results_context, round_context
 
 State = VotingRound.State
 VOTE_ERRORS = {
@@ -71,6 +71,13 @@ def detail(request, pk):
 @require_GET
 def status(request, pk):
     return JsonResponse(services.participation(_public_round(pk), request.user))
+
+
+@never_cache
+@require_GET
+def results(request, pk):
+    round_ = get_object_or_404(services.public_rounds().prefetch_related("options"), pk=pk)
+    return render(request, "polls/_live_results.html", {"round": results_context(round_)})
 
 
 @never_cache

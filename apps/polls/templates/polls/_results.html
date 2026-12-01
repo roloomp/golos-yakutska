@@ -15,7 +15,7 @@
       {% for row in summary.rows %}
         <tr>
           <th scope="row">{{ row.label }}</th><td>{{ row.count }}</td>
-          <td><meter min="0" max="100" value="{{ row.percent|stringformat:'f' }}" aria-label="{{ row.label }}"></meter> {{ row.percent }}%</td>
+          <td><meter min="0" max="{{ summary.total|default:1|stringformat:'d' }}" value="{{ row.count|stringformat:'d' }}" aria-label="{{ row.label }}"></meter> {{ row.percent }}%</td>
         </tr>
       {% endfor %}
     </tbody>

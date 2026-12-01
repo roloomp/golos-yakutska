@@ -254,6 +254,61 @@ class PollViewsTests(TestCase):
         self.assertEqual([str(row["percent"]) for row in summary["rows"]], ["16.7", "16.7", "66.7"])
         self.assertEqual(services.summarize(self.round, {str(options[2].pk): 5})["majority"], "")
 
+    def test_public_results_fragment_updates_count_then_renders_published_breakdown(self):
+        fragment_url = self.url("results")
+        idea_url = reverse("catalog:detail", args=[self.initiative.pk])
+        options = list(self.round.options.all())
+        initial = self.client.get(idea_url)
+        self.assertContains(initial, f'data-results-url="{fragment_url}"')
+        self.assertContains(initial, f'datetime="{timezone.localtime(self.round.starts_at).isoformat()}"')
+        self.assertContains(initial, f'datetime="{timezone.localtime(self.round.ends_at).isoformat()}"')
+        self.assertContains(initial, "Участников: 0")
+
+        with patch("apps.polls.services.timezone.now", return_value=self.round.starts_at):
+            for voter, option in zip((self.voter, self.other, account(6)), options, strict=True):
+                self.assertIsNone(services.cast_vote(round_id=self.round.pk, account_id=voter.pk, option_id=option.pk))
+            live = self.client.get(fragment_url)
+            self.assertContains(live, "Участников: 3")
+            self.assertContains(live, "Идёт голосование")
+            self.assertNotContains(live, "<meter")
+            self.assertNotContains(live, "Большинство")
+            self.assertIn("no-store", live.headers["Cache-Control"])
+
+        with patch("apps.polls.services.timezone.now", return_value=self.round.ends_at):
+            closed = self.client.get(fragment_url)
+            self.assertContains(closed, "Голосование завершено")
+            self.assertContains(closed, "Итоги ещё не опубликованы")
+            self.assertNotContains(closed, "<meter")
+            for action in ("sync", "publish"):
+                self.assertIsNone(services.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
+
+        Vote.objects.filter(account=self.other, round=self.round).delete()
+        for url in (fragment_url, idea_url):
+            with self.subTest(url=url):
+                result = self.client.get(url)
+                self.assertContains(result, "Участников: 3")
+                self.assertContains(result, 'max="3" value="1"', count=3)
+                self.assertContains(result, "33,3%", count=3)
+                self.assertContains(result, "Большинства среди голосов за и против нет.")
+                self.assertNotContains(result, "data-results-url")
+
+    def test_results_fragment_handles_empty_snapshot_and_checks_visibility(self):
+        url = self.url("results")
+        with patch("apps.polls.services.timezone.now", return_value=self.round.ends_at):
+            for action in ("sync", "publish"):
+                self.assertIsNone(services.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
+        empty = self.client.get(url)
+        self.assertContains(empty, "Голосов не было")
+        self.assertContains(empty, 'max="1" value="0"', count=3)
+        self.assertNotContains(empty, "data-results-url")
+        self.assertEqual(self.client.post(url).status_code, 405)
+        self.assertEqual(self.client.get(self.url("results", self.draft)).status_code, 404)
+
+        VotingRound.objects.filter(pk=self.round.pk).update(published_counts=None)
+        self.assertContains(self.client.get(url), "Итоги ещё не опубликованы")
+        Initiative.objects.filter(pk=self.initiative.pk).update(status=Initiative.Status.IN_MODERATION)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_seed_initiative_is_repeatable(self):
         output = StringIO()
         call_command("seed_poll_initiative", self.organizer.pk, stdout=output)

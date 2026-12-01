@@ -136,7 +136,10 @@ dl.profile dd { margin: 0; }
 
 .poll-results { width: 100%; }
 .poll-results th, .poll-results td { text-align: start; overflow-wrap: anywhere; }
-.poll-results meter { display: block; max-width: 100%; width: 5rem; }
+.poll-results meter { display: block; max-width: 100%; width: 12rem; height: 1.15rem; }
+.poll-results-panel { margin-block: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.poll-results-panel > p:first-child { margin-top: 0; }
+.poll-results-panel > p:last-child { margin-bottom: 0; }
 
 
 .catalog-form label {

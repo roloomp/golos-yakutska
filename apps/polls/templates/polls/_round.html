@@ -1,16 +1,16 @@
 {% if round.is_demo %}<p>Демонстрационное голосование. Проверка инициативы тестовая.</p>{% endif %}
 <section id="round-{{ round.round_id }}" aria-labelledby="ballot-title-{{ round.round_id }}" data-initiative-id="{{ round.initiative_id }}" data-round-id="{{ round.round_id }}" data-state="{{ round.state }}">
   <h2 id="ballot-title-{{ round.round_id }}">{{ round.question }}</h2>
-  <div class="round-meta"><span>{% include "icon.html" with name="calendar" %} До {{ round.ends_at|date:"j E Y, H:i" }}</span>
-    <span>{% include "icon.html" with name="people" %} Участников: {{ round.participants }}</span></div>
+  <div class="round-meta">
+    <span>{% include "icon.html" with name="calendar" %} Начало <time datetime="{{ round.starts_at|date:'c' }}">{{ round.starts_at|date:"d.m.Y H:i" }}</time></span>
+    <span>Окончание <time datetime="{{ round.ends_at|date:'c' }}">{{ round.ends_at|date:"d.m.Y H:i" }}</time></span>
+    <small>Время Якутска</small>
+  </div>
   <details class="count-rules"><summary>Условия участия и организатор</summary>
   <dl>
     <dt>Организатор</dt><dd>{{ round.organizer_name }}</dd>
     <dt>Зачем проводится</dt><dd>{{ round.purpose|linebreaksbr }}</dd>
     <dt>Кто может участвовать</dt><dd>Аккаунты с подключённой заглушкой «Госуслуг» (демо).</dd>
-    <dt>Срок (время Якутска)</dt>
-    <dd>с <time datetime="{{ round.starts_at|date:'c' }}">{{ round.starts_at|date:"d.m.Y H:i:s" }}</time>
-      по <time datetime="{{ round.ends_at|date:'c' }}">{{ round.ends_at|date:"d.m.Y H:i:s" }}</time></dd>
     <dt>Как используют итоги</dt><dd>{{ round.results_use|linebreaksbr }}</dd>
   </dl></details>
   <p>Версия правил {{ round.rules_version }}. Один аккаунт — один голос в туре. Выбор после отправки изменить нельзя.</p>
@@ -27,11 +27,9 @@
       {% if vote_code == "ALREADY_VOTED" %}<p>Ваш предыдущий голос учтён. Повторный голос не добавлен</p>{% endif %}
     </div>
   {% endif %}
-  {% if round.state == "CLOSED" or round.state == "RESULTS_PUBLISHED" %}
-    <p>Голосование завершено</p>
-  {% elif round.state != "OPEN" %}
-    <p>Голосование ещё не открыто</p>
-  {% elif round.participation.canVote %}
+  {% include "polls/_live_results.html" %}
+  {% if round.state == "OPEN" %}
+  {% if round.participation.canVote %}
     <details class="vote-picker"><summary class="button">Голосовать</summary>
     <form method="post" action="{% url 'polls:vote' round.round_id %}" class="vote-form"
           data-status-url="{% url 'polls:status' round.round_id %}" data-detail-url="{{ round.detail_url }}">
@@ -54,9 +52,5 @@
       <p><a class="button" href="{% url 'accounts:login' %}?next={{ round.detail_url|urlencode }}">Войти, чтобы голосовать</a></p>
     {% endif %}
   {% endif %}
-  {% if round.summary %}
-    {% include "polls/_results.html" with summary=round.summary round_id=round.round_id only %}
-  {% else %}
-    <p>Итоги ещё не опубликованы</p>
   {% endif %}
 </section>

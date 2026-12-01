@@ -72,3 +72,35 @@ document.querySelectorAll(".vote-form").forEach((form) => {
         if (event.persisted && button.disabled) recoverStatus();
     });
 });
+
+document.querySelectorAll("[data-results-url]").forEach((panel) => {
+    const interval = 15000;
+
+    async function refreshResults() {
+        if (!document.hidden) {
+            try {
+                const response = await fetch(panel.dataset.resultsUrl, {
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(10000),
+                });
+                if (response.status === 404) return;
+                if (!response.ok) throw new Error();
+                const fragment = document.createElement("template");
+                fragment.innerHTML = await response.text();
+                const next = fragment.content.querySelector("[data-poll-results]");
+                if (next) {
+                    if (next.innerHTML !== panel.innerHTML) panel.replaceChildren(...next.childNodes);
+                    if (!next.hasAttribute("data-results-url")) {
+                        delete panel.dataset.resultsUrl;
+                        return;
+                    }
+                }
+            } catch {
+                // Keep the last displayed values and try again after a temporary failure.
+            }
+        }
+        window.setTimeout(refreshResults, interval);
+    }
+
+    window.setTimeout(refreshResults, interval);
+});
