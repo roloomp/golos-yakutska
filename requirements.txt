@@ -6,3 +6,5 @@ python-dotenv==1.2.4
 sqlparse==0.6.1
 tzdata==2026.6
 Pillow==13.0.0
+ruff==0.17.6
+pre-commit==4.7.0
