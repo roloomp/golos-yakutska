@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from django import forms
 
-from .models import Initiative, Territory
+from .models import CommentReport, Initiative, Territory
 from .photos import PhotoField
 
 
@@ -74,6 +74,16 @@ class EditCommentForm(CommentForm):
 class ReviewCommentForm(forms.Form):
     action = forms.ChoiceField(choices=(("publish", "Одобрить"), ("reject", "Отклонить")))
     revision = forms.DateTimeField(required=False)
+
+
+class CommentReportForm(forms.Form):
+    reason = forms.CharField(label="Причина жалобы", max_length=1000, widget=forms.Textarea(attrs={"rows": 4}))
+
+
+class ReviewCommentReportForm(forms.Form):
+    status = forms.ChoiceField(choices=[
+        (status, status.label) for status in (CommentReport.Status.PROCESSED, CommentReport.Status.REJECTED)
+    ])
 
 
 class TerritoryFilter(forms.Form):

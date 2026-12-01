@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Жалобы на комментарии · Голос Якутска{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'catalog:queue' %}">Очередь модерации</a>
+  <h1>Жалобы на комментарии</h1>
+  {% for report in page %}
+    <article class="review">
+      <h2>{{ report.get_status_display }} · <a href="{% url 'catalog:detail' report.initiative_id %}">{{ report.initiative.title }}</a></h2>
+      <p>{{ report.reporter.public_name }} · <time datetime="{{ report.created_at|date:'c' }}">{{ report.created_at|date:"j E Y, H:i" }}</time></p>
+      <p>{{ report.reason|linebreaksbr }}</p>
+      {% if report.comment_id %}
+        <p><a href="{% url 'catalog:comment_detail' report.initiative_id report.comment_id %}#comment-{{ report.comment_id }}">Открыть комментарий</a> · {{ report.comment.get_state_display }}</p>
+      {% else %}
+        <p>Комментарий удалён.</p>
+      {% endif %}
+      {% if report.reviewed_at %}
+        <p>{{ report.reviewer.public_name }} · <time datetime="{{ report.reviewed_at|date:'c' }}">{{ report.reviewed_at|date:"j E Y, H:i" }}</time></p>
+      {% else %}
+        <form method="post" action="{% url 'catalog:review_comment_report' report.pk %}" class="form-actions">
+          {% csrf_token %}
+          <button type="submit" name="status" value="processed">Отметить обработанной</button>
+          <button type="submit" name="status" value="rejected" class="button--secondary">Отклонить жалобу</button>
+        </form>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>Жалоб пока нет.</p>
+  {% endfor %}
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Страницы жалоб">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Предыдущая</a>{% endif %}
+      {{ page.number }} из {{ page.paginator.num_pages }}
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Следующая</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

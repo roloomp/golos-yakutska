@@ -116,3 +116,31 @@ class Comment(models.Model):
                 fields=("initiative", "author", "submission_id"), name="catalog_comment_unique_submission",
             ),
         ]
+
+
+class CommentReport(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Новая"
+        PROCESSED = "processed", "Обработана"
+        REJECTED = "rejected", "Отклонена"
+
+    comment = models.ForeignKey(Comment, on_delete=models.SET_NULL, null=True, related_name="reports")
+    initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE)
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="comment_reports")
+    reason = models.CharField(max_length=1000)
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, editable=False)
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="reviewed_comment_reports",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("comment", "reporter"), name="catalog_unique_comment_report"),
+            models.CheckConstraint(
+                condition=models.Q(status="pending", reviewer__isnull=True, reviewed_at__isnull=True)
+                | models.Q(status__in=("processed", "rejected"), reviewer__isnull=False, reviewed_at__isnull=False),
+                name="catalog_comment_report_review_metadata",
+            ),
+        ]

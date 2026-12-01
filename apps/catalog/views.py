@@ -21,8 +21,17 @@ from apps.polls.services import is_organizer, public_rounds
 from apps.surveys.models import Survey
 
 from . import assistant, services
-from .forms import CatalogFilter, EditCommentForm, InitiativeForm, ModerationForm, NewCommentForm, ReviewCommentForm
-from .models import Comment, Favorite, Initiative, Photo
+from .forms import (
+    CatalogFilter,
+    CommentReportForm,
+    EditCommentForm,
+    InitiativeForm,
+    ModerationForm,
+    NewCommentForm,
+    ReviewCommentForm,
+    ReviewCommentReportForm,
+)
+from .models import Comment, CommentReport, Favorite, Initiative, Photo
 from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls, order_catalog
 
 Status = Initiative.Status
@@ -106,26 +115,31 @@ def _discussion_url(pk, query):
     return reverse("catalog:detail", args=[pk], query=query, fragment="discussion")
 
 
-def _comment_page(initiative, user, query):
+def _comment_page(initiative, user, query, comment_id=None):
     visible = Q(state=Comment.State.APPROVED)
     if user.is_authenticated:
         visible |= Q(author=user)
     if services.can_moderate(user):
         visible |= Q(state=Comment.State.PENDING)
+        if comment_id is not None:
+            visible |= Q(pk=comment_id)
     order = ("display_date", "pk") if query.get("comments_sort") == "oldest" else ("-display_date", "-pk")
     items = initiative.comments.filter(visible).select_related("author").annotate(
         display_date=Coalesce("published_at", "created_at"),
     ).order_by(*order)
+    if comment_id is not None:
+        items = items.filter(pk=comment_id)
     page = Paginator(items, 10).get_page(query.get("comments_page"))
     page.object_list = [{
         "id": item.pk, "author": item.author.public_name, "text": item.text,
         "date": item.display_date, "edited_at": item.edited_at, "state": item.get_state_display(),
         "can_manage": services.can_manage_comment(item, user),
+        "can_report": item.state == Comment.State.APPROVED and services.can_write(user),
     } for item in page.object_list]
     return page
 
 
-def _detail(request, initiative, *, moderation_form=None, comment_form=None, status=200):
+def _detail(request, initiative, *, moderation_form=None, comment_form=None, comment_id=None, status=200):
     owner = services.is_author(initiative, request.user)
     moderator = _moderator_access(initiative, request.user)
     if initiative.status != Status.PUBLISHED and not (owner or moderator):
@@ -146,7 +160,9 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
     if not (owner or moderator):
         photos = photos.filter(approved=True)
     discussion_query = _discussion_query(request)
-    comments = _comment_page(initiative, request.user, discussion_query) if published else None
+    comments = _comment_page(initiative, request.user, discussion_query, comment_id) if published else None
+    if comment_id is not None and not comments:
+        raise Http404
     can_favorite = published and services.can_write(request.user)
     favorite_saved = can_favorite and Favorite.objects.filter(account=request.user, initiative=initiative).exists()
     params = urlencode(_catalog_query(request))
@@ -160,6 +176,8 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
         "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug), "concept": initiative.demo_slug == "lermontova",
         "comments": comments, "comment_form": comment_form or NewCommentForm(),
         "discussion_query": discussion_query,
+        "focused_comment": comment_id,
+        "discussion_url": _discussion_url(initiative.pk, discussion_query),
         "can_comment": services.can_write(request.user), "write_enabled": settings.CATALOG_WRITE_ENABLED,
         "topic": initiative.get_topic_display(), "citywide": initiative.citywide,
         "territory": initiative.territory.name if initiative.territory_id else "",
@@ -184,6 +202,13 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
 def detail(request, pk):
     initiative = get_object_or_404(Initiative.objects.select_related("territory"), pk=pk)
     return _detail(request, initiative)
+
+
+@never_cache
+@require_GET
+def comment_detail(request, pk, comment_id):
+    initiative = get_object_or_404(Initiative.objects.select_related("territory"), pk=pk, status=Status.PUBLISHED)
+    return _detail(request, initiative, comment_id=comment_id)
 
 
 @login_required
@@ -492,3 +517,67 @@ def review_comment(request, pk):
         raise Http404
     messages.success(request, "Решение по комментарию сохранено.")
     return redirect("catalog:queue")
+
+
+@login_required
+@sensitive_post_parameters()
+@never_cache
+@require_http_methods(["GET", "POST"])
+def report_comment(request, pk, comment_id):
+    if not services.can_write(request.user):
+        raise PermissionDenied
+    target = Comment.objects.filter(
+        pk=comment_id, initiative_id=pk, initiative__status=Status.PUBLISHED, state=Comment.State.APPROVED,
+    )
+    back_url = _discussion_url(pk, _discussion_query(request))
+    form = CommentReportForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            item = get_object_or_404(target.select_for_update(of=("self",)))
+            _, created = CommentReport.objects.get_or_create(
+                comment=item, reporter=request.user,
+                defaults={"initiative_id": pk, "reason": form.cleaned_data["reason"]},
+            )
+        if created:
+            messages.success(request, "Жалоба отправлена модератору.")
+        else:
+            messages.info(request, "Вы уже отправили жалобу на этот комментарий.")
+        return redirect(back_url)
+    item = get_object_or_404(target)
+    return render(request, "catalog/comment_report.html", {
+        "form": form, "text": item.text, "back_url": back_url,
+    }, status=400 if form.is_bound else 200)
+
+
+@login_required
+@never_cache
+@require_GET
+def comment_reports(request):
+    if not services.can_moderate(request.user):
+        raise PermissionDenied
+    reports = CommentReport.objects.select_related("comment", "initiative", "reporter", "reviewer").order_by(
+        "-reviewed_at", "-pk",
+    )
+    page = Paginator(reports, 20).get_page(request.GET.get("page"))
+    return render(request, "catalog/comment_reports.html", {"page": page})
+
+
+@login_required
+@sensitive_post_parameters()
+@never_cache
+@require_POST
+def review_comment_report(request, pk):
+    if not services.can_moderate(request.user):
+        raise PermissionDenied
+    form = ReviewCommentReportForm(request.POST)
+    if not form.is_valid():
+        return HttpResponseBadRequest()
+    report = get_object_or_404(CommentReport.objects.only("pk"), pk=pk)
+    changed = CommentReport.objects.filter(pk=report.pk, status=CommentReport.Status.PENDING).update(
+        status=form.cleaned_data["status"], reviewed_at=timezone.now(), reviewer=request.user,
+    )
+    if changed:
+        messages.success(request, "Решение по жалобе сохранено.")
+    else:
+        messages.info(request, "Эта жалоба уже рассмотрена.")
+    return redirect("catalog:comment_reports")

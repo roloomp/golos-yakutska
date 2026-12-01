@@ -3,6 +3,7 @@
 {% block content %}
   <p><a href="{% url 'catalog:index' %}">Каталог инициатив</a></p>
   <h1>{{ heading }}</h1>
+  <p><a href="{% url 'catalog:comment_reports' %}">Жалобы на комментарии</a></p>
   {% if can_create %}<p><a class="button" href="{% url 'catalog:create' %}">Предложить инициативу</a></p>{% endif %}
   {% if items %}
     <ul class="initiative-list">
