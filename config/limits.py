@@ -69,7 +69,8 @@ class RequestLimits:
 
     def process_view(self, request, view, args, kwargs):
         route = request.resolver_match.view_name
-        if route not in RULES or (request.method != "POST" and route not in {"polls:status", "catalog:index", "polls:index"}):
+        read_only_routes = {"polls:status", "catalog:index", "polls:index"}
+        if route not in RULES or (request.method != "POST" and route not in read_only_routes):
             return None
         peer_limit, user_limit = RULES[route]
         blocked = exhausted(route, "peer", request.META.get("REMOTE_ADDR", ""), peer_limit)

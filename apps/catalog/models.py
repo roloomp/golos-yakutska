@@ -31,7 +31,7 @@ class Initiative(models.Model):
 
     address = models.CharField("Адрес объекта", max_length=240, blank=True)
     solution = models.TextField("Предлагаемое решение", blank=True)
-    demo_slug = models.SlugField(unique=True, null=True, editable=False)
+    demo_slug = models.SlugField(unique=True, null=True, editable=False)  # noqa: DJ001
     citywide = models.BooleanField("Общегородская инициатива", default=False)
     topic = models.CharField("Тема", choices=Topic.choices, max_length=12, blank=True)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

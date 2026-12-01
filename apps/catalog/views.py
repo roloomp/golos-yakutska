@@ -135,7 +135,10 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, sta
         "can_edit": owner and services.can_write(request.user) and initiative.status in services.EDITABLE,
         "moderation_form": (moderation_form or ModerationForm()) if moderator else None,
         "can_create_survey": published and is_organizer(request.user),
-        "surveys": Survey.objects.filter(initiative=initiative).order_by("-pk").values("id", "purpose") if published else [],
+        "surveys": (
+            Survey.objects.filter(initiative=initiative).order_by("-pk").values("id", "purpose")
+            if published else []
+        ),
         "events": events, "rounds": rounds, "back_url": back_url,
     }, status=status)
 
@@ -188,7 +191,9 @@ def create(request):
         with transaction.atomic():
             _save_form(request, form, initiative)
         return redirect("catalog:detail", pk=initiative.pk)
-    return render(request, "catalog/form.html", {"form": form, "heading": "Новая инициатива", "ai_backend": settings.AI_BACKEND})
+    return render(request, "catalog/form.html", {
+        "form": form, "heading": "Новая инициатива", "ai_backend": settings.AI_BACKEND,
+    })
 
 
 @login_required

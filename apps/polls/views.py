@@ -2,8 +2,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
-from django.core.paginator import Paginator
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -107,7 +107,10 @@ def vote(request, pk):
 def organize(request):
     if not services.is_organizer(request.user):
         raise PermissionDenied
-    form = DraftForm(request.POST if request.method == "POST" else None, initial={"initiative": request.GET.get("initiative")})
+    form = DraftForm(
+        request.POST if request.method == "POST" else None,
+        initial={"initiative": request.GET.get("initiative")},
+    )
     if request.method == "POST" and form.is_valid():
         round_ = services.create_draft(organizer=request.user, **form.cleaned_data)
         return redirect("polls:manage", pk=round_.pk)

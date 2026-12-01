@@ -13,6 +13,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.catalog.models import Initiative
 from apps.polls.services import is_organizer
+
 from .forms import ResponseForm, SurveyForm
 from .models import Survey, SurveyResponse
 

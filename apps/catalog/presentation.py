@@ -3,10 +3,10 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.polls.services import public_rounds
 from apps.polls.models import VotingRound
-from .models import Comment, Initiative, Photo
+from apps.polls.services import public_rounds
 
+from .models import Comment, Initiative, Photo
 
 # Editorial illustrations belong only to the corresponding fictional examples.
 DEMO_PHOTOS = {

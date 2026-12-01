@@ -8,6 +8,7 @@ from django.utils import timezone
 from apps.polls import services
 from apps.polls.models import Vote
 from apps.polls.tests import account, create_round, fixtures
+
 from .models import Initiative
 
 

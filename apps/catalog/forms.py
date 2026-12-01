@@ -17,8 +17,14 @@ class InitiativeForm(forms.ModelForm):
 
     class Meta:
         model = Initiative
-        fields = ("title", "address", "territory", "topic", "description", "solution", "latitude", "longitude", "citywide")
-        labels = {"territory": "Округ или населённый пункт", "topic": "Категория", "latitude": "Широта объекта", "longitude": "Долгота объекта"}
+        fields = (
+            "title", "address", "territory", "topic", "description", "solution",
+            "latitude", "longitude", "citywide",
+        )
+        labels = {
+            "territory": "Округ или населённый пункт", "topic": "Категория",
+            "latitude": "Широта объекта", "longitude": "Долгота объекта",
+        }
         help_texts = {"latitude": "Укажите координаты объекта вручную."}
 
     def __init__(self, *args, **kwargs):
@@ -75,7 +81,10 @@ class TerritoryFilter(forms.Form):
 
 
 class CatalogFilter(TerritoryFilter):
-    voting = forms.ChoiceField(label="Статус участия", required=False, choices=[("", "Все инициативы"), ("open", "Идёт голосование"), ("discussion", "Без активного голосования")])
+    voting = forms.ChoiceField(
+        label="Статус участия", required=False,
+        choices=[("", "Все инициативы"), ("open", "Идёт голосование"), ("discussion", "Без активного голосования")],
+    )
     q = forms.CharField(label="Поиск по заголовку и описанию", max_length=200, required=False)
     topic = forms.ChoiceField(
         label="Тема", required=False, choices=[("", "Все темы"), *Initiative.Topic.choices],

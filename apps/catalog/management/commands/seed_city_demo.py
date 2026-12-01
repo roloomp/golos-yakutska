@@ -13,7 +13,6 @@ from apps.catalog.models import Comment, Initiative
 from apps.polls import services
 from apps.polls.models import VotingRound
 
-
 # Oldest first, so that the lighting project opens the feed.
 IDEAS = [
     ("gagarina", "yards", "gagarinsky", "ул. Гагарина, 12", "Скамейки для двора на Гагарина",
@@ -30,7 +29,8 @@ IDEAS = [
      "Заменить покрытие и добавить игровую зону для малышей."),
     ("lermontova", "light", "oktyabrsky", "ул. Лермонтова, 42, двор", "Осветить двор на Лермонтова",
      "Зимой темнеет рано. Вечером дорожку между подъездами почти не видно.",
-     "Поставить дополнительные фонари вдоль пешеходной дорожки, чтобы домой было удобно возвращаться и детям, и взрослым."),
+     "Поставить дополнительные фонари вдоль пешеходной дорожки, "
+     "чтобы домой было удобно возвращаться и детям, и взрослым."),
 ]
 PEOPLE = (
     ("Айталина Семёнова", Role.RESIDENT), ("Николай Петров", Role.RESIDENT),
