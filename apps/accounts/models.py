@@ -55,6 +55,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name="Мой округ",
     )
     display_name = models.CharField("имя для комментариев", max_length=60, blank=True)
+    recovery_code_hash = models.CharField(max_length=64, blank=True, editable=False)
     role = models.CharField("роль", max_length=16, choices=Role.choices, default=Role.RESIDENT)
     gosuslugi_linked_at = models.DateTimeField(
         "«Госуслуги» подключены (заглушка)", null=True, blank=True

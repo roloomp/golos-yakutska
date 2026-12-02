@@ -9,16 +9,23 @@
   </div>
   <dl class="profile">
     <dt>Номер телефона</dt><dd>{{ user.phone }}</dd>
-    <dt>Имя для комментариев</dt><dd>{{ user.public_name }}</dd>
+    {% if not form.display_name %}<dt>Имя для комментариев</dt><dd>{{ user.public_name }}</dd>{% endif %}
     <dt>Роль</dt><dd>{{ user.get_role_display }}</dd>
   </dl>
 
-  <form method="post" class="catalog-form">
+  <form method="post" class="catalog-form" data-once>
     {% csrf_token %}
     {{ form.as_p }}
     <p>Каталог и голосования откроются с выбранным округом. Вы сможете посмотреть и другие территории.</p>
-    <button type="submit">Сохранить округ</button>
+    <button type="submit">Сохранить профиль</button>
   </form>
+  {% if password_management_open %}
+    <h2>Пароль и восстановление</h2>
+    <ul class="initiative-list">
+      <li><a href="{% url 'accounts:password_change' %}">Сменить пароль</a></li>
+      <li><a href="{% url 'accounts:recovery_code' %}">Создать резервный код</a></li>
+    </ul>
+  {% endif %}
   <h2>Госуслуги</h2>
   {% if user.has_gosuslugi %}
     <p class="notice">Госуслуги подключены (демонстрационная заглушка). Вы можете голосовать.</p>

@@ -7,10 +7,44 @@ from .models import User
 from .phone import PHONE_EXAMPLE, normalize_phone
 
 
-class TerritoryPreferenceForm(forms.ModelForm):
+class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ("territory",)
+        fields = ("display_name", "territory")
+        labels = {"display_name": "Имя для комментариев"}
+        help_texts = {"display_name": "Это имя увидят другие жители."}
+
+    def __init__(self, *args, allow_name, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not allow_name:
+            del self.fields["display_name"]
+
+    def clean_display_name(self):
+        if self.add_prefix("display_name") not in self.data:
+            return self.instance.display_name
+        return self.cleaned_data["display_name"]
+
+
+class RecoveryCodeForm(forms.Form):
+    password = forms.CharField(
+        label="Текущий пароль", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+
+class RecoveryCredentialsForm(forms.Form):
+    phone = forms.CharField(
+        label="Номер телефона", max_length=32,
+        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": PHONE_EXAMPLE}),
+    )
+    recovery_code = forms.RegexField(
+        r"\A[A-Za-z0-9_-]{43}\Z", label="Резервный код", max_length=43,
+        widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
+        error_messages={"invalid": "Введите резервный код целиком."},
+    )
+
+    def clean_phone(self):
+        return normalize_phone(self.cleaned_data["phone"])
 
 
 class PhoneLoginMixin:

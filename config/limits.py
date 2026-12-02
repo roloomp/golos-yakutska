@@ -17,6 +17,9 @@ WINDOW = 60
 RULES = {
     "accounts:register": (12, 0),
     "accounts:login": (40, 10),
+    "accounts:password_change": (12, 5),
+    "accounts:recovery_code": (12, 5),
+    "accounts:password_recover": (12, 0),
     "admin:login": (40, 10),
     "surveys:detail": (120, 12),
     "polls:vote": (120, 12),

@@ -1,21 +1,26 @@
+from secrets import token_urlsafe
+
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
-from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .forms import PhoneAuthenticationForm, RegistrationForm, TerritoryPreferenceForm
+from .forms import PhoneAuthenticationForm, ProfileForm, RecoveryCodeForm, RecoveryCredentialsForm, RegistrationForm
+from .models import User
 from .notifications import inbox
-from .services import link_gosuslugi_stub
+from .services import link_gosuslugi_stub, recovery_code_digest
 
 
 def _next_url(request):
@@ -67,14 +72,105 @@ def register(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def profile(request):
-    form = TerritoryPreferenceForm(
+    form = ProfileForm(
         request.POST if request.method == "POST" else None, instance=request.user,
+        allow_name=not settings.PUBLIC_DEMO,
     )
     if request.method == "POST" and form.is_valid():
-        request.user.save(update_fields=["territory"])
-        messages.success(request, "Округ сохранён.")
+        changed = [field for field in form.changed_data if field == "territory" or field in request.POST]
+        form.save(commit=False).save(update_fields=changed)
+        messages.success(request, "Профиль сохранён.")
         return redirect(_next_url(request) or "accounts:profile")
     return render(request, "accounts/profile.html", {"next": _next_url(request), "form": form})
+
+
+@sensitive_variables()
+def _save_new_password(form):
+    user = form.save(commit=False)
+    user.recovery_code_hash = ""
+    user.save(update_fields=["password", "recovery_code_hash"])
+    return user
+
+
+@login_required
+@sensitive_post_parameters()
+@sensitive_variables()
+@never_cache
+@require_http_methods(["GET", "POST"])
+def password_change(request):
+    if settings.PUBLIC_DEMO:
+        raise PermissionDenied
+    form = PasswordChangeForm(request.user)
+    if request.method == "POST":
+        with transaction.atomic():
+            user = get_object_or_404(User.objects.select_for_update(), pk=request.user.pk, is_active=True)
+            form = PasswordChangeForm(user, request.POST)
+            if form.is_valid():
+                _save_new_password(form)
+                update_session_auth_hash(request, user)
+                messages.success(request, "Пароль изменён.")
+                return redirect("accounts:profile")
+    return render(request, "accounts/password_form.html", {
+        "form": form, "heading": "Сменить пароль", "submit_label": "Сменить пароль",
+    })
+
+
+@login_required
+@sensitive_post_parameters()
+@sensitive_variables()
+@never_cache
+@require_http_methods(["GET", "POST"])
+def recovery_code(request):
+    if settings.PUBLIC_DEMO:
+        raise PermissionDenied
+    form = RecoveryCodeForm(request.POST if request.method == "POST" else None)
+    code = None
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            user = get_object_or_404(User.objects.select_for_update(), pk=request.user.pk, is_active=True)
+            if user.check_password(form.cleaned_data["password"]):
+                code = token_urlsafe(32)
+                user.recovery_code_hash = recovery_code_digest(user, code)
+                user.save(update_fields=["recovery_code_hash"])
+            else:
+                form.add_error("password", "Неверный текущий пароль.")
+    return render(request, "accounts/password_form.html", {
+        "form": form, "heading": "Резервный код", "submit_label": "Создать код",
+        "recovery_setup": True, "issued_code": code,
+    })
+
+
+@sensitive_post_parameters()
+@sensitive_variables()
+@never_cache
+@require_http_methods(["GET", "POST"])
+def password_recover(request):
+    if settings.PUBLIC_DEMO:
+        raise PermissionDenied
+    if request.user.is_authenticated:
+        return redirect("accounts:profile")
+    data = request.POST if request.method == "POST" else None
+    form = RecoveryCredentialsForm(data)
+    password_form = SetPasswordForm(None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            user = User.objects.select_for_update().filter(
+                phone=form.cleaned_data["phone"], is_active=True,
+            ).first()
+            if user and constant_time_compare(
+                user.recovery_code_hash, recovery_code_digest(user, form.cleaned_data["recovery_code"]),
+            ):
+                password_form = SetPasswordForm(user, data)
+                if password_form.is_valid():
+                    _save_new_password(password_form)
+                    messages.success(request, "Пароль восстановлен. Войдите с новым паролем.")
+                    return redirect("accounts:login")
+            else:
+                form.add_error(None, "Номер телефона или резервный код неверен.")
+    return render(request, "accounts/password_form.html", {
+        "form": form, "password_form": password_form,
+        "heading": "Восстановление пароля", "submit_label": "Установить новый пароль",
+    })
 
 
 @login_required
