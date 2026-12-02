@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from django import forms
 
-from .models import CommentReport, Initiative, Territory
+from .models import Category, CommentReport, Initiative, Territory
 from .photos import PhotoField
 
 
@@ -27,11 +27,11 @@ class InitiativeForm(forms.ModelForm):
     class Meta:
         model = Initiative
         fields = (
-            "title", "address", "territory", "topic", "description", "solution",
+            "title", "address", "territory", "category", "description", "solution",
             "latitude", "longitude", "citywide",
         )
         labels = {
-            "territory": "Округ или населённый пункт", "topic": "Категория",
+            "territory": "Округ или населённый пункт",
         }
 
     def __init__(self, *args, **kwargs):
@@ -46,7 +46,7 @@ class InitiativeForm(forms.ModelForm):
                 widget=forms.CheckboxSelectMultiple,
             )
         if self.is_bound and self.data.get("action") == "submit":
-            for field in ("address", "topic", "solution"):
+            for field in ("address", "category", "solution"):
                 self.fields[field].required = True
 
     def clean(self):
@@ -122,8 +122,8 @@ class CatalogFilter(TerritoryFilter):
         choices=[("", "Все инициативы"), ("open", "Идёт голосование"), ("discussion", "Без активного голосования")],
     )
     q = forms.CharField(label="Поиск по заголовку и описанию", max_length=200, required=False)
-    topic = forms.ChoiceField(
-        label="Тема", required=False, choices=[("", "Все темы"), *Initiative.Topic.choices],
+    topic = forms.ModelChoiceField(
+        label="Категория", required=False, queryset=Category.objects.all(), to_field_name="slug",
     )
 
 

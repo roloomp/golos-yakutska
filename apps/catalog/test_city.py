@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.polls.models import VotingRound
 
-from .models import Comment, Initiative, Photo
+from .models import Category, Comment, Initiative, Photo
 
 
 @override_settings(CATALOG_WRITE_ENABLED=True, POLLS_WRITE_ENABLED=True, PUBLIC_DEMO=False, AI_BACKEND="example")
@@ -26,7 +26,8 @@ class CityPrototypeTests(TestCase):
         self.client.force_login(self.author)
         self.fields = {"title": "Свет на дорожке", "description": "На повороте темно.",
                        "solution": "Установить фонарь.", "address": "ул. Лермонтова, двор",
-                       "topic": "light", "territory": "gubinsky", "latitude": 62, "longitude": 129,
+                       "category": Category.objects.get(slug="light").pk,
+                       "territory": "gubinsky", "latitude": 62, "longitude": 129,
                        "action": "submit"}
 
     @staticmethod

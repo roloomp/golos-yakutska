@@ -4,27 +4,25 @@ from http.client import HTTPConnection, HTTPException
 
 from django.conf import settings
 
-from .models import Initiative
-
 EXAMPLES = {
-    Initiative.Topic.LIGHT: (
+    "light": (
         "Предлагаю установить освещение вдоль пешеходной дорожки. "
         "В первую очередь стоит осветить повороты и подходы к подъездам."
     ),
-    Initiative.Topic.PLAY: (
+    "play": (
         "Предлагаю обновить игровое оборудование и покрытие площадки. "
         "Место для малышей можно разместить рядом со скамейками."
     ),
-    Initiative.Topic.YARDS: (
+    "yards": (
         "Предлагаю обустроить место для отдыха во дворе и оставить свободный проход к подъездам."
     ),
-    Initiative.Topic.TRANSPORT: (
+    "transport": (
         "Предлагаю улучшить подход к переходу и сделать его заметнее для водителей и пешеходов."
     ),
-    Initiative.Topic.SPACES: (
+    "spaces": (
         "Предлагаю поставить скамейки на прогулочном маршруте и сохранить свободный проход для колясок."
     ),
-    Initiative.Topic.OTHER: (
+    "other": (
         "Предлагаю улучшить городской объект. "
         "Опишите, кому это поможет и как жители смогут оценить результат."
     ),
@@ -35,16 +33,15 @@ class SuggestionUnavailable(Exception):
     pass
 
 
-def suggest(topic):
-    label = Initiative.Topic(topic).label
+def suggest(category):
     if settings.AI_BACKEND == "example":
-        return EXAMPLES[topic]
+        return EXAMPLES.get(category.slug, EXAMPLES["other"])
     if settings.AI_BACKEND != "local":
         raise SuggestionUnavailable
     connection = HTTPConnection("127.0.0.1", 11434, timeout=5)
     body = json.dumps({
         "model": settings.AI_MODEL, "stream": False,
-        "prompt": f"Предложи короткий шаблон инициативы на русском. Тема — {label}. "
+        "prompt": f"Предложи короткий шаблон инициативы на русском. Тема — {category.name}. "
                   "Без имён, адресов и обещаний выполнения работ.",
         "options": {"num_predict": 180},
     })

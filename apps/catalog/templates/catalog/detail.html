@@ -5,7 +5,7 @@
   <a class="back" href="{{ back_url }}">Лента инициатив</a>
   {% if moderator_view %}<p><a href="{% url 'catalog:queue' %}">Очередь модерации</a></p>{% endif %}
   <article class="initiative-detail" data-state="{{ state }}">
-    <div class="detail-labels"><span class="category">{{ topic|default:"Инициатива" }}</span><span class="state-chip">{{ state_label }}</span></div>
+    <div class="detail-labels"><span class="category">{{ category|default:"Без категории" }}</span><span class="state-chip">{{ state_label }}</span></div>
     <h1>{{ title }}</h1>
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:"Якутск" }}{% if territory %} · {{ territory }}{% endif %}</p>
     <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{{ author }}<small>{{ created|date:"j E Y" }}</small></div></div>

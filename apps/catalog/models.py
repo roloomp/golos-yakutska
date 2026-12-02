@@ -14,6 +14,19 @@ class Territory(models.Model):
         return self.name
 
 
+class Category(models.Model):
+    name = models.CharField("Название", max_length=120, unique=True)
+    slug = models.SlugField("Код для ссылки", max_length=48, unique=True, allow_unicode=True)
+
+    class Meta:
+        ordering = ("name", "slug")
+        verbose_name = "категория инициатив"
+        verbose_name_plural = "категории инициатив"
+
+    def __str__(self):
+        return self.name
+
+
 class Initiative(models.Model):
     class Status(models.TextChoices):
         DRAFT = "DRAFT", "Черновик"
@@ -21,19 +34,13 @@ class Initiative(models.Model):
         NEEDS_REVISION = "NEEDS_REVISION", "Нужна доработка"
         PUBLISHED = "PUBLISHED", "Опубликовано"
 
-    class Topic(models.TextChoices):
-        YARDS = "yards", "Дворы"
-        LIGHT = "light", "Освещение"
-        TRANSPORT = "transport", "Дороги и транспорт"
-        PLAY = "play", "Детские площадки"
-        SPACES = "spaces", "Общественные пространства"
-        OTHER = "other", "Другое"
-
     address = models.CharField("Адрес объекта", max_length=240, blank=True)
     solution = models.TextField("Предлагаемое решение", blank=True)
     demo_slug = models.SlugField(unique=True, null=True, editable=False)  # noqa: DJ001
     citywide = models.BooleanField("Общегородская инициатива", default=False)
-    topic = models.CharField("Тема", choices=Topic.choices, max_length=12, blank=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="категория",
+    )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     title = models.CharField("заголовок", max_length=200)
     description = models.TextField("описание")

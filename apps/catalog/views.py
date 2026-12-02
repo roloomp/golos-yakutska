@@ -33,7 +33,7 @@ from .forms import (
     ReviewCommentForm,
     ReviewCommentReportForm,
 )
-from .models import Comment, CommentReport, Favorite, Initiative, Photo
+from .models import Category, Comment, CommentReport, Favorite, Initiative, Photo
 from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls, order_catalog
 
 Status = Initiative.Status
@@ -65,7 +65,7 @@ def _catalog_query(request):
     return {
         key: request.GET[key]
         for key, limit in (
-            ("q", 200), ("territory", 48), ("topic", 12), ("voting", 12), ("sort", 12), ("page", 12),
+            ("q", 200), ("territory", 48), ("topic", 48), ("voting", 12), ("sort", 12), ("page", 12),
         )
         if key in request.GET and len(request.GET[key]) <= limit
     }
@@ -79,8 +79,8 @@ def index(request):
     items = form.apply(published)
     if form.is_valid():
         items = _search_initiatives(items, form.cleaned_data["q"])
-        if topic := form.cleaned_data["topic"]:
-            items = items.filter(topic=topic)
+        if category := form.cleaned_data["topic"]:
+            items = items.filter(category=category)
     else:
         items = items.none()
     params = _catalog_query(request)
@@ -92,8 +92,7 @@ def index(request):
     page.object_list = [decorate_card(row) for row in page.object_list]
     detail_params = {**params, "page": page.number} if page.number > 1 else params
     return render(request, "catalog/index.html", {
-        "topics": [(key, "Дороги" if key == "transport" else name) for key, name in Initiative.Topic.choices
-                   if key != "other" or published.filter(topic="other").exists()],
+        "categories": Category.objects.values_list("slug", "name"),
         "spotlight": open_polls().order_by("ends_at").values("id", "ballot__question", "ends_at").first(),
         "write_enabled": settings.CATALOG_WRITE_ENABLED,
         "form": form, "page": page, "has_published": bool(page.paginator.count) or published.exists(),
@@ -198,7 +197,7 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
         "focused_comment": comment_id,
         "discussion_url": _discussion_url(initiative.pk, discussion_query),
         "can_comment": services.can_write(request.user), "write_enabled": settings.CATALOG_WRITE_ENABLED,
-        "topic": initiative.get_topic_display(), "citywide": initiative.citywide,
+        "category": initiative.category.name if initiative.category_id else "", "citywide": initiative.citywide,
         "territory": initiative.territory.name if initiative.territory_id else "",
         "latitude": initiative.latitude, "longitude": initiative.longitude,
         "state": initiative.status, "state_label": initiative.get_status_display(),
@@ -223,7 +222,7 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
 @never_cache
 @require_GET
 def detail(request, pk):
-    items = Initiative.objects.select_related("territory")
+    items = Initiative.objects.select_related("territory", "category")
     if services.can_moderate(request.user):
         items = items.annotate(submission_id=Subquery(services.submission_events(OuterRef("pk")).values("pk")[:1]))
     initiative = get_object_or_404(items, pk=pk)
@@ -355,14 +354,15 @@ def create(request):
 def suggestion(request):
     if not services.can_write(request.user) or settings.AI_BACKEND == "off":
         raise PermissionDenied
-    topic = request.POST.get("topic")
     advice = ""
-    if topic not in Initiative.Topic.values:
+    try:
+        category = Category.objects.get(pk=request.POST.get("category"))
+    except (Category.DoesNotExist, ValueError):
         if request.headers.get("Accept") != "application/json":
-            messages.info(request, "Выберите тему для подсказки.")
+            messages.info(request, "Выберите категорию для подсказки.")
     else:
         try:
-            advice = assistant.suggest(topic)
+            advice = assistant.suggest(category)
         except assistant.SuggestionUnavailable:
             if request.headers.get("Accept") != "application/json":
                 messages.info(request, "Подсказка недоступна. Можно продолжить вручную.")

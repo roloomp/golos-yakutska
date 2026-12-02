@@ -9,7 +9,7 @@ from apps.polls import services
 from apps.polls.models import Vote
 from apps.polls.tests import account, create_round, fixtures
 
-from .models import Initiative
+from .models import Category, Initiative
 
 
 @override_settings(PUBLIC_DEMO=False, CATALOG_WRITE_ENABLED=True, POLLS_WRITE_ENABLED=True)
@@ -106,7 +106,8 @@ class CheckpointTests(TestCase):
 
     def test_ai_access_and_preservation(self):
         url = reverse("catalog:suggestion")
-        fields = {"topic": "light", "description": "Исходный текст", "title": "Двор"}
+        fields = {"category": Category.objects.get(slug="light").pk,
+                  "description": "Исходный текст", "title": "Двор"}
         before = Initiative.objects.count()
         with override_settings(AI_BACKEND="off"):
             self.assertEqual(self.client.post(url, fields).status_code, 403)
@@ -114,6 +115,7 @@ class CheckpointTests(TestCase):
             response = self.client.post(url, fields)
             self.assertContains(response, "Демонстрационный пример — ИИ не вызывается")
             self.assertContains(response, fields["description"])
+            self.assertEqual(response.context["form"]["category"].value(), str(fields["category"]))
         with override_settings(AI_BACKEND="local", AI_MODEL="test"), patch(
             "apps.catalog.assistant.HTTPConnection",
         ) as connection:
@@ -129,3 +131,11 @@ class CheckpointTests(TestCase):
             transport.getresponse.return_value.read.return_value = b'{"done":true,"response":"<b>idea</b>"}'
             self.assertContains(self.client.post(url, fields), "&lt;b&gt;idea&lt;/b&gt;")
         self.assertEqual(Initiative.objects.count(), before)
+
+    @override_settings(AI_BACKEND="example")
+    def test_new_category_uses_generic_ai_example(self):
+        category = Category.objects.create(slug="nature", name="Природа")
+        response = self.client.post(
+            reverse("catalog:suggestion"), {"category": category.pk}, HTTP_ACCEPT="application/json",
+        )
+        self.assertIn("Предлагаю улучшить городской объект.", response.json()["advice"])

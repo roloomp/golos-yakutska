@@ -17,7 +17,7 @@
         <small id="initiative-map-error" role="status" hidden>Не удалось загрузить карту. Введите координаты вручную.</small>
       </div>
       {% endif %}
-      <div class="form-field {% if field.name == 'territory' or field.name == 'topic' or field.name == 'latitude' or field.name == 'longitude' %}half{% endif %}">
+      <div class="form-field {% if field.name == 'territory' or field.name == 'category' or field.name == 'latitude' or field.name == 'longitude' %}half{% endif %}">
         {% if field.name == 'remove_photos' and field.field.choices %}
         <div class="preview-strip">{% for pk, label in field.field.choices %}<figure><img src="{% url 'catalog:photo' pk %}" alt="{{ label }}"><figcaption>{{ label }}</figcaption></figure>{% endfor %}</div>
         {% endif %}

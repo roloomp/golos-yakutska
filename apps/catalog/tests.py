@@ -9,7 +9,8 @@ from urllib.parse import parse_qsl
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError, connections, transaction
+from django.db import DEFAULT_DB_ALIAS, IntegrityError, connections, transaction
+from django.db.migrations.executor import MigrationExecutor
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -19,7 +20,7 @@ from apps.polls import services as polls
 from apps.polls.models import Vote, VotingRound
 
 from . import services
-from .models import Comment, Favorite, Initiative, Territory
+from .models import Category, Comment, Favorite, Initiative, Territory
 
 Status = Initiative.Status
 
@@ -38,6 +39,8 @@ class CatalogTests(TestCase):
         cls.organizer = user(4, Role.ORGANIZER)
         cls.territory = Territory.objects.get(pk="avtodorozhny")
         cls.second_territory = Territory.objects.get(pk="gagarinsky")
+        cls.yards = Category.objects.get(slug="yards")
+        cls.transport = Category.objects.get(slug="transport")
 
     def url(self, name, pk=None):
         return reverse(f"catalog:{name}", args=[pk] if pk is not None else [])
@@ -77,6 +80,76 @@ class CatalogTests(TestCase):
             dict(Territory.objects.values_list("key", "name")),
             {item["value"]: item["label"] for item in data["districts"]},
         )
+
+    def test_admin_manages_categories_and_deletion_keeps_initiatives(self):
+        add = reverse("admin:catalog_category_add")
+        self.client.force_login(self.moderator)
+        self.assertEqual(self.client.post(add, {"name": "Экология", "slug": "nature"}).status_code, 302)
+        self.assertFalse(Category.objects.filter(slug="nature").exists())
+        self.client.force_login(get_user_model().objects.create_user("+79140005120", is_staff=True))
+        self.assertEqual(self.client.post(add, {"name": "Экология", "slug": "nature"}).status_code, 403)
+        self.client.force_login(get_user_model().objects.create_user(
+            "+79140005121", is_staff=True, is_superuser=True,
+        ))
+        invalid = self.client.post(add, {"name": "  ", "slug": "недопустимый код"})
+        self.assertEqual(set(invalid.context["adminform"].form.errors), {"name", "slug"})
+        slug = "городская-экология"
+        self.assertRedirects(
+            self.client.post(add, {"name": "Экология", "slug": slug}),
+            reverse("admin:catalog_category_changelist"),
+        )
+        duplicate = self.client.post(add, {"name": "Экология", "slug": slug})
+        self.assertEqual(set(duplicate.context["adminform"].form.errors), {"name", "slug"})
+        category = Category.objects.get(slug=slug)
+        published = self.initiative(status=Status.PUBLISHED, title="Двор с деревьями", category=category)
+        draft = self.initiative(category=category)
+        other = self.initiative(status=Status.PUBLISHED, title="Другой двор", category=self.yards)
+        change = reverse("admin:catalog_category_change", args=[category.pk])
+        self.assertEqual(self.client.post(change, {"name": "Озеленение", "slug": "new-slug"}).status_code, 302)
+        category.refresh_from_db()
+        self.assertEqual((category.name, category.slug), ("Озеленение", slug))
+        self.assertContains(self.client.get(self.url("detail", published.pk)), "Озеленение")
+        response = self.client.get(self.url("index"), {"topic": slug, "q": "двор"})
+        self.assertContains(response, '<div class="category">Озеленение</div>', html=True)
+        self.assertNotContains(response, other.title)
+        self.assertIn(("topic", slug), parse_qsl(response.context["detail_query"]))
+
+        delete = reverse("admin:catalog_category_delete", args=[category.pk])
+        self.assertEqual(self.client.post(delete, {"post": "yes"}).status_code, 302)
+        self.assertFalse(Category.objects.filter(pk=category.pk).exists())
+        for item, status in ((published, Status.PUBLISHED), (draft, Status.DRAFT)):
+            item.refresh_from_db()
+            self.assertEqual((item.category_id, item.status), (None, status))
+        self.assertContains(self.client.get(self.url("detail", published.pk)), "Без категории")
+        listing = self.client.get(self.url("index"))
+        self.assertContains(listing, published.title)
+        self.assertContains(listing, "Без категории")
+        self.assertContains(listing, "Дворы")
+        self.assertNotContains(listing, "Озеленение")
+        self.assertIn("topic", self.client.get(self.url("index"), {"topic": slug}).context["form"].errors)
+
+    def test_category_selection_and_validation_in_author_forms(self):
+        self.client.force_login(self.author)
+        create = self.url("create")
+        category = Category.objects.create(slug="nature", name="Озеленение")
+        self.assertContains(self.client.get(create), category.name)
+        invalid = self.client.post(create, self.data(category=999999))
+        self.assertEqual(invalid.context["form"].errors.as_data()["category"][0].code, "invalid_choice")
+        self.assertFalse(Initiative.objects.exists())
+        self.assertEqual(self.client.post(create, self.data(category=category.pk)).status_code, 302)
+        initiative = Initiative.objects.get()
+        self.assertEqual(initiative.category, category)
+        edit = self.url("edit", initiative.pk)
+        self.assertEqual(self.client.get(edit).context["form"]["category"].value(), category.pk)
+        invalid = self.client.post(edit, self.data(
+            category="", action="submit", address="Двор", solution="Установить фонари.",
+        ))
+        self.assertEqual(invalid.context["form"].errors.as_data()["category"][0].code, "required")
+        initiative.refresh_from_db()
+        self.assertEqual(initiative.category, category)
+        self.assertEqual(self.client.post(edit, self.data(category=self.yards.pk)).status_code, 302)
+        initiative.refresh_from_db()
+        self.assertEqual(initiative.category, self.yards)
 
     def test_submit_return_edit_resubmit_publish(self):
         self.client.force_login(self.author)
@@ -124,7 +197,8 @@ class CatalogTests(TestCase):
         edit_url = self.url("edit", initiative.pk)
         self.assertContains(self.client.get(edit_url), "Отправить на модерацию повторно")
         response = self.client.post(edit_url, self.data(
-            title="Фонари во дворе", action="submit", topic="light", address="Двор", solution="Поставить фонари.",
+            title="Фонари во дворе", action="submit", category=Category.objects.get(slug="light").pk,
+            address="Двор", solution="Поставить фонари.",
         ))
         self.assertRedirects(response, detail_url)
         # A retry cannot add another submission event.
@@ -347,12 +421,12 @@ class CatalogTests(TestCase):
         self.assertContains(page_two, "&amp;page=2")
 
     def test_catalog_filters_separately_and_in_combination(self):
-        first = self.initiative(status=Status.PUBLISHED, title="Ёлки на площади", topic="yards")
+        first = self.initiative(status=Status.PUBLISHED, title="Ёлки на площади", category=self.yards)
         second = self.initiative(
             status=Status.PUBLISHED, title="Сквер", description="Посадить ЁЛКИ",
-            territory=self.second_territory.pk, topic="yards",
+            territory=self.second_territory.pk, category=self.yards,
         )
-        third = self.initiative(status=Status.PUBLISHED, title="Парковка", topic="transport")
+        third = self.initiative(status=Status.PUBLISHED, title="Парковка", category=self.transport)
         self.catalog_round(first, VotingRound.State.OPEN)
         self.catalog_round(third, VotingRound.State.OPEN)
         self.catalog_round(second, VotingRound.State.DRAFT)
@@ -399,7 +473,7 @@ class CatalogTests(TestCase):
         params = {
             "q": "Двор", "territory": self.territory.pk, "topic": "yards", "voting": "discussion", "sort": "oldest",
         }
-        ids = [self.initiative(status=Status.PUBLISHED, topic="yards").pk for _ in range(21)]
+        ids = [self.initiative(status=Status.PUBLISHED, category=self.yards).pk for _ in range(21)]
         first = self.client.get(listing, params)
         query = first.context["query_string"]
         self.assertEqual(dict(parse_qsl(query)), params)
@@ -583,3 +657,25 @@ class CatalogConcurrencyTests(TransactionTestCase):
         initiative.refresh_from_db()
         self.assertEqual(initiative.status, event.next_status)
         self.assertEqual(event.previous_status, Status.IN_MODERATION)
+
+
+class CategoryMigrationTests(TransactionTestCase):
+    def test_existing_topic_assignments_are_migrated(self):
+        previous = [("catalog", "0009_submission_event_index")]
+        latest = [("catalog", "0012_remove_legacy_initiative_topic")]
+        connection = connections[DEFAULT_DB_ALIAS]
+        author = user(1)
+        executor = MigrationExecutor(connection)
+        self.addCleanup(lambda: MigrationExecutor(connection).migrate(latest))
+        executor.migrate(previous)
+        old_model = executor.loader.project_state(previous).apps.get_model("catalog", "Initiative")
+        expected = dict(old_model._meta.get_field("topic").choices)
+        assignments = {}
+        for topic in (*expected, ""):
+            row = old_model.objects.create(author_id=author.pk, title="Старая инициатива", description="Описание",
+                                           topic=topic)
+            assignments[row.pk] = topic or None
+
+        MigrationExecutor(connection).migrate(latest)
+        self.assertEqual(dict(Category.objects.values_list("slug", "name")), expected)
+        self.assertEqual(dict(Initiative.objects.values_list("pk", "category__slug")), assignments)

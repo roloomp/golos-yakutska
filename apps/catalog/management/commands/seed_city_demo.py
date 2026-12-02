@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Role, User
-from apps.catalog.models import Comment, Initiative
+from apps.catalog.models import Category, Comment, Initiative
 from apps.polls import services
 from apps.polls.models import VotingRound
 
@@ -69,9 +69,11 @@ class Command(BaseCommand):
                 user.save(update_fields=["password"])
             users.append(user)
         ideas = {}
-        for index, (slug, topic, district, address, title, description, solution) in enumerate(IDEAS):
+        categories = Category.objects.in_bulk({idea[1] for idea in IDEAS}, field_name="slug")
+        for index, (slug, category_slug, district, address, title, description, solution) in enumerate(IDEAS):
             idea, _ = Initiative.objects.get_or_create(demo_slug=slug, defaults={
-                "author": users[index % 2], "topic": topic, "territory_id": district, "address": address,
+                "author": users[index % 2], "category": categories.get(category_slug),
+                "territory_id": district, "address": address,
                 "title": title, "description": description, "solution": solution, "status": Initiative.Status.PUBLISHED,
             })
             ideas[slug] = idea

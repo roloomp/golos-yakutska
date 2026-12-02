@@ -16,7 +16,7 @@
     <div class="section-title"><h2>Инициативы горожан</h2><span class="count">{{ page.paginator.count }}</span></div>
     <nav class="chips" aria-label="Категории инициатив">
       <a {% if not form.topic.value %}aria-current="true"{% endif %} href="{% querystring topic=None page=None %}">{% include "icon.html" with name="grid" %} Все</a>
-      {% for key, name in topics %}<a {% if form.topic.value == key %}aria-current="true"{% endif %} href="{% querystring topic=key page=None %}">{{ name }}</a>{% endfor %}
+      {% for slug, name in categories %}<a {% if form.topic.value == slug %}aria-current="true"{% endif %} href="{% querystring topic=slug page=None %}">{{ name }}</a>{% endfor %}
     </nav>
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
     {% if form.q.value or form.territory.value or form.topic.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}Поиск «{{ form.q.value }}» · {% endif %}<a href="?territory=">Сбросить фильтры</a></p>{% endif %}

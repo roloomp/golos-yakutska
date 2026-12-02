@@ -78,15 +78,16 @@ if (helper) {
   helper.addEventListener("click", async event => {
     event.preventDefault();
     use.hidden = true;
-    const topic = document.getElementById("id_topic").value;
-    if (!topic) {
+    const categoryField = document.getElementById("id_category");
+    const category = categoryField.value;
+    if (!category) {
       advice.textContent = "Сначала выберите категорию.";
-      document.getElementById("id_topic").focus();
+      categoryField.focus();
       return;
     }
     helper.disabled = true;
     try {
-      const body = new URLSearchParams({topic, csrfmiddlewaretoken: helper.form.elements.csrfmiddlewaretoken.value});
+      const body = new URLSearchParams({category, csrfmiddlewaretoken: helper.form.elements.csrfmiddlewaretoken.value});
       const response = await fetch(helper.formAction, {method: "POST", body, headers: {Accept: "application/json"}});
       if (!response.ok) throw new Error();
       const {advice: text} = await response.json();

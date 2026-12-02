@@ -7,7 +7,7 @@ from django.utils import timezone
 from apps.polls.models import VotingOption, VotingRound
 from apps.polls.services import public_rounds
 
-from .models import Comment, Initiative, Photo
+from .models import Comment, Photo
 
 # Editorial illustrations belong only to the corresponding fictional examples.
 DEMO_PHOTOS = {
@@ -51,14 +51,14 @@ def card_rows(items):
         comment_count=Count("comments", filter=Q(comments__state=Comment.State.APPROVED)),
         voting=Exists(open_polls().filter(ballot__initiative_id=OuterRef("pk"))),
     ).values("id", "title", "description", "address", "territory__name", "created_at",
-             "author__display_name", "author_id", "topic", "demo_slug", "cover_id", "comment_count", "voting")
+             "author__display_name", "author_id", "category__name", "demo_slug", "cover_id", "comment_count", "voting")
 
 
 def decorate_card(item):
     slug = item.pop("demo_slug")
     author_id = item.pop("author_id")
     item["author"] = item.pop("author__display_name") or f"Житель №{author_id}"
-    item["category"] = dict(Initiative.Topic.choices).get(item["topic"], "Городская среда")
+    item["category"] = item.pop("category__name") or "Без категории"
     item["cover"] = ""
     if item["cover_id"]:
         item["cover"] = reverse("catalog:photo", args=[item["cover_id"]])
