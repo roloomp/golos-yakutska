@@ -26,6 +26,8 @@ Python 3.14, Django 5.2, PostgreSQL 17 (в Docker), серверные шабл�
 
 ## Запуск
 
+Для удалённого стенда с регистрацией, инициативами, голосованиями и анкетами используйте [инструкцию запуска в WSL2 через Cloudflare](docs/development/instruction.md#удалённый-тест-с-регистрацией-и-записью).
+
 Нужны Docker Desktop, Python 3.14 и Git. Команды для Windows (cmd), остальное в [docs/development/setup.md](docs/development/setup.md).
 
 ```

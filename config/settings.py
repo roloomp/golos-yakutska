@@ -6,12 +6,14 @@
 """
 
 import os
+import re
 from math import isfinite
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import django.conf.locale
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.validators import URLValidator
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,6 +31,31 @@ def env(name, default=None, required=False):
     return value
 
 
+def env_list(name, default=""):
+    return [value.strip() for value in env(name, default).split(",") if value.strip()]
+
+
+def trusted_csrf_origins():
+    origins = []
+    validate_https = URLValidator(schemes=["https"])
+    for origin in env_list("DJANGO_CSRF_TRUSTED_ORIGINS"):
+        try:
+            validate_https(origin)
+            parts = urlsplit(origin)
+            port = parts.port
+            if parts.username is not None or "*" in parts.netloc or origin != f"https://{parts.netloc}":
+                raise ValueError
+        except (ValidationError, ValueError):
+            raise ImproperlyConfigured(
+                "DJANGO_CSRF_TRUSTED_ORIGINS должен содержать точные HTTPS-адреса без путей и подстановок."
+            ) from None
+        authority = parts.netloc.lower()
+        if port == 443:
+            authority = authority.rsplit(":", 1)[0]
+        origins.append(f"https://{authority}")
+    return origins
+
+
 # --- Безопасность ---------------------------------------------------------
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", required=True)
@@ -36,13 +63,15 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", required=True)
 # Режим отладки выключен по умолчанию. Для разработки в .env: DJANGO_DEBUG=1
 DEBUG = env("DJANGO_DEBUG", "0") == "1"
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
-]
+# Запись инициатив, модерация и голосование включаются в контролируемом контуре.
+PUBLIC_DEMO = env("PUBLIC_DEMO", "0" if DEBUG else "1") == "1"
+CATALOG_WRITE_ENABLED = not PUBLIC_DEMO and env("CATALOG_WRITE_ENABLED", "0") == "1"
+POLLS_WRITE_ENABLED = not PUBLIC_DEMO and env("POLLS_WRITE_ENABLED", "0") == "1"
+
+ALLOWED_HOSTS = [host.lower() for host in env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")]
 if not DEBUG and (not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS должен содержать разрешённые хосты без общего шаблона «*».")
+CSRF_TRUSTED_ORIGINS = trusted_csrf_origins()
 
 # Сессия в cookie: HttpOnly и SameSite всегда, Secure когда не режим отладки
 # (локально по http в режиме отладки Secure выключен, иначе вход не заработает).
@@ -59,6 +88,28 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG and env("DJANGO_HSTS_INCLUDE_SUBDOMAI
 SECURE_PROXY_SSL_HEADER = (
     ("HTTP_X_FORWARDED_PROTO", "https") if env("DJANGO_TRUST_PROXY_HTTPS", "0") == "1" else None
 )
+USE_X_FORWARDED_HOST = False
+TUNNEL_ACCESS_PASSWORD = ""
+
+for tunnel_host in ALLOWED_HOSTS:
+    domain = tunnel_host.rstrip(".")
+    if domain == "trycloudflare.com" or domain.endswith(".trycloudflare.com"):
+        if (
+            not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.trycloudflare\.com", tunnel_host)
+            or any(host.startswith(".") or "*" in host for host in ALLOWED_HOSTS)
+        ):
+            raise ImproperlyConfigured("В DJANGO_ALLOWED_HOSTS укажите точный хост из вывода Cloudflare Quick Tunnel.")
+        if DEBUG or SECURE_PROXY_SSL_HEADER is None:
+            raise ImproperlyConfigured(
+                "Cloudflare Quick Tunnel требует DJANGO_DEBUG=0 и DJANGO_TRUST_PROXY_HTTPS=1."
+            )
+        if f"https://{tunnel_host}" not in CSRF_TRUSTED_ORIGINS:
+            raise ImproperlyConfigured(
+                "Добавьте HTTPS-адрес Cloudflare Quick Tunnel в DJANGO_CSRF_TRUSTED_ORIGINS."
+            )
+        if not PUBLIC_DEMO:
+            TUNNEL_ACCESS_PASSWORD = env("DJANGO_TUNNEL_ACCESS_PASSWORD", required=True)
+
 # HSTS is host-only until every subdomain is ready. Browser preload is an operator decision.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
 if not SECURE_HSTS_INCLUDE_SUBDOMAINS:
@@ -102,6 +153,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "config.security.BrowserSecurity",
     "django.middleware.security.SecurityMiddleware",
+    "config.security.TunnelAccess",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "config.errors.ErrorResponses",
@@ -168,7 +220,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 PASSWORD_RESET_TIMEOUT = int(env("DJANGO_PASSWORD_RESET_TIMEOUT", "3600"))
-PASSWORD_RESET_ORIGIN = env("DJANGO_PASSWORD_RESET_ORIGIN", "")
+PASSWORD_RESET_ORIGIN = "" if PUBLIC_DEMO else env("DJANGO_PASSWORD_RESET_ORIGIN", "")
 if PASSWORD_RESET_ORIGIN:
     reset_origin = urlsplit(PASSWORD_RESET_ORIGIN)
     if (
@@ -217,16 +269,11 @@ USE_TZ = True
 TIME_ZONE = "Asia/Yakutsk"
 
 
-# Запись инициатив, модерация и голосование включаются в контролируемом контуре.
-PUBLIC_DEMO = env("PUBLIC_DEMO", "0" if DEBUG else "1") == "1"
-CATALOG_WRITE_ENABLED = not PUBLIC_DEMO and env("CATALOG_WRITE_ENABLED", "0") == "1"
-POLLS_WRITE_ENABLED = not PUBLIC_DEMO and env("POLLS_WRITE_ENABLED", "0") == "1"
-
-
 # --- Статические файлы ----------------------------------------------------
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

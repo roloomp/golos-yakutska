@@ -24,7 +24,8 @@ def _is_loopback(host):
     if host == "localhost":
         return True
     try:
-        return ip_address(host).is_loopback
+        address = ip_address(host)
+        return address.is_loopback or address == ip_address("172.29.192.1")
     except ValueError:
         return False
 

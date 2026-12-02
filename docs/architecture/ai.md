@@ -17,11 +17,11 @@
 | Переменная | Значение по умолчанию | Назначение |
 |---|---|---|
 | `AI_MODEL` | `YandexGPT-5-Lite-8B-instruct-GGUF:Q4_K_M` | Тег установленной модели |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Адрес Ollama на loopback-интерфейсе |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Адрес API локального сервера Ollama |
 | `OLLAMA_CONNECT_TIMEOUT` | `5` | Таймаут подключения в секундах |
 | `OLLAMA_REQUEST_TIMEOUT` | `60` | Таймаут операций обмена данными после подключения, в секундах |
 
-Оставляйте Ollama на loopback-интерфейсе и держите её порт закрытым для внешних сетей. Браузер обращается к Django по существующему маршруту подсказки. [Настройка локального сервера Ollama](https://docs.ollama.com/faq).
+Браузер обращается к Django по существующему маршруту подсказки. Настройку адреса Ollama и проверку модели см. в инструкциях [для Windows](../development/setup.md#ollama-при-запуске-django-из-windows), [для WSL](../development/instruction.md#ollama-при-запуске-django-в-wsl) и [для защищённого стенда Cloudflare](../development/instruction.md#ollama-на-стенде-cloudflare).
 
 Клиент `apps.ai.ollama.OllamaClient` поддерживает синхронный вызов `generate` и асинхронный `agenerate`, который выполняет HTTP-обмен в отдельном потоке. Клиент проверяет завершение генерации, ограничивает тело ответа 16 КиБ и текст 2000 символами. При сбое пользователь может продолжить работу с заполненной формой. Тесты подменяют HTTP-ответы.
 

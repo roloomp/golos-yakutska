@@ -70,7 +70,9 @@ def register(request):
                 return redirect(_next_url(request) or "accounts:profile")
     else:
         form = RegistrationForm()
-    return render(request, "accounts/register.html", {"form": form, "next": _next_url(request)})
+    return render(request, "accounts/register.html", {
+        "form": form, "next": _next_url(request), "test_data_only": bool(settings.TUNNEL_ACCESS_PASSWORD),
+    })
 
 
 @login_required

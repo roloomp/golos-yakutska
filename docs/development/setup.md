@@ -98,11 +98,68 @@ python manage.py runserver
 
 В профиле можно выбрать «Мой округ»: каталог и список туров откроются с этим фильтром. «Все территории» в списке снимает фильтр на время просмотра, пустой выбор в профиле удаляет предпочтение.
 
+### Ollama при запуске Django из Windows
+
+Откройте Ollama из меню Windows. Если Ollama уже отвечает на `127.0.0.1:11434`, используйте этот процесс. При ручном запуске задайте `$env:OLLAMA_HOST = '127.0.0.1:11434'` в отдельном PowerShell и выполните `ollama serve`. Если команда отсутствует в PATH, для обычной установки используйте `& "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" serve`. [Настройка Ollama в Windows](https://docs.ollama.com/faq#setting-environment-variables-on-windows).
+
+В PowerShell получите точные имена установленных моделей:
+
+```powershell
+(Invoke-RestMethod http://127.0.0.1:11434/api/tags).models | Select-Object -ExpandProperty name
+```
+
+Для обычного `python manage.py runserver` используйте настройки локального прогона, задайте `AI_BACKEND=local` и `OLLAMA_BASE_URL=http://127.0.0.1:11434` в `.env` или в окружении PowerShell. В `AI_MODEL` укажите полное имя из списка, включая префикс и тег. Перезапустите Django, войдите тестовым аккаунтом, откройте «Предложить инициативу», выберите категорию, заполните описание и нажмите «Помочь составить заявку». Если Django работает внутри WSL, адрес Ollama зависит от сетевого режима. [Подключение Ollama в WSL](instruction.md#ollama-при-запуске-django-в-wsl).
+
+Если список моделей открывается, а генерация возвращает `HTTP 500` с `ggml_vulkan: Failed to allocate pinned memory`, модель не смогла выделить память. На этой машине такая ошибка наблюдалась у YandexGPT. Подсказка приложения с `qwen2.5-coder:7b` прошла проверку на отдельном экземпляре Ollama с отключённым Vulkan. Для этого варианта задайте `$env:OLLAMA_VULKAN = '0'` и `$env:OLLAMA_CONTEXT_LENGTH = '2048'` перед ручным запуском Windows Ollama и укажите `AI_MODEL=qwen2.5-coder:7b` для Django. [Поддержка Vulkan в Ollama](https://docs.ollama.com/gpu#vulkan-gpu-support).
+
 ### HTTPS и прокси
 
 При `DJANGO_DEBUG=0` задайте явные имена хостов в `DJANGO_ALLOWED_HOSTS`. Настройте TLS на входном прокси. Включайте `DJANGO_TRUST_PROXY_HTTPS=1`, только если прямые подключения к Django закрыты, а доверенный прокси перезаписывает `X-Forwarded-Proto` по схеме исходного соединения. Тогда Django определит HTTPS по заголовку. Проверьте редирект HTTP и выдачу защищённых cookie снаружи.
 
 HSTS распространяется на настроенный хост. Включайте `DJANGO_HSTS_INCLUDE_SUBDOMAINS=1`, когда HTTPS гарантирован для всех поддоменов. Параметр включения в список браузеров preload оставлен на решение оператора. Команда `python manage.py check --deploy --fail-level WARNING` при `DJANGO_DEBUG=0` проверяет настройки. Необходимость расширения HSTS на поддомены и preload оценивается отдельно от этой команды.
+
+### Временное публичное демо через Cloudflare Quick Tunnel
+
+Если PostgreSQL уже работает как служба Ubuntu, используйте [инструкцию для WSL2](instruction.md). Для тестировщиков, которым нужна регистрация и запись через HTTPS, есть [удалённый тест с паролем](instruction.md#удалённый-тест-с-регистрацией-и-записью). Ниже описана подготовка базы через Docker Compose.
+
+Запускайте Granian и Linux-версию `cloudflared` внутри одного дистрибутива WSL2. Нужны Bash, Python 3.14 и Docker Compose, доступный из этого дистрибутива. При использовании Docker Desktop включите его интеграцию с вашим WSL2. Проверьте, что опубликованный порт PostgreSQL доступен из WSL на `127.0.0.1`. При проблеме с доступом к серверу на стороне Windows используйте сеть WSL в режиме mirrored или Docker Engine внутри дистрибутива с привязкой порта к loopback. [Установка cloudflared](https://developers.cloudflare.com/tunnel/downloads/) · [Docker Desktop и WSL2](https://docs.docker.com/desktop/features/wsl/use-wsl/) · [Сеть WSL2](https://learn.microsoft.com/en-us/windows/wsl/networking).
+
+**Терминал 1 в WSL2. Подготовьте отдельную базу с вымышленными данными.** Для проекта в `D:\golos` путь будет `/mnt/d/golos`. При повторном запуске укажите тот же пароль демобазы. Django читает секретный ключ из вашего `.env`, а настройки базы берёт из переменных ниже.
+
+```bash
+cd /mnt/d/golos
+python3.14 -m venv --copies .venv-wsl
+source .venv-wsl/bin/activate
+python -m pip install --upgrade pip==26.3
+python -m pip install -r requirements.txt
+
+export POSTGRES_DB=golos_public_demo POSTGRES_USER=golos POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=55432
+read -rs -p "Пароль отдельной демобазы: " POSTGRES_PASSWORD
+printf '\n'
+export POSTGRES_PASSWORD
+docker compose -p golos-public-demo up -d --wait db &&
+  PUBLIC_DEMO=1 DJANGO_DEBUG=0 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 python manage.py migrate --noinput &&
+  PUBLIC_DEMO=0 DJANGO_DEBUG=1 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 \
+    CATALOG_WRITE_ENABLED=1 POLLS_WRITE_ENABLED=1 AI_BACKEND=off python manage.py seed_city_demo
+```
+
+Флаги записи в этом шаге нужны команде наполнения. Пока выполняется этот шаг, держите сервер остановленным.
+
+**Терминал 2 в том же дистрибутиве WSL2. Получите временный HTTPS-адрес.** Оставьте процесс запущенным. Туннель будет отвечать ошибкой подключения до запуска Granian. [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8000
+```
+
+**Терминал 1. Запустите публичное демо.** Подставьте адрес, который напечатал `cloudflared`.
+
+```bash
+bash run-wsl.sh public https://ВАШ-ХОСТ.trycloudflare.com
+```
+
+Откройте напечатанный адрес в браузере и проверьте ленту, стили и страницу голосования. Cloudflare перезаписывает `X-Forwarded-Proto` по схеме запроса посетителя, а Granian слушает только `127.0.0.1`. Django использует обычный `Host`, поэтому оставьте заголовок хоста по умолчанию в `cloudflared`. У домена туннеля сохраняются HTTPS-редирект, HSTS и защищённые cookie. В публичном режиме закрыты регистрация, отправка и модерация инициатив, голосование, ответы на анкеты и ИИ. Сетевые лимиты приложения суммируют запросы через один loopback-адрес прокси. [Заголовки Cloudflare](https://developers.cloudflare.com/fundamentals/reference/http-headers/#x-forwarded-proto).
+
+При смене адреса запустите `run-wsl.sh public` с новым HTTPS-адресом. Для завершения показа остановите оба процесса через Ctrl+C.
 
 ## Сброс пароля по почте
 

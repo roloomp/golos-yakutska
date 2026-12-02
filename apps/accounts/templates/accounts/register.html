@@ -2,6 +2,7 @@
 {% block title %}Регистрация — Голос Якутска{% endblock %}
 {% block content %}
   <h1>Регистрация</h1>
+  {% if test_data_only %}<p class="notice">Это тестовый стенд. Используйте вымышленные данные и отдельный тестовый пароль.</p>{% endif %}
   <form method="post" data-once novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
