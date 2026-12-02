@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.accounts.models import Role
-from apps.catalog.models import Initiative
+from apps.catalog.models import Initiative, Territory
 
 
 class Command(BaseCommand):
@@ -32,7 +32,7 @@ class Command(BaseCommand):
             title=f"Демо: {fixture['title']}",
             defaults={
                 "description": fixture["description"],
-                "territory_id": "avtodorozhny",
+                "territory": Territory.objects.filter(pk="avtodorozhny").first(),
                 "status": Initiative.Status.PUBLISHED,
             },
         )

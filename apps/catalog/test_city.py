@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.polls.models import VotingRound
 
-from .models import Category, Comment, Initiative, Photo
+from .models import Category, Comment, Initiative, Photo, Territory
 
 
 @override_settings(CATALOG_WRITE_ENABLED=True, POLLS_WRITE_ENABLED=True, PUBLIC_DEMO=False, AI_BACKEND="example")
@@ -108,6 +108,16 @@ class CityPrototypeTests(TestCase):
         self.assertContains(self.client.get(detail), "Участников: 1")
         self.assertContains(self.client.get(detail), "Итоги ещё не опубликованы")
         self.assertNotContains(self.client.get(detail), self.author.phone)
+
+    def test_demo_commands_work_after_unused_territories_are_deleted(self):
+        keys = ("gagarinsky", "avtodorozhny")
+        Territory.objects.filter(pk__in=keys).delete()
+        call_command("seed_city_demo", stdout=StringIO())
+        organizer = get_user_model().objects.get(role="ORGANIZER")
+        call_command("seed_poll_initiative", organizer.pk, stdout=StringIO())
+        self.assertIsNone(Initiative.objects.get(demo_slug="gagarina").territory_id)
+        self.assertIsNone(Initiative.objects.get(title__startswith="Демо: ").territory_id)
+        self.assertFalse(Territory.objects.filter(pk__in=keys).exists())
 
     def test_public_voting_filter(self):
         call_command("seed_city_demo", stdout=StringIO())

@@ -9,6 +9,8 @@ class Territory(models.Model):
 
     class Meta:
         ordering = ("name", "key")
+        verbose_name = "территория"
+        verbose_name_plural = "территории"
 
     def __str__(self):
         return self.name
