@@ -58,6 +58,7 @@ def decorate_card(item):
     slug = item.pop("demo_slug")
     author_id = item.pop("author_id")
     item["author"] = item.pop("author__display_name") or f"Житель №{author_id}"
+    item["author_url"] = reverse("accounts:public_profile", args=[author_id])
     item["category"] = item.pop("category__name") or "Без категории"
     item["cover"] = ""
     if item["cover_id"]:

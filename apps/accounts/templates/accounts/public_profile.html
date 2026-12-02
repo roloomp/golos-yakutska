@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ display_name }} — Голос Якутска{% endblock %}
+{% block content %}
+  <p><a href="{% url 'catalog:index' %}">Лента инициатив</a></p>
+  <h1>{{ display_name }}</h1>
+  <section id="initiatives">
+    <h2>Опубликованные инициативы</h2>
+    {% if initiatives_page %}
+      <ul class="initiative-list">
+        {% for initiative in initiatives_page %}
+          <li><a href="{% url 'catalog:detail' initiative.id %}">{{ initiative.title }}</a>{% if initiative.category__name %} · {{ initiative.category__name }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Пока нет опубликованных инициатив.</p>
+    {% endif %}
+    {% if initiatives_page.has_other_pages %}
+      <nav class="pagination" aria-label="Страницы инициатив">
+        {% if initiatives_page.has_previous %}<a href="{% querystring initiatives_page=initiatives_page.previous_page_number %}#initiatives">Предыдущая</a>{% endif %}
+        {{ initiatives_page.number }} из {{ initiatives_page.paginator.num_pages }}
+        {% if initiatives_page.has_next %}<a href="{% querystring initiatives_page=initiatives_page.next_page_number %}#initiatives">Следующая</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+  <section id="activity">
+    <h2>Публичная активность</h2>
+    <ul class="initiative-list">
+      {% for entry in activity_page %}
+        <li>
+          {% if entry.date %}<time datetime="{{ entry.date|date:'c' }}">{{ entry.date|date:"j E Y, H:i" }}</time> · {% endif %}
+          {% if entry.kind == "comment" %}
+            Комментарий к инициативе <a href="{% url 'catalog:comment_detail' entry.target_id entry.id %}#comment-{{ entry.id }}">{{ entry.title }}</a>
+          {% else %}
+            Опубликована инициатива <a href="{% url 'catalog:detail' entry.target_id %}">{{ entry.title }}</a>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li>Пока нет публичных действий.</li>
+      {% endfor %}
+    </ul>
+    {% if activity_page.has_other_pages %}
+      <nav class="pagination" aria-label="Страницы активности">
+        {% if activity_page.has_previous %}<a href="{% querystring activity_page=activity_page.previous_page_number %}#activity">Предыдущая</a>{% endif %}
+        {{ activity_page.number }} из {{ activity_page.paginator.num_pages }}
+        {% if activity_page.has_next %}<a href="{% querystring activity_page=activity_page.next_page_number %}#activity">Следующая</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

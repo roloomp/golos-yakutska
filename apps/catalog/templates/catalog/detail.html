@@ -8,7 +8,7 @@
     <div class="detail-labels"><span class="category">{{ category|default:"Без категории" }}</span><span class="state-chip">{{ state_label }}</span></div>
     <h1>{{ title }}</h1>
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:"Якутск" }}{% if territory %} · {{ territory }}{% endif %}</p>
-    <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{{ author }}<small>{{ created|date:"j E Y" }}</small></div></div>
+    <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{% if author_url %}<a href="{{ author_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}<small>{{ created|date:"j E Y" }}</small></div></div>
     {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} Обсуждение</a>{% endif %}</div>
     {% if can_favorite %}
       <form method="post" action="{% url 'catalog:favorite' id %}{% if favorite_query %}?{{ favorite_query }}{% endif %}">
@@ -88,7 +88,7 @@
         </nav>
       {% endif %}
       {% for comment in comments %}<article class="comment" id="comment-{{ comment.id }}">
-        <div class="byline"><span class="avatar">{{ comment.author|slice:":1" }}</span><div>{{ comment.author }}<small>{{ comment.date|date:"j E Y" }}{% if comment.state != 'Опубликован' %} · {{ comment.state }}{% endif %}</small>
+        <div class="byline"><span class="avatar">{{ comment.author|slice:":1" }}</span><div>{% if comment.author_url %}<a href="{{ comment.author_url }}">{{ comment.author }}</a>{% else %}{{ comment.author }}{% endif %}<small>{{ comment.date|date:"j E Y" }}{% if comment.state != 'Опубликован' %} · {{ comment.state }}{% endif %}</small>
           {% if comment.edited_at %}<small>Изменён <time datetime="{{ comment.edited_at|date:'c' }}">{{ comment.edited_at|date:"j E Y, H:i" }}</time></small>{% endif %}</div></div>
         <p>{{ comment.text|linebreaksbr }}</p>
         {% if comment.can_manage or comment.can_report %}

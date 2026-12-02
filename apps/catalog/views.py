@@ -153,6 +153,9 @@ def _comment_page(initiative, user, query, comment_id=None):
     page = Paginator(items, 10).get_page(query.get("comments_page"))
     page.object_list = [{
         "id": item.pk, "author": item.author.public_name, "text": item.text,
+        "author_url": (
+            reverse("accounts:public_profile", args=[item.author_id]) if item.state == Comment.State.APPROVED else ""
+        ),
         "date": item.display_date, "edited_at": item.edited_at, "state": item.get_state_display(),
         "can_manage": services.can_manage_comment(item, user),
         "can_report": item.state == Comment.State.APPROVED and services.can_write(user),
@@ -190,6 +193,7 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
     return render(request, "catalog/detail.html", {
         "id": initiative.pk, "title": initiative.title, "description": initiative.description,
         "address": initiative.address, "solution": initiative.solution, "author": initiative.author.public_name,
+        "author_url": reverse("accounts:public_profile", args=[initiative.author_id]) if published else "",
         "created": initiative.created_at, "photos": photos.values_list("pk", flat=True),
         "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug), "concept": initiative.demo_slug == "lermontova",
         "comments": comments, "comment_form": comment_form or NewCommentForm(),

@@ -33,7 +33,7 @@
           <h3><a href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}">{{ item.title }}</a></h3>
           <div class="location">{% include "icon.html" with name="pin" %} {{ item.address|default:item.territory__name|default:"Якутск" }}</div>
           <p>{{ item.description|truncatechars:145 }}</p>
-          <div class="byline"><span class="avatar tone-{{ forloop.counter0|divisibleby:2|yesno:'blue,sand' }}">{{ item.author|slice:":1" }}</span><div>{{ item.author }}<small>{{ item.created_at|date:"j E Y" }}</small></div></div>
+          <div class="byline"><span class="avatar tone-{{ forloop.counter0|divisibleby:2|yesno:'blue,sand' }}">{{ item.author|slice:":1" }}</span><div><a href="{{ item.author_url }}">{{ item.author }}</a><small>{{ item.created_at|date:"j E Y" }}</small></div></div>
         </div>
         <div class="card-footer"><a href="{{ target }}#discussion">{% include "icon.html" with name="chat" %}Обсудить</a><span aria-label="Комментариев: {{ item.comment_count }}">{% include "icon.html" with name="chat" %}{{ item.comment_count }}</span></div>
       </article>

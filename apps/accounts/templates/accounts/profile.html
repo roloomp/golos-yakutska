@@ -3,6 +3,7 @@
 {% block content %}
   <h1>Профиль</h1>
   {% include "accounts/_cabinet_nav.html" %}
+  {% if has_public_profile %}<p><a href="{% url 'accounts:public_profile' user.pk %}">Открыть публичный профиль</a></p>{% endif %}
   <div class="profile-actions">
   {% if catalog_writable and user.role == "MODERATOR" %}<a class="button button--secondary" href="{% url 'catalog:queue' %}">Интерфейс модератора</a>{% endif %}
   {% if polls_writable and user.role == "ORGANIZER" %}<a class="button button--secondary" href="{% url 'polls:organize' %}">Управление голосованиями</a>{% endif %}

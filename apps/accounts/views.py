@@ -9,6 +9,8 @@ from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
+from django.db.models import F
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
@@ -20,6 +22,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from .forms import PhoneAuthenticationForm, ProfileForm, RecoveryCodeForm, RecoveryCredentialsForm, RegistrationForm
 from .models import User
 from .notifications import inbox
+from .public_profiles import public_activity, public_contributions
 from .services import link_gosuslugi_stub, recovery_code_digest
 
 
@@ -81,7 +84,28 @@ def profile(request):
         form.save(commit=False).save(update_fields=changed)
         messages.success(request, "Профиль сохранён.")
         return redirect(_next_url(request) or "accounts:profile")
-    return render(request, "accounts/profile.html", {"next": _next_url(request), "form": form})
+    initiatives, comments = public_contributions(request.user.pk)
+    return render(request, "accounts/profile.html", {
+        "next": _next_url(request), "form": form,
+        "has_public_profile": initiatives.exists() or comments.exists(),
+    })
+
+
+@never_cache
+@require_GET
+def public_profile(request, pk):
+    initiatives, comments = public_contributions(pk)
+    if not (initiatives.exists() or comments.exists()):
+        raise Http404
+    author = get_object_or_404(User.objects.only("display_name"), pk=pk)
+    initiatives_page = Paginator(
+        initiatives.order_by(F("created_at").desc(nulls_last=True), "-pk").values("id", "title", "category__name"),
+        10,
+    ).get_page(request.GET.get("initiatives_page"))
+    activity_page = Paginator(public_activity(initiatives, comments), 10).get_page(request.GET.get("activity_page"))
+    return render(request, "accounts/public_profile.html", {
+        "display_name": author.public_name, "initiatives_page": initiatives_page, "activity_page": activity_page,
+    })
 
 
 @sensitive_variables()
