@@ -15,6 +15,30 @@ Status = Initiative.Status
 
 
 class PhotoTests(CityCase):
+    def test_duplicate_warning_preserves_new_initiative_and_photo(self):
+        Initiative.objects.create(
+            author=self.moderator, title=self.fields["title"], description=self.fields["description"],
+            status=Status.PUBLISHED,
+        )
+        response = self.client.post(reverse("catalog:create"), {**self.fields, "photos": self.upload()})
+        idea = Initiative.objects.get(author=self.author)
+        preview = reverse("catalog:submission_preview", args=[idea.pk])
+        self.assertRedirects(response, preview)
+        warning = self.client.get(preview)
+        self.assertContains(warning, "Похожие инициативы")
+        self.assertEqual(Initiative.objects.filter(author=self.author).count(), 1)
+        self.assertEqual(idea.status, Status.DRAFT)
+        self.assertEqual(idea.photos.count(), 1)
+        self.assertFalse(idea.status_events.exists())
+        confirmation = warning.context["warning"].confirmation
+        self.assertRedirects(
+            self.client.post(reverse("catalog:submit", args=[idea.pk]), {"confirmation": confirmation}),
+            reverse("catalog:detail", args=[idea.pk]),
+        )
+        idea.refresh_from_db()
+        self.assertEqual(idea.status, Status.IN_MODERATION)
+        self.assertEqual(idea.photos.count(), 1)
+
     def test_submit_with_photos_then_moderate_and_discuss(self):
         self.client.post(reverse("catalog:create"), {**self.fields, "photos": [self.upload(), self.upload()]})
         idea = Initiative.objects.get()

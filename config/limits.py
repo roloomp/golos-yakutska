@@ -32,6 +32,9 @@ RULES = {
     "polls:index": (180, 0),
     "catalog:comment": (60, 8),
     "catalog:create": (60, 12),
+    "catalog:edit": (60, 12),
+    "catalog:submit": (30, 6),
+    "catalog:submission_preview": (60, 12),
     "catalog:suggestion": (24, 4),
 }
 
@@ -80,9 +83,18 @@ class RequestLimits:
 
     def process_view(self, request, view, args, kwargs):
         route = request.resolver_match.view_name
-        read_only_routes = {"polls:status", "catalog:index", "polls:index"}
+        read_only_routes = {"polls:status", "catalog:index", "polls:index", "catalog:submission_preview"}
         if route not in RULES or (request.method != "POST" and route not in read_only_routes):
             return None
+        response = self.check_route(request, route)
+        if response is not None:
+            return response
+        if route in {"catalog:create", "catalog:edit"} and request.POST.get("action") == "submit":
+            return self.check_route(request, "catalog:submit")
+        return None
+
+    @staticmethod
+    def check_route(request, route):
         peer_limit, user_limit = RULES[route]
         blocked = exhausted(route, "peer", request.META.get("REMOTE_ADDR", ""), peer_limit)
         if not blocked and user_limit:

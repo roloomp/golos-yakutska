@@ -1,20 +1,29 @@
 import logging
+from dataclasses import dataclass
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from apps.accounts.models import Role
 from apps.accounts.notifications import notify_initiative_status
 from apps.polls.notifications import sync_favorite_notifications
 from config.audit import log_committed, log_event
 
+from .duplicates import SimilarInitiative, similar_initiatives
 from .models import Favorite, Initiative, Photo, StatusEvent
 
 Status = Initiative.Status
 EDITABLE = (Status.DRAFT, Status.NEEDS_REVISION)
+
+
+@dataclass(frozen=True)
+class SubmissionWarning:
+    matches: tuple[SimilarInitiative, ...]
+    confirmation: str
 
 
 def can_write(user):
@@ -52,8 +61,18 @@ def submission_events(initiative_id):
     ).order_by("-created_at", "-pk")
 
 
+def submission_warning(initiative):
+    matches = similar_initiatives(initiative)
+    if not matches:
+        return None
+    revision = submission_events(initiative.pk).values_list("pk", flat=True).first()
+    fingerprint = (initiative.pk, initiative.author_id, revision, initiative.title, initiative.description, matches)
+    confirmation = salted_hmac("catalog.submit.similar", repr(fingerprint), algorithm="sha256").hexdigest()
+    return SubmissionWarning(matches, confirmation)
+
+
 @transaction.atomic
-def submit(pk, user):
+def submit(pk, user, *, confirmation=""):
     if not can_write(user):
         raise PermissionDenied
     initiative = locked_initiative(pk)
@@ -62,6 +81,9 @@ def submit(pk, user):
         return "Отправить на модерацию можно только черновик или исправленную инициативу."
     if initiative.territory_id is None or initiative.latitude is None or initiative.longitude is None:
         return "Перед отправкой укажите территорию и координаты объекта."
+    warning = submission_warning(initiative)
+    if warning and not constant_time_compare(warning.confirmation, confirmation):
+        return warning
     _record_transition(initiative, user, Status.IN_MODERATION)
     return None
 
@@ -89,7 +111,7 @@ def moderate(pk, moderator, action, reason, *, submission_id=...):
     return None
 
 
-def save_initiative(form, initiative, user, *, submit_now=False):
+def save_initiative(form, initiative, user):
     creating = initiative.pk is None
     initiative.save()
     if creating:
@@ -100,8 +122,6 @@ def save_initiative(form, initiative, user, *, submit_now=False):
     if remove := form.cleaned_data.get("remove_photos"):
         initiative.photos.filter(pk__in=remove).delete()
     Photo.objects.bulk_create(Photo(initiative=initiative, image=data) for data in form.cleaned_data["photos"])
-    error = submit(initiative.pk, user) if submit_now else None
-    return submit_now and error is None, error
 
 
 def set_favorite(pk, user, action):

@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .. import assistant, services
 from ..forms import InitiativeForm
@@ -28,11 +28,7 @@ def create(request):
         initiative = form.save(commit=False)
         initiative.author = request.user
         with transaction.atomic():
-            submitted, error = services.save_initiative(
-                form, initiative, request.user, submit_now=request.POST.get("action") == "submit",
-            )
-            _submit_message(request, submitted, error)
-        return redirect("catalog:detail", pk=initiative.pk)
+            return _save(request, form, initiative)
     return render(request, "catalog/form.html", {
         "form": form, "heading": "Новая инициатива", "ai_backend": settings.AI_BACKEND,
     })
@@ -87,11 +83,11 @@ def edit(request, pk):
         return _edit(request, services.locked_initiative(pk))
 
 
-def _submit_message(request, submitted, error):
-    if error:
-        messages.error(request, error)
-    elif submitted:
-        messages.success(request, "Идея отправлена на модерацию. Статус можно проверить в личном кабинете.")
+def _save(request, form, initiative):
+    services.save_initiative(form, initiative, request.user)
+    if request.POST.get("action") == "submit":
+        return _submit(request, initiative.pk)
+    return redirect("catalog:detail", pk=initiative.pk)
 
 
 def _edit(request, initiative):
@@ -101,11 +97,7 @@ def _edit(request, initiative):
     form_data = (request.POST, request.FILES) if request.method == "POST" else ()
     form = InitiativeForm(*form_data, instance=initiative)
     if request.method == "POST" and form.is_valid():
-        submitted, error = services.save_initiative(
-            form, form.save(commit=False), request.user, submit_now=request.POST.get("action") == "submit",
-        )
-        _submit_message(request, submitted, error)
-        return redirect("catalog:detail", pk=initiative.pk)
+        return _save(request, form, form.save(commit=False))
     return render(request, "catalog/form.html", {
         "form": form, "heading": "Исправить идею", "initiative_id": initiative.pk,
         "needs_revision": initiative.status == Status.NEEDS_REVISION,
@@ -113,11 +105,35 @@ def _edit(request, initiative):
 
 
 @login_required
+@sensitive_post_parameters()
+@never_cache
 @require_POST
 def submit(request, pk):
-    error = services.submit(pk, request.user)
-    if error:
-        messages.error(request, error)
+    return _submit(request, pk, confirmation=request.POST.get("confirmation", ""))
+
+
+@login_required
+@never_cache
+@require_GET
+def submission_preview(request, pk):
+    if not services.can_write(request.user):
+        raise PermissionDenied
+    initiative = get_object_or_404(Initiative, pk=pk)
+    services.require_author(initiative, request.user)
+    if initiative.status in services.EDITABLE and (warning := services.submission_warning(initiative)):
+        return render(request, "catalog/confirm_submission.html", {"id": pk, "warning": warning})
+    return redirect("catalog:detail", pk=pk)
+
+
+def _submit(request, pk, *, confirmation=""):
+    result = services.submit(pk, request.user, confirmation=confirmation)
+    if isinstance(result, services.SubmissionWarning):
+        return redirect("catalog:submission_preview", pk=pk)
+    if result:
+        messages.error(request, result)
     else:
-        messages.success(request, "Идея отправлена на модерацию. Она пока не видна в каталоге")
+        messages.success(
+            request,
+            "Идея отправлена на модерацию. Она пока не видна в каталоге. Статус можно проверить в личном кабинете.",
+        )
     return redirect("catalog:detail", pk=pk)

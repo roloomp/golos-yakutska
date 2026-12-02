@@ -25,5 +25,6 @@ urlpatterns = [
     path("<int:pk>/favorite/", cabinet.favorite, name="favorite"),
     path("<int:pk>/edit/", authoring.edit, name="edit"),
     path("<int:pk>/submit/", authoring.submit, name="submit"),
+    path("<int:pk>/submit/preview/", authoring.submission_preview, name="submission_preview"),
     path("<int:pk>/moderate/", moderation.moderate, name="moderate"),
 ]
