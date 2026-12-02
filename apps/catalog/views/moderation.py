@@ -12,7 +12,7 @@ from ..detail import detail_context, detail_items, moderator_access
 from ..feed import search_initiatives
 from ..filters import ModerationQueueFilter
 from ..forms import ModerationForm
-from ..models import Comment, Initiative
+from ..models import Comment, Initiative, InitiativeCorrection
 
 Status = Initiative.Status
 
@@ -42,6 +42,11 @@ def queue(request):
     return render(request, "catalog/worklist.html", {
         "heading": "Очередь модерации", "empty": empty, "filter_form": form,
         "items": items,
+        "pending_corrections": InitiativeCorrection.objects.filter(
+            status=InitiativeCorrection.Status.PENDING, initiative__status=Status.PUBLISHED,
+        ).exclude(initiative__author=request.user).exclude(author=request.user).order_by("created_at", "pk").values(
+            "id", "initiative_id", "initiative__title", "created_at",
+        ),
         "pending_comments": Comment.objects.filter(state=Comment.State.PENDING, initiative__status=Status.PUBLISHED)
             .exclude(author=request.user).order_by("pk").values("id", "text", "initiative__title", "edited_at"),
     })

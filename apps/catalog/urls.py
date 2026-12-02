@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import authoring, browse, cabinet, discussion, moderation
+from .views import authoring, browse, cabinet, corrections, discussion, moderation
 
 app_name = "catalog"
 
@@ -27,4 +27,6 @@ urlpatterns = [
     path("<int:pk>/submit/", authoring.submit, name="submit"),
     path("<int:pk>/submit/preview/", authoring.submission_preview, name="submission_preview"),
     path("<int:pk>/moderate/", moderation.moderate, name="moderate"),
+    path("<int:pk>/corrections/", corrections.history, name="corrections"),
+    path("<int:pk>/corrections/<int:correction_id>/", corrections.review, name="correction_review"),
 ]

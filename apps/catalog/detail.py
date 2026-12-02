@@ -102,6 +102,7 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         "favorite_saved": favorite_saved,
         "favorite_query": params,
         "can_edit": owner and services.can_write(request.user) and initiative.status in services.EDITABLE,
+        "can_view_corrections": published and (owner or moderator),
         "moderation_form": (
             moderation_form or ModerationForm(initial={"submission_id": initiative.submission_id})
             if can_review else None

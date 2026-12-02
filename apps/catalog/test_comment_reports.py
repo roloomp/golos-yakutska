@@ -47,7 +47,7 @@ class CommentReportTests(TestCase):
             with self.subTest(size=size):
                 with self.assertNumQueries(5):
                     reports = self.client.get(reverse("catalog:comment_reports"))
-                with self.assertNumQueries(5):
+                with self.assertNumQueries(6):
                     queue = self.client.get(reverse("catalog:queue"))
                 self.assertEqual(len(reports.context["page"]), size)
                 self.assertContains(queue, "Скрытый комментарий", count=size)

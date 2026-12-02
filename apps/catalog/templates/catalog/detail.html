@@ -40,6 +40,9 @@
         <button type="submit">{% if state == "NEEDS_REVISION" %}Отправить на модерацию повторно{% else %}Отправить на модерацию{% endif %}</button>
       </form>
     {% endif %}
+    {% if can_view_corrections %}
+      <p><a href="{% url 'catalog:corrections' id %}">Исправления опубликованной инициативы</a></p>
+    {% endif %}
     {% if moderation_form %}
       <h2>Модерация</h2><p>Проверьте текст и все фото. Публикация одобрит приложенные снимки. Если видны лица, номера или документы, верните заявку автору.</p>
       <form method="post" action="{% url 'catalog:moderate' id %}" class="catalog-form">

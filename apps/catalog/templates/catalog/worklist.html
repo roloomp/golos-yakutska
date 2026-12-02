@@ -27,6 +27,15 @@
   {% else %}
     <p>{{ empty }}</p>
   {% endif %}
+  {% if pending_corrections %}
+    <h2>Исправления на проверке</h2>
+    <ul class="initiative-list">
+      {% for item in pending_corrections %}
+        <li><a href="{% url 'catalog:correction_review' item.initiative_id item.id %}">{{ item.initiative__title }}</a>
+          <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"d.m.Y H:i" }}</time></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   {% if pending_comments %}<h2>Комментарии на проверке</h2>
     {% for comment in pending_comments %}<article class="review">
       <h3>{{ comment.initiative__title }}</h3><p>{{ comment.text }}</p>

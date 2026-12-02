@@ -62,6 +62,33 @@ class InitiativeForm(forms.ModelForm):
         return cleaned
 
 
+class InitiativeCorrectionForm(forms.Form):
+    title = forms.CharField(label="Название инициативы", max_length=200)
+    description = forms.CharField(
+        label="Описание проблемы", max_length=5000, widget=forms.Textarea(attrs={"rows": 4}),
+    )
+    solution = forms.CharField(
+        label="Предлагаемое решение", required=False, max_length=5000, widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    reason = forms.CharField(label="Зачем нужно исправление", max_length=1000, widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class CorrectionReviewForm(forms.Form):
+    action = forms.ChoiceField(
+        widget=forms.HiddenInput, choices=(("approve", "Одобрить и опубликовать"), ("reject", "Отклонить")),
+    )
+    reason = forms.CharField(
+        label="Причина решения (обязательна при отклонении)", required=False, max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("action") == "reject" and not cleaned.get("reason"):
+            self.add_error("reason", "Укажите причину отклонения.")
+        return cleaned
+
+
 class CommentForm(forms.Form):
     text = forms.CharField(label="Ваш комментарий", max_length=1500,
                            widget=forms.Textarea(attrs={"rows": 3}))

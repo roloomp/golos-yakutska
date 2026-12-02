@@ -76,6 +76,31 @@ class Initiative(models.Model):
         return self.title
 
 
+class InitiativeCorrection(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "На проверке"
+        APPROVED = "APPROVED", "Опубликовано"
+        REJECTED = "REJECTED", "Отклонено"
+
+    initiative = models.ForeignKey(Initiative, on_delete=models.PROTECT, related_name="corrections")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    before = models.JSONField()
+    proposed = models.JSONField()
+    reason = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
+    review_reason = models.CharField(max_length=1000, blank=True)
+    reviewed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ("-pk",)
+        constraints = [
+            models.UniqueConstraint(fields=("initiative",), condition=models.Q(status="PENDING"),
+                                    name="catalog_one_pending_correction"),
+        ]
+
+
 class Favorite(models.Model):
     account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE, related_name="favorites")

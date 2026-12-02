@@ -35,6 +35,7 @@ RULES = {
     "catalog:edit": (60, 12),
     "catalog:submit": (30, 6),
     "catalog:submission_preview": (60, 12),
+    "catalog:corrections": (60, 6),
     "catalog:suggestion": (24, 4),
 }
 
