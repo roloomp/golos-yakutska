@@ -1,6 +1,7 @@
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Role, User
 
@@ -28,6 +29,29 @@ class CommentReportTests(TestCase):
             "comment": self.comment, "initiative": self.idea, "reporter": self.reporter, "reason": "Причина жалобы",
             **kwargs,
         })
+
+    def test_moderation_lists_keep_constant_queries(self):
+        self.client.force_login(self.moderator)
+        for start, size in ((0, 1), (1, 4)):
+            for index in range(start, size):
+                Initiative.objects.create(
+                    author=self.author, title=f"Заявка на модерации {index}", status=Initiative.Status.IN_MODERATION,
+                )
+                comment = Comment.objects.create(
+                    initiative=self.idea, author=self.author, text=f"Скрытый комментарий {index}",
+                )
+                self.record(
+                    comment=comment if index else None, status=CommentReport.Status.PROCESSED,
+                    reviewer=self.moderator, reviewed_at=timezone.now(),
+                )
+            with self.subTest(size=size):
+                with self.assertNumQueries(5):
+                    reports = self.client.get(reverse("catalog:comment_reports"))
+                with self.assertNumQueries(5):
+                    queue = self.client.get(reverse("catalog:queue"))
+                self.assertEqual(len(reports.context["page"]), size)
+                self.assertContains(queue, "Скрытый комментарий", count=size)
+                self.assertContains(queue, "Заявка на модерации", count=size)
 
     def test_submit_requires_login_reason_and_public_comment(self):
         url = self.report_url()

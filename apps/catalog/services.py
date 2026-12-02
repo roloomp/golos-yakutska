@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -6,6 +8,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.accounts.models import Role
 from apps.accounts.notifications import notify_initiative_status
+from config.audit import log_committed, log_event
 
 from .models import Initiative, StatusEvent
 
@@ -31,6 +34,10 @@ def is_author(initiative, user):
 
 def require_author(initiative, user):
     if not is_author(initiative, user):
+        log_event(
+            "permission_denied", user_id=user.pk, object_type="initiative", object_id=initiative.pk,
+            status_code=404, level=logging.WARNING,
+        )
         raise Http404
 
 
@@ -89,3 +96,7 @@ def _record_transition(initiative, actor, next_status, reason=""):
     initiative.status = next_status
     initiative.save(update_fields=["status"])
     notify_initiative_status(event, initiative.author_id)
+    log_committed(
+        "initiative.status_changed", user_id=actor.pk, object_type="initiative", object_id=initiative.pk,
+        previous_status=event.previous_status, status=event.next_status,
+    )

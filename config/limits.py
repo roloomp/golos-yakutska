@@ -5,13 +5,15 @@ import time
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import OperationalError
-from django.http import HttpResponse, JsonResponse
+from django.urls import Resolver404, resolve
 from django.utils.crypto import salted_hmac
 
 from apps.accounts.phone import normalize_phone
+from apps.catalog.photos import MAX_PHOTO_BYTES, MAX_PHOTOS
 
-logger = logging.getLogger("golos.security")
+from .audit import log_event
+from .errors import error_response
+
 WINDOW = 60
 # Предел запросов на сетевой адрес и на аккаунт за минуту.
 RULES = {
@@ -43,7 +45,7 @@ def exhausted(route, scope, identity, limit):
     except ValueError:  # Entry expired between add and increment.
         return False
     if count == limit + 1:
-        logger.warning("request_limit route=%s scope=%s", route, scope)
+        log_event("request_limit", route=route, scope=scope, status_code=429, level=logging.WARNING)
     return count > limit
 
 
@@ -53,22 +55,26 @@ class RequestLimits:
 
     def __call__(self, request):
         length = request.META.get("CONTENT_LENGTH")
-        upload = (request.method == "POST" and request.path_info.startswith("/initiatives/")
-                  and request.path_info.endswith(("/new/", "/edit/"))
-                  and request.content_type == "multipart/form-data")
-        limit = settings.DATA_UPLOAD_MAX_MEMORY_SIZE + (16 * 1024**2 if upload else 0)
-        if length and (not length.isascii() or not length.isdecimal() or len(length) > 10
-                       or int(length) > limit):
-            return HttpResponse("Слишком большой запрос.", status=413)
+        if length:
+            if not length.isascii() or not length.isdecimal():
+                return error_response(request, 400)
+            if len(length) > 10 or int(length) > self.body_limit(request, int(length)):
+                return error_response(request, 413)
         return self.get_response(request)
 
-    def process_exception(self, request, exception):
-        if isinstance(exception, OperationalError):
-            logger.warning("database_unavailable route=%s", request.resolver_match.view_name)
-            response = HttpResponse("Сервис временно занят. Обновите страницу через несколько секунд.", status=503)
-            response["Retry-After"] = "5"
-            response["Cache-Control"] = "no-store"
-            return response
+    @staticmethod
+    def body_limit(request, length):
+        limit = settings.DATA_UPLOAD_MAX_MEMORY_SIZE
+        if (limit < length <= limit + MAX_PHOTOS * MAX_PHOTO_BYTES
+                and request.method == "POST" and request.content_type == "multipart/form-data"):
+            try:
+                match = resolve(request.path_info)
+            except Resolver404:
+                pass
+            else:
+                if match.view_name in {"catalog:create", "catalog:edit"}:
+                    return limit + MAX_PHOTOS * MAX_PHOTO_BYTES
+        return limit
 
     def process_view(self, request, view, args, kwargs):
         route = request.resolver_match.view_name
@@ -88,12 +94,7 @@ class RequestLimits:
             if identity:
                 blocked = exhausted(route, "account", identity, user_limit)
         if blocked:
-            message = "Слишком много запросов. Повторите через минуту."
-            if request.headers.get("Accept") == "application/json":
-                response = JsonResponse({"code": "RATE_LIMITED", "message": message}, status=429)
-            else:
-                response = HttpResponse(message, status=429)
+            response = error_response(request, 429)
             response["Retry-After"] = str(WINDOW)
-            response["Cache-Control"] = "no-store"
             return response
         return None

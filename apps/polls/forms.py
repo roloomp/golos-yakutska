@@ -2,13 +2,14 @@ from django import forms
 from django.utils import timezone
 
 from apps.catalog.models import Initiative
+from config.form_fields import SafeDateTimeField, SingleChoiceRadio
 
 
 class VoteForm(forms.Form):
     option = forms.TypedChoiceField(
         label="Выберите один вариант",
         coerce=int,
-        widget=forms.RadioSelect,
+        widget=SingleChoiceRadio,
         error_messages={"required": "Выберите один вариант.", "invalid_choice": "Недействительный вариант."},
     )
 
@@ -24,11 +25,11 @@ class RulesForm(forms.Form):
     question = forms.CharField(label="Вопрос", max_length=250)
     purpose = forms.CharField(label="Зачем проводится", max_length=2000, widget=forms.Textarea)
     results_use = forms.CharField(label="Как используют итоги", max_length=2000, widget=forms.Textarea)
-    starts_at = forms.DateTimeField(
+    starts_at = SafeDateTimeField(
         label="Начало (время Якутска)",
         widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
     )
-    ends_at = forms.DateTimeField(
+    ends_at = SafeDateTimeField(
         label="Окончание (время Якутска)",
         widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
     )

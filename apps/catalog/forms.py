@@ -2,8 +2,10 @@ from uuid import uuid4
 
 from django import forms
 
+from config.form_fields import SafeDateTimeField
+
 from .models import Category, CommentReport, Initiative, Territory
-from .photos import PhotoField
+from .photos import MAX_PHOTOS, PhotoField
 
 
 class InitiativeForm(forms.ModelForm):
@@ -15,7 +17,7 @@ class InitiativeForm(forms.ModelForm):
     solution = forms.CharField(label="Предлагаемое решение", required=False, max_length=5000,
                                widget=forms.Textarea(attrs={"rows": 3}))
     photos = PhotoField(label="Добавить фото", required=False,
-                        help_text="До четырёх файлов JPEG или PNG по 4 МБ.")
+                        help_text="До четырёх файлов JPEG или PNG по 4 МиБ.")
     latitude = forms.DecimalField(
         label="Широта объекта", min_value=-90, max_value=90, max_digits=8, decimal_places=6,
         help_text="Выберите точку на карте или введите координаты вручную.",
@@ -51,9 +53,11 @@ class InitiativeForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if self.data.get("action", "") not in ("", "submit"):
+            self.add_error(None, "Выберите, сохранить инициативу или отправить её на модерацию.")
         if self.instance.pk:
             remaining = self.instance.photos.exclude(pk__in=cleaned.get("remove_photos", [])).count()
-            if remaining + len(cleaned.get("photos", [])) > 4:
+            if remaining + len(cleaned.get("photos", [])) > MAX_PHOTOS:
                 self.add_error("photos", "У инициативы может быть не более четырёх фотографий.")
         return cleaned
 
@@ -68,12 +72,12 @@ class NewCommentForm(CommentForm):
 
 
 class EditCommentForm(CommentForm):
-    revision = forms.DateTimeField(required=False, widget=forms.HiddenInput)
+    revision = SafeDateTimeField(required=False, widget=forms.HiddenInput)
 
 
 class ReviewCommentForm(forms.Form):
     action = forms.ChoiceField(choices=(("publish", "Одобрить"), ("reject", "Отклонить")))
-    revision = forms.DateTimeField(required=False)
+    revision = SafeDateTimeField(required=False)
 
 
 class CommentReportForm(forms.Form):

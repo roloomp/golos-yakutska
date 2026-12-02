@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Count, Exists, OuterRef, Value
 from django.http import Http404
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
@@ -14,6 +14,7 @@ from apps.accounts.notifications import schedule_round_notifications
 from apps.accounts.services import NOT_ELIGIBLE, is_eligible_to_vote
 from apps.catalog.models import Initiative
 from apps.decisions.models import Review
+from config.audit import log_committed
 
 from .models import Ballot, Vote, VotingOption, VotingRound
 
@@ -43,8 +44,15 @@ def owns_ballot(round_, account):
     return is_organizer(account) and round_.ballot.organizer_id == account.pk
 
 
+def with_participation(rounds, account):
+    has_voted = Value(False)
+    if account.is_authenticated:
+        has_voted = Exists(Vote.objects.filter(round_id=OuterRef("pk"), account_id=account.pk))
+    return rounds.annotate(viewer_has_voted=has_voted)
+
+
 def participation(round_, account):
-    has_voted = account.is_authenticated and round_.votes.filter(account_id=account.pk).exists()
+    has_voted = round_.viewer_has_voted
     can_vote = (
         settings.POLLS_WRITE_ENABLED
         and not has_voted
@@ -78,6 +86,7 @@ def cast_vote(*, round_id, account_id, option_id):
             if not round_.options.filter(pk=option_id).exists():
                 return INVALID_OPTION
             Vote.objects.create(round=round_, account_id=account_id, option_id=option_id)
+            log_committed("vote.cast", user_id=account.pk, object_type="voting_round", object_id=round_.pk)
     except IntegrityError as exc:
         constraint = getattr(getattr(exc.__cause__, "diag", None), "constraint_name", None)
         if constraint == "polls_vote_round_account_uniq":
@@ -111,6 +120,10 @@ def create_draft(
     )
     VotingOption.objects.bulk_create(
         VotingOption(round=round_, choice=choice) for choice in VotingOption.Choice.values
+    )
+    log_committed(
+        "voting_round.created", user_id=organizer.pk, object_type="voting_round", object_id=round_.pk,
+        status=round_.state,
     )
     return round_
 
@@ -153,6 +166,7 @@ def update_draft(
 @transaction.atomic
 def transition(*, round_id, organizer, action):
     round_ = _lock_owned_round(round_id, organizer)
+    previous_status = round_.state
     initiative = Initiative.objects.select_for_update().get(pk=round_.ballot.initiative_id)
     now = timezone.now()
     if action == "schedule" and round_.state == State.DRAFT:
@@ -181,6 +195,10 @@ def transition(*, round_id, organizer, action):
     round_.save(update_fields=["state", "published_counts"])
     if action == "schedule":
         schedule_round_notifications(round_, initiative)
+    log_committed(
+        "voting_round.status_changed", user_id=organizer.pk, object_type="voting_round", object_id=round_.pk,
+        previous_status=previous_status, status=round_.state,
+    )
     return None
 
 

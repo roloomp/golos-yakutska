@@ -1,10 +1,25 @@
 from django.conf import settings
+from django.db.models import Case, Count, OuterRef, Q, Subquery, Value, When
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
 
 from . import services
 from .forms import VoteForm
-from .models import VotingRound
+from .models import Vote, VotingRound
+
+
+def with_participant_counts(rounds):
+    totals = Vote.objects.filter(round_id=OuterRef("pk")).values("round_id").annotate(total=Count("pk"))
+    frozen = Q(state=VotingRound.State.RESULTS_PUBLISHED, published_counts__isnull=False) & ~Q(published_counts=None)
+    return rounds.annotate(participant_count=Case(
+        When(frozen, then=Value(0)),
+        default=Coalesce(Subquery(totals.values("total")), 0),
+    ))
+
+
+def with_round_activity(rounds, user):
+    return with_participant_counts(services.with_participation(rounds, user))
 
 
 def results_context(round_):
@@ -13,7 +28,7 @@ def results_context(round_):
         summary = services.summarize(round_, round_.published_counts)
     return {
         "round_id": round_.pk,
-        "participants": summary["total"] if summary is not None else round_.votes.count(),
+        "participants": summary["total"] if summary is not None else round_.participant_count,
         "state": round_.effective_state(timezone.now()),
         "summary": summary,
     }

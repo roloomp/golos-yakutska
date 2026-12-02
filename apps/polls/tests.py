@@ -9,6 +9,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import IntegrityError, connection, connections, transaction
+from django.db.models import JSONField, Value
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -197,12 +198,37 @@ class PollViewsTests(TestCase):
             self.url("transition", self.draft), {"action": "schedule"}
         ), manage_url)
         response = self.client.post(manage_url, {**data, "question": "Другой вопрос"})
-        self.assertEqual(response.status_code, 409)
+        self.assertContains(response, "Правила этого тура уже нельзя изменить.", status_code=409)
         self.draft.refresh_from_db()
         self.assertEqual(self.draft.state, State.SCHEDULED)
         self.assertEqual(self.draft.ballot.question, data["question"])
         self.assertEqual(self.draft.starts_at, new_start)
         self.assertEqual(self.draft.ends_at, new_end)
+
+    def test_draft_rejects_datetime_overflow_as_field_error(self):
+        self.client.force_login(self.organizer)
+        fields = {
+            "organizer_name": "Команда демо", "question": "Вопрос", "purpose": "Цель", "results_use": "Для сводки",
+            "starts_at": (timezone.now() + timedelta(hours=1)).isoformat(),
+        }
+        for value in ("9999-12-31T23:59:59-01:00", "9999-12-31T23:59:59+00:00"):
+            with self.subTest(value=value):
+                response = self.client.post(self.url("manage", self.draft), {**fields, "ends_at": value})
+                self.assertContains(response, "Укажите дату и время в допустимом диапазоне.")
+                self.assertTrue(response.context["form"].has_error("ends_at", "invalid"))
+        original_end = self.draft.ends_at
+        self.draft.refresh_from_db()
+        self.assertEqual(self.draft.ends_at, original_end)
+
+    def test_vote_rejects_multiple_submitted_options(self):
+        self.client.force_login(self.voter)
+        with patch("apps.polls.services.timezone.now", return_value=self.round.starts_at):
+            response = self.client.post(
+                self.url("vote"), {"option": [self.option.pk, self.second.pk]}, HTTP_ACCEPT="application/json",
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["code"], "INVALID_OPTION")
+        self.assertFalse(Vote.objects.exists())
 
     def test_wrong_review_cannot_publish_rules(self):
         review = Review.objects.create(initiative=self.initiative, reviewer=self.voter)
@@ -267,7 +293,8 @@ class PollViewsTests(TestCase):
         with patch("apps.polls.services.timezone.now", return_value=self.round.starts_at):
             for voter, option in zip((self.voter, self.other, account(6)), options, strict=True):
                 self.assertIsNone(services.cast_vote(round_id=self.round.pk, account_id=voter.pk, option_id=option.pk))
-            live = self.client.get(fragment_url)
+            with self.assertNumQueries(1):
+                live = self.client.get(fragment_url)
             self.assertContains(live, "Участников: 3")
             self.assertContains(live, "Идёт голосование")
             self.assertNotContains(live, "<meter")
@@ -297,15 +324,21 @@ class PollViewsTests(TestCase):
         with patch("apps.polls.services.timezone.now", return_value=self.round.ends_at):
             for action in ("sync", "publish"):
                 self.assertIsNone(services.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
-        empty = self.client.get(url)
+        with self.assertNumQueries(2):
+            empty = self.client.get(url)
         self.assertContains(empty, "Голосов не было")
         self.assertContains(empty, 'max="1" value="0"', count=3)
         self.assertNotContains(empty, "data-results-url")
         self.assertEqual(self.client.post(url).status_code, 405)
         self.assertEqual(self.client.get(self.url("results", self.draft)).status_code, 404)
 
-        VotingRound.objects.filter(pk=self.round.pk).update(published_counts=None)
-        self.assertContains(self.client.get(url), "Итоги ещё не опубликованы")
+        Vote.objects.create(round=self.round, account=self.voter, option=self.option)
+        for missing_snapshot in (None, Value(None, output_field=JSONField())):
+            VotingRound.objects.filter(pk=self.round.pk).update(published_counts=missing_snapshot)
+            with self.assertNumQueries(1):
+                live = self.client.get(url)
+            self.assertContains(live, "Итоги ещё не опубликованы")
+            self.assertContains(live, "Участников: 1")
         Initiative.objects.filter(pk=self.initiative.pk).update(status=Initiative.Status.IN_MODERATION)
         self.assertEqual(self.client.get(url).status_code, 404)
 

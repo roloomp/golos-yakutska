@@ -72,4 +72,4 @@ def detail(request, pk):
         "closed": now >= survey.ends_at, "summary": summary, "form": form,
         "write": settings.POLLS_WRITE_ENABLED,
         "answered": request.user.is_authenticated and survey.responses.filter(account=request.user).exists(),
-    })
+    }, status=400 if form.is_bound else 200)

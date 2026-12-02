@@ -1,0 +1,18 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ heading }} · Голос Якутска</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/city.css' %}">
+</head>
+<body>
+  <main class="site-main inner-page" id="content">
+    <h1>{{ heading }}</h1>
+    <p>{{ message }}</p>
+    <a href="{% url 'catalog:index' %}">Вернуться к инициативам</a>
+  </main>
+</body>
+</html>

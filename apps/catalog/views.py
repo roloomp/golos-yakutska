@@ -1,3 +1,4 @@
+import logging
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -8,7 +9,7 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Exists, F, Func, OuterRef, Q, Subquery, TextField, Value
 from django.db.models.functions import Coalesce
-from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse, QueryDict
+from django.http import Http404, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -17,9 +18,11 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.notifications import sync_favorite_notifications
-from apps.polls.presentation import round_context
+from apps.polls.presentation import round_context, with_round_activity
 from apps.polls.services import is_organizer, public_rounds
 from apps.surveys.models import Survey
+from config.audit import log_committed, log_event
+from config.errors import error_response
 
 from . import assistant, services
 from .forms import (
@@ -123,12 +126,17 @@ def _moderation_history(initiative, moderator):
         (Status.IN_MODERATION, Status.NEEDS_REVISION): "Возвращена на доработку",
         (Status.IN_MODERATION, Status.PUBLISHED): "Опубликована",
     }
+    events = initiative.status_events.order_by("-created_at", "-pk")
+    if moderator:
+        events = events.select_related("actor").only(
+            "initiative_id", "actor__display_name", "previous_status", "next_status", "reason", "created_at",
+        )
     return [{
         "action": actions.get((event.previous_status, event.next_status), event.get_next_status_display()),
         "moderator": event.actor.public_name if moderator and event.previous_status == Status.IN_MODERATION else "",
         "reason": event.reason if moderator or event.next_status == Status.NEEDS_REVISION else "",
         "date": event.created_at,
-    } for event in initiative.status_events.select_related("actor").order_by("-created_at", "-pk")]
+    } for event in events]
 
 
 def _discussion_query(request):
@@ -156,9 +164,9 @@ def _comment_page(initiative, user, query, comment_id=None):
     order = ("display_date", "pk") if query.get("comments_sort") == "oldest" else ("-display_date", "-pk")
     items = initiative.comments.filter(visible).select_related("author").annotate(
         display_date=Coalesce("published_at", "created_at"),
-    ).order_by(*order)
+    ).only("initiative_id", "author__display_name", "text", "state", "edited_at").order_by(*order)
     if comment_id is not None:
-        items = items.filter(pk=comment_id)
+        items = list(items.filter(pk=comment_id))
     page = Paginator(items, 10).get_page(query.get("comments_page"))
     page.object_list = [{
         "id": item.pk, "author": item.author.public_name, "text": item.text,
@@ -181,9 +189,9 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
     can_review = moderator and initiative.status == Status.IN_MODERATION
     rounds = []
     if published:
-        visible_rounds = public_rounds().filter(ballot__initiative_id=initiative.pk).select_related(
-            "ballot", "review"
-        ).prefetch_related("options").order_by("-starts_at", "-pk")
+        visible_rounds = with_round_activity(
+            public_rounds().filter(ballot__initiative_id=initiative.pk), request.user,
+        ).select_related("ballot", "review").prefetch_related("options").order_by("-starts_at", "-pk")
         rounds = [round_context(round_, request.user, on_initiative=True) for round_ in visible_rounds]
     events = _moderation_history(initiative, moderator) if owner or moderator else []
     photos = initiative.photos.order_by("pk")
@@ -232,10 +240,17 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
     }, status=status)
 
 
+def _detail_items():
+    return Initiative.objects.select_related("author", "territory", "category").only(
+        "author__display_name", "territory__name", "category__name", "title", "description",
+        "address", "solution", "created_at", "demo_slug", "citywide", "latitude", "longitude", "status",
+    )
+
+
 @never_cache
 @require_GET
 def detail(request, pk):
-    items = Initiative.objects.select_related("territory", "category")
+    items = _detail_items()
     if services.can_moderate(request.user):
         items = items.annotate(submission_id=Subquery(services.submission_events(OuterRef("pk")).values("pk")[:1]))
     initiative = get_object_or_404(items, pk=pk)
@@ -245,7 +260,7 @@ def detail(request, pk):
 @never_cache
 @require_GET
 def comment_detail(request, pk, comment_id):
-    initiative = get_object_or_404(Initiative.objects.select_related("territory"), pk=pk, status=Status.PUBLISHED)
+    initiative = get_object_or_404(_detail_items(), pk=pk, status=Status.PUBLISHED)
     return _detail(request, initiative, comment_id=comment_id)
 
 
@@ -292,7 +307,7 @@ def favorite(request, pk):
         raise PermissionDenied
     action = request.POST.get("action")
     if action not in ("add", "remove"):
-        return HttpResponseBadRequest()
+        return error_response(request, 400, message="Откройте инициативу и повторите действие с избранным.")
     with transaction.atomic():
         if action == "add":
             initiative = services.locked_initiative(pk)
@@ -404,7 +419,13 @@ def edit(request, pk):
 
 
 def _save_form(request, form, initiative):
+    creating = initiative.pk is None
     initiative.save()
+    if creating:
+        log_committed(
+            "initiative.created", user_id=request.user.pk, object_type="initiative", object_id=initiative.pk,
+            status=initiative.status,
+        )
     if remove := form.cleaned_data.get("remove_photos"):
         initiative.photos.filter(pk__in=remove).delete()
     Photo.objects.bulk_create(Photo(initiative=initiative, image=data) for data in form.cleaned_data["photos"])
@@ -451,7 +472,7 @@ def moderate(request, pk):
         raise PermissionDenied
     form = ModerationForm(request.POST)
     if not form.is_valid():
-        initiative = get_object_or_404(Initiative, pk=pk)
+        initiative = get_object_or_404(_detail_items(), pk=pk)
         if initiative.status != Status.IN_MODERATION or not _moderator_access(initiative, request.user):
             raise PermissionDenied
         return _detail(request, initiative, moderation_form=form, status=400)
@@ -474,7 +495,10 @@ def photo(request, pk):
     if not (item.approved and idea.status == Status.PUBLISHED or services.is_author(idea, request.user)
             or (idea.status != Status.PUBLISHED and _moderator_access(idea, request.user))):
         raise Http404
-    return HttpResponse(bytes(item.image), content_type="image/jpeg")
+    return HttpResponse(
+        bytes(item.image), content_type="image/jpeg",
+        headers={"Cross-Origin-Resource-Policy": "same-origin"},
+    )
 
 
 @login_required
@@ -484,9 +508,11 @@ def photo(request, pk):
 def comment(request, pk):
     if not services.can_write(request.user):
         raise PermissionDenied
-    idea = get_object_or_404(Initiative, pk=pk, status=Status.PUBLISHED)
     form = NewCommentForm(request.POST)
-    if not form.is_valid():
+    valid = form.is_valid()
+    items = Initiative.objects.only("pk") if valid else _detail_items()
+    idea = get_object_or_404(items, pk=pk, status=Status.PUBLISHED)
+    if not valid:
         return _detail(request, idea, comment_form=form, status=400)
     text = form.cleaned_data["text"]
     if submission_id := form.cleaned_data["submission_id"]:
@@ -505,6 +531,10 @@ def _get_manageable_comment(request, pk, comment_id, *, lock=False):
         items = items.select_for_update(of=("self",))
     item = get_object_or_404(items, pk=comment_id)
     if not services.can_manage_comment(item, request.user):
+        log_event(
+            "permission_denied", user_id=request.user.pk, object_type="comment", object_id=item.pk,
+            status_code=404, level=logging.WARNING,
+        )
         raise Http404
     return item
 
@@ -563,19 +593,24 @@ def review_comment(request, pk):
         raise PermissionDenied
     form = ReviewCommentForm(request.POST)
     if not form.is_valid():
-        return HttpResponseBadRequest()
+        return error_response(request, 400, message="Обновите очередь модерации и выберите решение по комментарию.")
     items = Comment.objects.filter(
         pk=pk, state=Comment.State.PENDING, edited_at=form.cleaned_data["revision"],
         initiative__status=Status.PUBLISHED,
     ).exclude(author=request.user)
-    if form.cleaned_data["action"] == "publish":
+    status = Comment.State.APPROVED if form.cleaned_data["action"] == "publish" else Comment.State.REJECTED
+    if status == Comment.State.APPROVED:
         changed = items.update(
-            state=Comment.State.APPROVED, published_at=Coalesce("published_at", Value(timezone.now())),
+            state=status, published_at=Coalesce("published_at", Value(timezone.now())),
         )
     else:
-        changed = items.update(state=Comment.State.REJECTED)
+        changed = items.update(state=status)
     if not changed:
         raise Http404
+    log_committed(
+        "comment.moderated", user_id=request.user.pk, object_type="comment", object_id=pk,
+        previous_status=Comment.State.PENDING, status=status,
+    )
     messages.success(request, "Решение по комментарию сохранено.")
     return redirect("catalog:queue")
 
@@ -618,6 +653,9 @@ def comment_reports(request):
         raise PermissionDenied
     reports = CommentReport.objects.select_related("comment", "initiative", "reporter", "reviewer").order_by(
         "-reviewed_at", "-pk",
+    ).only(
+        "comment__state", "initiative__title", "reporter__display_name", "reviewer__display_name",
+        "status", "reason", "created_at", "reviewed_at",
     )
     page = Paginator(reports, 20).get_page(request.GET.get("page"))
     return render(request, "catalog/comment_reports.html", {"page": page})
@@ -632,12 +670,16 @@ def review_comment_report(request, pk):
         raise PermissionDenied
     form = ReviewCommentReportForm(request.POST)
     if not form.is_valid():
-        return HttpResponseBadRequest()
+        return error_response(request, 400, message="Обновите список жалоб и выберите решение по жалобе.")
     report = get_object_or_404(CommentReport.objects.only("pk"), pk=pk)
     changed = CommentReport.objects.filter(pk=report.pk, status=CommentReport.Status.PENDING).update(
         status=form.cleaned_data["status"], reviewed_at=timezone.now(), reviewer=request.user,
     )
     if changed:
+        log_committed(
+            "comment_report.moderated", user_id=request.user.pk, object_type="comment_report", object_id=report.pk,
+            previous_status=CommentReport.Status.PENDING, status=form.cleaned_data["status"],
+        )
         messages.success(request, "Решение по жалобе сохранено.")
     else:
         messages.info(request, "Эта жалоба уже рассмотрена.")

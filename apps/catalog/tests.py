@@ -20,7 +20,7 @@ from apps.polls import services as polls
 from apps.polls.models import Vote, VotingRound
 
 from . import services
-from .models import Category, Comment, Favorite, Initiative, Territory
+from .models import Category, Comment, Favorite, Initiative, StatusEvent, Territory
 
 Status = Initiative.Status
 
@@ -74,12 +74,95 @@ class CatalogTests(TestCase):
         round_.save(update_fields=["state", "published_counts"])
         return round_
 
+    def test_catalog_and_poll_list_query_counts_do_not_grow_with_rows(self):
+        for start, size in ((0, 1), (1, 5)):
+            for _ in range(start, size):
+                idea = self.initiative(status=Status.PUBLISHED)
+                self.catalog_round(idea, VotingRound.State.OPEN)
+                Comment.objects.create(initiative=idea, author=self.author, state=Comment.State.APPROVED)
+                Comment.objects.create(initiative=idea, author=self.author, state=Comment.State.PENDING)
+            with self.subTest(size=size):
+                with self.assertNumQueries(5):
+                    catalog = self.client.get(self.url("index"))
+                with self.assertNumQueries(3):
+                    voting = self.client.get(reverse("polls:index"))
+                self.assertEqual([item["comment_count"] for item in catalog.context["page"]], [1] * size)
+                self.assertEqual(len(voting.context["rounds"]), size)
+
+    def test_detail_queries_do_not_grow_with_rounds_and_comments(self):
+        idea = self.initiative(status=Status.PUBLISHED, category=self.yards)
+        url = self.url("detail", idea.pk)
+        self.client.force_login(self.other)
+        live = self.catalog_round(idea, VotingRound.State.OPEN)
+        Vote.objects.create(round=live, account=self.other, option=live.options.first())
+        first = Comment.objects.create(
+            initiative=idea, author=self.author, state=Comment.State.APPROVED, text="Первый комментарий",
+        )
+        with self.assertNumQueries(11):
+            initial = self.client.get(url)
+        self.assertEqual(len(initial.context["rounds"]), 1)
+
+        other_live = self.catalog_round(idea, VotingRound.State.OPEN)
+        frozen = self.catalog_round(idea, VotingRound.State.RESULTS_PUBLISHED, count=7)
+        legacy = self.catalog_round(idea, VotingRound.State.RESULTS_PUBLISHED)
+        Vote.objects.create(round=legacy, account=self.author, option=legacy.options.first())
+        Comment.objects.bulk_create(
+            Comment(initiative=idea, author=self.author, state=Comment.State.APPROVED, text=f"Комментарий {index}")
+            for index in range(4)
+        )
+        with self.assertNumQueries(11):
+            expanded = self.client.get(url)
+        rounds = {round_["round_id"]: round_ for round_ in expanded.context["rounds"]}
+        self.assertEqual({pk: row["participants"] for pk, row in rounds.items()}, {
+            live.pk: 1, other_live.pk: 0, frozen.pk: 7, legacy.pk: 1,
+        })
+        self.assertEqual([pk for pk, row in rounds.items() if row["participation"]["hasVoted"]], [live.pk])
+        self.assertIsNotNone(rounds[frozen.pk]["summary"])
+        self.assertIsNone(rounds[legacy.pk]["summary"])
+        self.assertEqual(len(expanded.context["comments"]), 5)
+
+        with self.assertNumQueries(10):
+            focused = self.client.get(reverse("catalog:comment_detail", args=[idea.pk, first.pk]))
+        self.assertContains(focused, first.text)
+        self.assertContains(focused, self.yards.name)
+        self.assertEqual(len(focused.context["comments"]), 1)
+
+    def test_moderation_history_queries_do_not_grow_with_events(self):
+        idea = self.initiative(status=Status.IN_MODERATION)
+        self.client.force_login(self.moderator)
+        for start, size in ((0, 1), (1, 4)):
+            StatusEvent.objects.bulk_create(
+                StatusEvent(
+                    initiative=idea, actor=self.moderator, previous_status=Status.IN_MODERATION,
+                    next_status=Status.NEEDS_REVISION, reason=f"Причина возврата {index}",
+                )
+                for index in range(start, size)
+            )
+            with self.subTest(size=size):
+                with self.assertNumQueries(6):
+                    page = self.client.get(self.url("detail", idea.pk))
+                self.assertEqual(len(page.context["events"]), size)
+                self.assertContains(page, self.moderator.public_name)
+
     def test_migrations_load_exact_territory_names(self):
         data = json.loads(Path(settings.BASE_DIR, "data/source/data_Yakutsk.json").read_text(encoding="utf-8"))
         self.assertEqual(
             dict(Territory.objects.values_list("key", "name")),
             {item["value"]: item["label"] for item in data["districts"]},
         )
+
+    def test_initiative_form_renders_invalid_action_and_photo_selection(self):
+        self.client.force_login(self.author)
+        response = self.client.post(self.url("create"), self.data(action="publish"))
+        self.assertContains(response, "Выберите, сохранить инициативу или отправить её на модерацию.")
+        self.assertFalse(Initiative.objects.exists())
+
+        idea = self.initiative()
+        response = self.client.post(self.url("edit", idea.pk), self.data(remove_photos=[123], title="Замена"))
+        self.assertTrue(response.context["form"].has_error("remove_photos", "invalid_choice"))
+        self.assertContains(response, "errorlist")
+        idea.refresh_from_db()
+        self.assertNotEqual(idea.title, "Замена")
 
     def test_admin_manages_categories_and_deletion_keeps_initiatives(self):
         add = reverse("admin:catalog_category_add")

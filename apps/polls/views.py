@@ -14,11 +14,12 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.accounts.services import NOT_ELIGIBLE
 from apps.catalog.forms import TerritoryFilter
+from config.errors import error_response
 
 from . import services
 from .forms import DraftForm, RulesForm, VoteForm
 from .models import VotingRound
-from .presentation import results_context, round_context
+from .presentation import results_context, round_context, with_participant_counts, with_round_activity
 
 State = VotingRound.State
 VOTE_ERRORS = {
@@ -27,12 +28,13 @@ VOTE_ERRORS = {
     NOT_ELIGIBLE: (403, "Подключите Госуслуги в профиле, чтобы голосовать"),
     services.INVALID_OPTION: (400, "Недействительный вариант."),
 }
+RULES_CONFLICT = "Правила этого тура уже нельзя изменить. Обновите страницу, чтобы увидеть его состояние."
 
 
 @never_cache
 @require_GET
 def index(request):
-    rounds = services.public_rounds().select_related("ballot").order_by("-starts_at", "-pk")
+    rounds = services.public_rounds().order_by("-starts_at", "-pk")
     form = TerritoryFilter(request)
     rounds = form.apply(rounds, "ballot__initiative__").values(
         "id", "ballot__question", "ballot__initiative__territory__name", "ends_at",
@@ -44,13 +46,9 @@ def index(request):
     })
 
 
-def _public_round(pk):
-    return get_object_or_404(
-        services.public_rounds().select_related("ballot__initiative", "review"), pk=pk
-    )
-
-
-def _detail(request, round_, *, code=None):
+def _detail(request, pk, *, code=None):
+    rounds = with_round_activity(services.public_rounds(), request.user).select_related("ballot__initiative", "review")
+    round_ = get_object_or_404(rounds, pk=pk)
     initiative = round_.ballot.initiative
     return render(request, "polls/detail.html", {
         "round": round_context(round_, request.user),
@@ -64,19 +62,21 @@ def _detail(request, round_, *, code=None):
 @never_cache
 @require_GET
 def detail(request, pk):
-    return _detail(request, _public_round(pk))
+    return _detail(request, pk)
 
 
 @never_cache
 @require_GET
 def status(request, pk):
-    return JsonResponse(services.participation(_public_round(pk), request.user))
+    rounds = services.public_rounds().only("state", "starts_at", "ends_at")
+    round_ = get_object_or_404(services.with_participation(rounds, request.user), pk=pk)
+    return JsonResponse(services.participation(round_, request.user))
 
 
 @never_cache
 @require_GET
 def results(request, pk):
-    round_ = get_object_or_404(services.public_rounds().prefetch_related("options"), pk=pk)
+    round_ = get_object_or_404(with_participant_counts(services.public_rounds()), pk=pk)
     return render(request, "polls/_live_results.html", {"round": results_context(round_)})
 
 
@@ -84,7 +84,8 @@ def results(request, pk):
 @sensitive_post_parameters()
 @require_POST
 def vote(request, pk):
-    round_ = _public_round(pk)
+    rounds = services.public_rounds().select_related("ballot").only("ballot__initiative_id")
+    round_ = get_object_or_404(rounds, pk=pk)
     return_url = reverse("polls:detail", args=[pk])
     if request.POST.get("return_to") == "initiative":
         return_url = reverse("catalog:detail", args=[round_.ballot.initiative_id]) + f"#round-{pk}"
@@ -104,7 +105,7 @@ def vote(request, pk):
         messages.success(request, "Ваш голос учтён")
         return JsonResponse({"saved": True})
     if code:
-        return _detail(request, _public_round(pk), code=code)
+        return _detail(request, pk, code=code)
     messages.success(request, "Ваш голос учтён")
     return redirect(return_url)
 
@@ -121,10 +122,12 @@ def organize(request):
     if request.method == "POST" and form.is_valid():
         round_ = services.create_draft(organizer=request.user, **form.cleaned_data)
         return redirect("polls:manage", pk=round_.pk)
-    rounds = VotingRound.objects.filter(ballot__organizer=request.user).select_related("ballot")
+    rounds = VotingRound.objects.filter(ballot__organizer=request.user).order_by("-pk").values_list(
+        "pk", "ballot__question",
+    )
     return render(request, "polls/organize.html", {
         "form": form,
-        "rounds": [{"id": round_.pk, "question": round_.ballot.question} for round_ in rounds.order_by("-pk")],
+        "rounds": [{"id": pk, "question": question} for pk, question in rounds],
     })
 
 
@@ -155,10 +158,10 @@ def manage(request, pk):
         if request.method == "POST" and form.is_valid():
             code = services.update_draft(round_id=pk, organizer=request.user, **form.cleaned_data)
             if code:
-                return JsonResponse({"code": code}, status=409)
+                return error_response(request, 409, code=code, message=RULES_CONFLICT)
             return redirect("polls:manage", pk=pk)
     elif request.method == "POST":
-        return JsonResponse({"code": services.INVALID_TRANSITION}, status=409)
+        return error_response(request, 409, code=services.INVALID_TRANSITION, message=RULES_CONFLICT)
     elif state in (State.SCHEDULED, State.OPEN) and state != round_.effective_state(timezone.now()):
         action = "sync"
     elif state == State.CLOSED:

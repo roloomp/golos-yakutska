@@ -21,7 +21,7 @@
         {% if field.name == 'remove_photos' and field.field.choices %}
         <div class="preview-strip">{% for pk, label in field.field.choices %}<figure><img src="{% url 'catalog:photo' pk %}" alt="{{ label }}"><figcaption>{{ label }}</figcaption></figure>{% endfor %}</div>
         {% endif %}
-        {% if field.name != 'remove_photos' or field.field.choices %}{{ field.as_field_group }}{% endif %}
+        {% if field.name != 'remove_photos' or field.field.choices or field.errors %}{{ field.as_field_group }}{% endif %}
         {% if field.name == 'photos' %}
         <div class="preview-strip" id="photo-preview" aria-live="polite"></div>
         <small>Не загружайте фото с узнаваемыми людьми, номерами машин, документами или личными сведениями. Используйте свои фото или материалы, на публикацию которых у вас есть разрешение.</small>

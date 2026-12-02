@@ -19,6 +19,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from config.audit import log_committed
+
 from .forms import PhoneAuthenticationForm, ProfileForm, RecoveryCodeForm, RecoveryCredentialsForm, RegistrationForm
 from .models import User
 from .notifications import inbox
@@ -58,6 +60,7 @@ def register(request):
             try:
                 with transaction.atomic():
                     user = form.save()
+                    log_committed("account.registered", user_id=user.pk, object_type="account", object_id=user.pk)
             except IntegrityError as exc:
                 if getattr(exc.__cause__, "sqlstate", None) != "23505":
                     raise

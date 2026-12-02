@@ -1,6 +1,8 @@
 from django import forms
 from django.utils import timezone
 
+from config.form_fields import SafeDateTimeField, SingleChoiceRadio
+
 from .models import Survey, SurveyResponse
 
 
@@ -8,6 +10,7 @@ class SurveyForm(forms.ModelForm):
     class Meta:
         model = Survey
         fields = ("organizer_name", "purpose", "results_use", "starts_at", "ends_at")
+        field_classes = {field: SafeDateTimeField for field in ("starts_at", "ends_at")}
         widgets = {
             field: forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
             for field in ("starts_at", "ends_at")
@@ -22,5 +25,7 @@ class SurveyForm(forms.ModelForm):
 
 
 class ResponseForm(forms.Form):
-    answer = forms.ChoiceField(label=Survey.question, choices=SurveyResponse.Answer.choices,
-                               widget=forms.RadioSelect)
+    answer = forms.ChoiceField(
+        label=Survey.question, choices=SurveyResponse.Answer.choices, widget=SingleChoiceRadio,
+        error_messages={"required": "Выберите один ответ.", "invalid_choice": "Выберите ответ из списка."},
+    )

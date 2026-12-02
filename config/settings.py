@@ -46,6 +46,24 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+CSRF_FAILURE_VIEW = "config.errors.csrf_failure"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"event": {"()": "config.audit.EventFormatter"}},
+    "filters": {"important": {"()": "config.audit.FrameworkEventFilter"}},
+    "handlers": {
+        "events": {
+            "class": "logging.StreamHandler", "formatter": "event", "filters": ["important"],
+        },
+    },
+    "loggers": {
+        "golos": {"handlers": ["events"], "level": "INFO", "propagate": False},
+        "django": {"handlers": ["events"], "level": "WARNING", "propagate": False},
+        "django.server": {"handlers": ["events"], "level": "INFO", "propagate": False},
+    },
+}
 
 
 # --- Приложения -----------------------------------------------------------
@@ -69,6 +87,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
+    "config.errors.ErrorResponses",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "config.limits.RequestLimits",

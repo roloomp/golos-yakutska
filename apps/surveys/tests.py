@@ -68,3 +68,15 @@ class SurveyTests(TestCase):
         })
         self.assertRedirects(response, reverse("surveys:detail", args=[Survey.objects.latest("pk").pk]))
         self.assertEqual(Survey.objects.count(), 2)
+
+    def test_invalid_or_multiple_answers_show_field_error(self):
+        self.client.force_login(self.user)
+        url = reverse("surveys:detail", args=[self.survey.pk])
+        for answer, message in (
+            ("outside_choices", "Выберите ответ из списка."),
+            (["daily", "weekly"], "Выберите один ответ."),
+        ):
+            with self.subTest(answer=answer):
+                response = self.client.post(url, {"answer": answer})
+                self.assertContains(response, message, status_code=400)
+        self.assertFalse(SurveyResponse.objects.exists())

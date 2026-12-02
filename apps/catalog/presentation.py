@@ -1,4 +1,4 @@
-from django.db.models import Count, Exists, F, Func, IntegerField, OuterRef, Q, Subquery, Sum, TextField
+from django.db.models import Count, Exists, F, Func, IntegerField, OuterRef, Subquery, Sum, TextField
 from django.db.models.functions import Cast, Coalesce
 from django.templatetags.static import static
 from django.urls import reverse
@@ -46,9 +46,12 @@ def order_catalog(rows, sort):
 
 def card_rows(items):
     photo = Photo.objects.filter(initiative_id=OuterRef("pk"), approved=True).order_by("pk")
+    approved_comments = Comment.objects.filter(
+        initiative_id=OuterRef("pk"), state=Comment.State.APPROVED,
+    ).values("initiative_id").annotate(total=Count("pk"))
     return items.annotate(
         cover_id=Subquery(photo.values("pk")[:1]),
-        comment_count=Count("comments", filter=Q(comments__state=Comment.State.APPROVED)),
+        comment_count=Coalesce(Subquery(approved_comments.values("total")), 0),
         voting=Exists(open_polls().filter(ballot__initiative_id=OuterRef("pk"))),
     ).values("id", "title", "description", "address", "territory__name", "created_at",
              "author__display_name", "author_id", "category__name", "demo_slug", "cover_id", "comment_count", "voting")
