@@ -19,6 +19,8 @@ from .models import Survey, SurveyResponse
 
 
 @login_required
+@sensitive_post_parameters()
+@never_cache
 @require_http_methods(["GET", "POST"])
 def create(request, initiative_id):
     if not is_organizer(request.user):

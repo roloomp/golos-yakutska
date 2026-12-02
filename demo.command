@@ -10,6 +10,7 @@ docker compose up -d --wait db
 if [ ! -x .venv/bin/python ]; then
   python3.14 -m venv .venv
 fi
+.venv/bin/python -m pip install --disable-pip-version-check --upgrade pip==26.3
 .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
 export DJANGO_DEBUG=1 PUBLIC_DEMO=0 CATALOG_WRITE_ENABLED=1 POLLS_WRITE_ENABLED=1 AI_BACKEND=example
 .venv/bin/python manage.py migrate --noinput

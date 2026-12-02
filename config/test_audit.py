@@ -45,6 +45,21 @@ class AuditTests(TestCase):
             "user_id": account.pk, "object_type": "account", "object_id": account.pk,
         })
 
+    def test_export_logs_only_account_id(self):
+        phone = "+79140006510"
+        email = "resident@example.com"
+        password = "Fictional#Tree17"
+        account = User.objects.create_user(phone, password, email=email)
+        self.client.force_login(account)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse("accounts:data_export"), {"password": password}, secure=True)
+        self.assertEqual(response.status_code, 200)
+        event, = self.events()
+        self.assertEqual(event["action"], "account.data_exported")
+        self.assertEqual(event["object_id"], account.pk)
+        for value in (email, phone, password):
+            self.assertNotIn(value, self.stream.getvalue())
+
     def test_initiative_and_comment_moderation_log_statuses_only_after_commit(self):
         author = User.objects.create_user("+79140006502")
         moderator = User.objects.create_user("+79140006503", role=Role.MODERATOR)

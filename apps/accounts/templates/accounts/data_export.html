@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Данные профиля · Голос Якутска{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'accounts:profile' %}">К профилю</a>
+<h1>Скачать данные профиля</h1>
+<p>В файле будут телефон, почта восстановления, имя, выбранный округ, дата регистрации и дата подключения демонстрационной отметки.</p>
+<form method="post" class="catalog-form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Скачать JSON</button>
+</form>
+{% endblock %}

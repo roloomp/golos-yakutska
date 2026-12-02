@@ -21,6 +21,7 @@
     {{ form.as_p }}
     <button type="submit">Сохранить профиль</button>
   </form>
+  <p><a href="{% url 'accounts:data_export' %}">Скачать данные профиля</a></p>
   {% if password_management_open %}
     <h2>Пароль и восстановление</h2>
     <ul class="initiative-list">

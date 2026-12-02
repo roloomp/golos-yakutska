@@ -24,11 +24,6 @@ input.addEventListener("change", () => {
 function initLocationMap() {
   const container = document.getElementById("initiative-map");
   const error = document.getElementById("initiative-map-error");
-  if (!window.L || !document.getElementById("leaflet-css").sheet) {
-    error.hidden = false;
-    return;
-  }
-
   const latitude = document.getElementById("id_latitude");
   const longitude = document.getElementById("id_longitude");
   const fields = [latitude, longitude];
@@ -111,4 +106,40 @@ if (helper) {
   });
 }
 
-initLocationMap();
+function loadMapAsset(element, attributes) {
+  return new Promise((resolve, reject) => {
+    Object.assign(element, attributes, {crossOrigin: "anonymous"});
+    element.addEventListener("load", resolve, {once: true});
+    element.addEventListener("error", reject, {once: true});
+    document.head.append(element);
+  });
+}
+
+const openMap = document.getElementById("open-initiative-map");
+openMap.hidden = false;
+openMap.addEventListener("click", async () => {
+  const error = document.getElementById("initiative-map-error");
+  const css = document.createElement("link");
+  const script = document.createElement("script");
+  openMap.disabled = true;
+  error.hidden = true;
+  try {
+    await Promise.all([
+      loadMapAsset(css, {
+        rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+        integrity: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
+      }),
+      loadMapAsset(script, {
+        src: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+        integrity: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
+      }),
+    ]);
+    initLocationMap();
+    openMap.hidden = true;
+  } catch {
+    css.remove();
+    script.remove();
+    error.hidden = false;
+    openMap.disabled = false;
+  }
+});

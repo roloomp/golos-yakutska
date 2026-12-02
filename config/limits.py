@@ -1,6 +1,7 @@
 """Ограничения контролируемого стенда. IP берётся только у сетевого соединения."""
 import logging
 import time
+import unicodedata
 
 from django.conf import settings
 from django.core.cache import cache
@@ -21,13 +22,15 @@ RULES = {
     "accounts:login": (40, 10),
     "accounts:password_change": (12, 5),
     "accounts:recovery_code": (12, 5),
-    "accounts:password_recover": (12, 0),
-    "accounts:password_reset": (12, 0),
+    "accounts:password_recover": (12, 5),
+    "accounts:password_reset": (12, 5),
     "accounts:password_reset_confirm": (12, 0),
+    "accounts:data_export": (12, 5),
     "admin:login": (40, 10),
     "surveys:detail": (120, 12),
     "polls:vote": (120, 12),
     "polls:status": (240, 60),
+    "polls:results": (240, 60),
     "catalog:index": (180, 0),
     "polls:index": (180, 0),
     "catalog:comment": (60, 8),
@@ -84,7 +87,9 @@ class RequestLimits:
 
     def process_view(self, request, view, args, kwargs):
         route = request.resolver_match.view_name
-        read_only_routes = {"polls:status", "catalog:index", "polls:index", "catalog:submission_preview"}
+        read_only_routes = {
+            "polls:status", "polls:results", "catalog:index", "polls:index", "catalog:submission_preview",
+        }
         if route not in RULES or (request.method != "POST" and route not in read_only_routes):
             return None
         response = self.check_route(request, route)
@@ -99,15 +104,21 @@ class RequestLimits:
         peer_limit, user_limit = RULES[route]
         blocked = exhausted(route, "peer", request.META.get("REMOTE_ADDR", ""), peer_limit)
         if not blocked and user_limit:
-            if route in ("accounts:login", "admin:login"):
+            account_route = "accounts:login" if route == "admin:login" else route
+            if account_route == "accounts:login" or route == "accounts:password_recover":
+                field = "phone" if route == "accounts:password_recover" else "username"
+                raw = request.POST.get(field, "").strip()
                 try:
-                    identity = normalize_phone(request.POST.get("username", "")[:32])
+                    identity = normalize_phone(raw) if len(raw) <= 32 else None
                 except ValidationError:
                     identity = None
+            elif route == "accounts:password_reset":
+                email = request.POST.get("email", "").strip()
+                identity = unicodedata.normalize("NFKC", email).casefold() if len(email) <= 254 else None
             else:
                 identity = request.user.pk
             if identity:
-                blocked = exhausted(route, "account", identity, user_limit)
+                blocked = exhausted(account_route, "account", identity, user_limit)
         if blocked:
             response = error_response(request, 429)
             response["Retry-After"] = str(WINDOW)

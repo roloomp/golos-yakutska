@@ -24,7 +24,7 @@ class ProfileForm(forms.ModelForm):
         return self.cleaned_data["display_name"]
 
 
-class RecoveryCodeForm(forms.Form):
+class CurrentPasswordForm(forms.Form):
     password = forms.CharField(
         label="Текущий пароль", strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),

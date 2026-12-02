@@ -109,6 +109,8 @@ def vote(request, pk):
 
 
 @login_required
+@sensitive_post_parameters()
+@never_cache
 @require_http_methods(["GET", "POST"])
 def organize(request):
     if not services.is_organizer(request.user):
@@ -130,6 +132,7 @@ def organize(request):
 
 
 @login_required
+@sensitive_post_parameters()
 @never_cache
 @require_http_methods(["GET", "POST"])
 def manage(request, pk):

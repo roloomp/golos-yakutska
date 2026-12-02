@@ -10,7 +10,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import F
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
@@ -21,7 +21,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from config.audit import log_committed
 
-from .forms import PhoneAuthenticationForm, ProfileForm, RecoveryCodeForm, RecoveryCredentialsForm, RegistrationForm
+from .forms import CurrentPasswordForm, PhoneAuthenticationForm, ProfileForm, RecoveryCredentialsForm, RegistrationForm
 from .models import User
 from .notifications import inbox
 from .public_profiles import public_activity, public_contributions
@@ -43,7 +43,6 @@ def _next_url(request):
 class UserLoginView(LoginView):
     template_name = "accounts/login.html"
     authentication_form = PhoneAuthenticationForm
-    redirect_authenticated_user = True
 
 
 @sensitive_post_parameters()
@@ -147,10 +146,34 @@ def password_change(request):
 @sensitive_variables()
 @never_cache
 @require_http_methods(["GET", "POST"])
+def data_export(request):
+    form = CurrentPasswordForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        account = request.user
+        if account.check_password(form.cleaned_data["password"]):
+            profile_data = {
+                "phone": account.phone,
+                "recovery_email": account.email,
+                "display_name": account.display_name,
+                "territory": account.territory_id,
+                "date_joined": account.date_joined,
+                "demo_verification_at": account.gosuslugi_linked_at,
+            }
+            log_committed("account.data_exported", user_id=account.pk, object_type="account", object_id=account.pk)
+            return JsonResponse(profile_data, headers={"Content-Disposition": 'attachment; filename="profile.json"'})
+        form.add_error("password", "Неверный текущий пароль.")
+    return render(request, "accounts/data_export.html", {"form": form})
+
+
+@login_required
+@sensitive_post_parameters()
+@sensitive_variables()
+@never_cache
+@require_http_methods(["GET", "POST"])
 def recovery_code(request):
     if settings.PUBLIC_DEMO:
         raise PermissionDenied
-    form = RecoveryCodeForm(request.POST if request.method == "POST" else None)
+    form = CurrentPasswordForm(request.POST if request.method == "POST" else None)
     code = None
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():

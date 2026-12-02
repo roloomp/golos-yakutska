@@ -11,6 +11,7 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("profile/", views.profile, name="profile"),
     path("profile/<int:pk>/", views.public_profile, name="public_profile"),
+    path("profile/data-export/", views.data_export, name="data_export"),
     path("profile/password/", views.password_change, name="password_change"),
     path("profile/recovery-code/", views.recovery_code, name="recovery_code"),
     path("password/recover/", views.password_recover, name="password_recover"),

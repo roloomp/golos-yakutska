@@ -16,6 +16,9 @@ if not exist .venv\Scripts\python.exe (
   if errorlevel 1 goto error
 )
 
+.venv\Scripts\python.exe -m pip install --disable-pip-version-check --upgrade pip==26.3
+if errorlevel 1 goto error
+
 .venv\Scripts\python.exe -m pip install --disable-pip-version-check -r requirements.txt
 if errorlevel 1 goto error
 

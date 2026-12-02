@@ -1,9 +1,5 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ heading }} · Голос горожанина{% endblock %}
-{% block extra_head %}
-<link id="leaflet-css" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'catalog:mine' %}">Мои инициативы</a>
 <h1>{{ heading }}</h1><p class="lead">Расскажите, что можно улучшить в вашем округе.</p>
@@ -14,6 +10,8 @@
     {% for field in form %}
       {% if field.name == 'latitude' %}
       <div class="form-field">
+        <button type="button" class="button--secondary" id="open-initiative-map" aria-describedby="map-privacy" hidden>Открыть карту</button>
+        <small id="map-privacy">При открытии карты браузер передаст IP-адрес сервисам unpkg и OpenStreetMap. OpenStreetMap также получит сведения о просматриваемой области. Координаты можно ввести вручную.</small>
         <div id="initiative-map" role="region" aria-label="Карта для выбора местоположения объекта" hidden></div>
         <small id="initiative-map-error" role="status" hidden>Не удалось загрузить карту. Введите координаты вручную.</small>
       </div>
@@ -44,7 +42,5 @@
     <button type="submit" class="button--secondary">{% if needs_revision %}Сохранить изменения{% else %}Сохранить черновик{% endif %}</button>
   </div>
 </form>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
 <script src="{% static 'initiative-form.js' %}" defer></script>
 {% endblock %}

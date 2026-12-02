@@ -52,21 +52,6 @@
   </footer>
 
   <script src="{% static 'navigation.js' %}" defer></script>
-  <script>
-    // Пока форма отправляется, повторная отправка недоступна.
-    document.addEventListener("submit", function (event) {
-      var form = event.target;
-      if (!form.matches || !form.matches("form[data-once]")) return;
-      if (form.dataset.sent) { event.preventDefault(); return; }
-      form.dataset.sent = "1";
-      form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
-    });
-    window.addEventListener("pageshow", function () {
-      document.querySelectorAll("form[data-once]").forEach(function (form) {
-        delete form.dataset.sent;
-        form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = false; });
-      });
-    });
-  </script>
+  <script src="{% static 'form-once.js' %}" defer></script>
 </body>
 </html>
