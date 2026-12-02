@@ -66,7 +66,7 @@ class ErrorResponseTests(TestCase):
     def test_unexpected_error_is_generic_for_html_and_json(self):
         client = Client(raise_request_exception=False)
         url = reverse("catalog:index")
-        with patch("apps.catalog.views.card_rows", side_effect=ValueError("private-internal-detail")):
+        with patch("apps.catalog.views.browse.card_rows", side_effect=ValueError("private-internal-detail")):
             html = client.get(url)
             api = client.get(url, HTTP_ACCEPT="application/json")
         self.assertContains(html, "Произошла ошибка", status_code=500)
@@ -79,7 +79,10 @@ class ErrorResponseTests(TestCase):
         author = User.objects.create_user("+79140006602")
         self.client.force_login(author)
         with (
-            patch("apps.catalog.views.Photo.objects.bulk_create", side_effect=InterfaceError("private-db-detail")),
+            patch(
+                "apps.catalog.services.Photo.objects.bulk_create",
+                side_effect=InterfaceError("private-db-detail"),
+            ),
             patch("apps.accounts.context_processors.inbox", side_effect=AssertionError("unexpected context query")),
         ):
             response = self.client.post(reverse("catalog:create"), {

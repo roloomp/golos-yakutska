@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Comment, Initiative, Territory
-from apps.polls import services
+from apps.polls import rounds
 from apps.polls.models import VotingRound
 
 # Oldest first, so that the lighting project opens the feed.
@@ -91,7 +91,7 @@ class Command(BaseCommand):
             idea = ideas[slug]
             if VotingRound.objects.filter(ballot__initiative=idea, ballot__organizer=organizer).exists():
                 continue
-            round_ = services.create_draft(
+            round_ = rounds.create_draft(
                 organizer=organizer, initiative=idea, organizer_name="Команда городского прототипа",
                 question=question, demo_review=True, purpose="Узнать мнение жителей об этой инициативе.",
                 results_use="Опубликуем сводку для дальнейшего обсуждения.",
@@ -101,5 +101,5 @@ class Command(BaseCommand):
             round_.state = VotingRound.State.CLOSED if finished else VotingRound.State.OPEN
             round_.save(update_fields=["state"])
             if finished:
-                services.transition(round_id=round_.pk, organizer=organizer, action="publish")
+                rounds.transition(round_id=round_.pk, organizer=organizer, action="publish")
         self.stdout.write(self.style.SUCCESS("Демонстрационная лента готова."))

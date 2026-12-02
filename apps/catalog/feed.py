@@ -1,11 +1,22 @@
-from django.db.models import Count, Exists, F, Func, IntegerField, OuterRef, Subquery, Sum, TextField
+from django.db.models import (
+    Count,
+    Exists,
+    F,
+    Func,
+    IntegerField,
+    OuterRef,
+    Q,
+    Subquery,
+    Sum,
+    TextField,
+    Value,
+)
 from django.db.models.functions import Cast, Coalesce
 from django.templatetags.static import static
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.polls.models import VotingOption, VotingRound
-from apps.polls.services import public_rounds
+from apps.polls.services import open_rounds
 
 from .models import Comment, Photo
 
@@ -19,12 +30,38 @@ DEMO_PHOTOS = {
 }
 
 
-def open_polls():
-    now = timezone.now()
-    return public_rounds().filter(
-        state__in=(VotingRound.State.SCHEDULED, VotingRound.State.OPEN),
-        starts_at__lte=now, ends_at__gt=now,
+# PostgreSQL with locale C does not fold Cyrillic case.
+SEARCH_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯҔҤӨҺҮ"
+SEARCH_LOWER = SEARCH_UPPER.lower()
+
+
+def _search_text(field):
+    return Func(
+        field, Value(SEARCH_UPPER), Value(SEARCH_LOWER), function="TRANSLATE",
+        output_field=TextField(),
     )
+
+
+def search_initiatives(items, query):
+    if not query:
+        return items
+    query = query.lower()
+    return items.alias(
+        search_title=_search_text("title"), search_description=_search_text("description"),
+        search_address=_search_text("address"),
+    ).filter(
+        Q(search_title__contains=query) | Q(search_description__contains=query) | Q(search_address__contains=query)
+    )
+
+
+def catalog_query(request):
+    return {
+        key: request.GET[key]
+        for key, limit in (
+            ("q", 200), ("territory", 48), ("topic", 48), ("voting", 12), ("sort", 12), ("page", 12),
+        )
+        if key in request.GET and len(request.GET[key]) <= limit
+    }
 
 
 def order_catalog(rows, sort):
@@ -52,7 +89,7 @@ def card_rows(items):
     return items.annotate(
         cover_id=Subquery(photo.values("pk")[:1]),
         comment_count=Coalesce(Subquery(approved_comments.values("total")), 0),
-        voting=Exists(open_polls().filter(ballot__initiative_id=OuterRef("pk"))),
+        voting=Exists(open_rounds().filter(ballot__initiative_id=OuterRef("pk"))),
     ).values("id", "title", "description", "address", "territory__name", "created_at",
              "author__display_name", "author_id", "category__name", "demo_slug", "cover_id", "comment_count", "voting")
 
@@ -69,3 +106,13 @@ def decorate_card(item):
     elif slug in DEMO_PHOTOS:
         item["cover"] = static("city/" + DEMO_PHOTOS[slug])
     return item
+
+
+def personal_rows(items):
+    return items.annotate(
+        voting=Exists(open_rounds().filter(ballot__initiative_id=OuterRef("pk"))),
+    ).values("id", "title", "status", "voting")
+
+
+def spotlight_round():
+    return open_rounds().order_by("ends_at").values("id", "ballot__question", "ends_at").first()

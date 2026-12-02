@@ -1,0 +1,123 @@
+from urllib.parse import urlencode
+
+from django.conf import settings
+from django.http import Http404, QueryDict
+from django.urls import reverse
+
+from apps.polls.presentation import round_context, with_round_activity
+from apps.polls.services import is_organizer, public_rounds
+from apps.surveys.models import Survey
+
+from . import services
+from .comments import comment_page
+from .feed import DEMO_PHOTOS, catalog_query
+from .forms import ModerationForm, NewCommentForm
+from .models import Favorite, Initiative
+
+Status = Initiative.Status
+
+
+def moderator_access(initiative, user):
+    return (initiative.status != Status.DRAFT and services.can_moderate(user)
+            and not services.is_author(initiative, user))
+
+
+def moderation_history(initiative, moderator):
+    actions = {
+        (Status.DRAFT, Status.IN_MODERATION): "Отправлена на модерацию",
+        (Status.NEEDS_REVISION, Status.IN_MODERATION): "Повторно отправлена на модерацию",
+        (Status.IN_MODERATION, Status.NEEDS_REVISION): "Возвращена на доработку",
+        (Status.IN_MODERATION, Status.PUBLISHED): "Опубликована",
+    }
+    events = initiative.status_events.order_by("-created_at", "-pk")
+    if moderator:
+        events = events.select_related("actor").only(
+            "initiative_id", "actor__display_name", "previous_status", "next_status", "reason", "created_at",
+        )
+    return [{
+        "action": actions.get((event.previous_status, event.next_status), event.get_next_status_display()),
+        "moderator": event.actor.public_name if moderator and event.previous_status == Status.IN_MODERATION else "",
+        "reason": event.reason if moderator or event.next_status == Status.NEEDS_REVISION else "",
+        "date": event.created_at,
+    } for event in events]
+
+
+def discussion_query(request):
+    params = catalog_query(request)
+    if request.GET.get("comments_sort") == "oldest":
+        params["comments_sort"] = "oldest"
+    page = request.GET.get("comments_page", "")
+    if page and len(page) <= 12:
+        params["comments_page"] = page
+    return QueryDict(urlencode(params))
+
+
+def discussion_url(pk, query):
+    return reverse("catalog:detail", args=[pk], query=query, fragment="discussion")
+
+
+def detail_context(request, initiative, *, moderation_form=None, comment_form=None, comment_id=None):
+    owner = services.is_author(initiative, request.user)
+    moderator = moderator_access(initiative, request.user)
+    if initiative.status != Status.PUBLISHED and not (owner or moderator):
+        raise Http404
+    published = initiative.status == Status.PUBLISHED
+    can_review = moderator and initiative.status == Status.IN_MODERATION
+    rounds = []
+    if published:
+        visible_rounds = with_round_activity(
+            public_rounds().filter(ballot__initiative_id=initiative.pk), request.user,
+        ).select_related("ballot", "review").prefetch_related("options").order_by("-starts_at", "-pk")
+        rounds = [round_context(round_, request.user, on_initiative=True) for round_ in visible_rounds]
+    events = moderation_history(initiative, moderator) if owner or moderator else []
+    photos = initiative.photos.order_by("pk")
+    if not (owner or (moderator and not published)):
+        photos = photos.filter(approved=True)
+    query = discussion_query(request)
+    comments = comment_page(initiative, request.user, query, comment_id) if published else None
+    if comment_id is not None and not comments:
+        raise Http404
+    can_favorite = published and services.can_write(request.user)
+    favorite_saved = can_favorite and Favorite.objects.filter(account=request.user, initiative=initiative).exists()
+    params = urlencode(catalog_query(request))
+    back_url = reverse("catalog:index")
+    if params:
+        back_url += "?" + params
+    return {
+        "id": initiative.pk, "title": initiative.title, "description": initiative.description,
+        "address": initiative.address, "solution": initiative.solution, "author": initiative.author.public_name,
+        "author_url": reverse("accounts:public_profile", args=[initiative.author_id]) if published else "",
+        "created": initiative.created_at, "photos": photos.values_list("pk", flat=True),
+        "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug), "concept": initiative.demo_slug == "lermontova",
+        "comments": comments, "comment_form": comment_form or NewCommentForm(),
+        "discussion_query": query,
+        "focused_comment": comment_id,
+        "discussion_url": discussion_url(initiative.pk, query),
+        "can_comment": services.can_write(request.user), "write_enabled": settings.CATALOG_WRITE_ENABLED,
+        "category": initiative.category.name if initiative.category_id else "", "citywide": initiative.citywide,
+        "territory": initiative.territory.name if initiative.territory_id else "",
+        "latitude": initiative.latitude, "longitude": initiative.longitude,
+        "state": initiative.status, "state_label": initiative.get_status_display(),
+        "can_favorite": can_favorite,
+        "favorite_saved": favorite_saved,
+        "favorite_query": params,
+        "can_edit": owner and services.can_write(request.user) and initiative.status in services.EDITABLE,
+        "moderation_form": (
+            moderation_form or ModerationForm(initial={"submission_id": initiative.submission_id})
+            if can_review else None
+        ),
+        "moderator_view": moderator,
+        "can_create_survey": published and is_organizer(request.user),
+        "surveys": (
+            Survey.objects.filter(initiative=initiative).order_by("-pk").values("id", "purpose")
+            if published else []
+        ),
+        "events": events, "rounds": rounds, "back_url": back_url,
+    }
+
+
+def detail_items():
+    return Initiative.objects.select_related("author", "territory", "category").only(
+        "author__display_name", "territory__name", "category__name", "title", "description",
+        "address", "solution", "created_at", "demo_slug", "citywide", "latitude", "longitude", "status",
+    )

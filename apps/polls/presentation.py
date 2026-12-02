@@ -4,7 +4,7 @@ from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
 
-from . import services
+from . import votes
 from .forms import VoteForm
 from .models import Vote, VotingRound
 
@@ -19,13 +19,13 @@ def with_participant_counts(rounds):
 
 
 def with_round_activity(rounds, user):
-    return with_participant_counts(services.with_participation(rounds, user))
+    return with_participant_counts(votes.with_participation(rounds, user))
 
 
 def results_context(round_):
     summary = None
     if round_.state == VotingRound.State.RESULTS_PUBLISHED and round_.published_counts is not None:
-        summary = services.summarize(round_, round_.published_counts)
+        summary = votes.summarize(round_, round_.published_counts)
     return {
         "round_id": round_.pk,
         "participants": summary["total"] if summary is not None else round_.participant_count,
@@ -51,7 +51,7 @@ def round_context(round_, user, *, on_initiative=False):
         "rules_version": round_.rules_version,
         "is_demo": round_.review.is_demo,
         "write_enabled": settings.POLLS_WRITE_ENABLED,
-        "participation": services.participation(round_, user),
+        "participation": votes.participation(round_, user),
         "form": VoteForm(options=round_.options.all(), auto_id=f"round-{round_.pk}-%s"),
         "detail_url": detail_url,
         "on_initiative": on_initiative,

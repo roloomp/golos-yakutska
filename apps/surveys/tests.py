@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.polls.models import Vote
-from apps.polls.tests import account, fixtures
+from apps.testing import account, fixtures
 
 from .models import Survey, SurveyResponse
 

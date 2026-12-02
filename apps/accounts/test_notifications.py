@@ -7,10 +7,11 @@ from django.utils import timezone
 
 from apps.catalog import services as catalog
 from apps.catalog.models import Favorite, Initiative, Territory
-from apps.polls import services as polls
+from apps.polls import rounds as polls
+from apps.polls.notifications import schedule_round_notifications
 
 from .models import Notification, Role, User
-from .notifications import notify_initiative_status, schedule_round_notifications
+from .notifications import notify_initiative_status
 
 Kind = Notification.Kind
 

@@ -8,9 +8,10 @@ from django.shortcuts import get_object_or_404
 
 from apps.accounts.models import Role
 from apps.accounts.notifications import notify_initiative_status
+from apps.polls.notifications import sync_favorite_notifications
 from config.audit import log_committed, log_event
 
-from .models import Initiative, StatusEvent
+from .models import Favorite, Initiative, Photo, StatusEvent
 
 Status = Initiative.Status
 EDITABLE = (Status.DRAFT, Status.NEEDS_REVISION)
@@ -86,6 +87,35 @@ def moderate(pk, moderator, action, reason, *, submission_id=...):
     else:
         return "Выберите действие и укажите причину возврата."
     return None
+
+
+def save_initiative(form, initiative, user, *, submit_now=False):
+    creating = initiative.pk is None
+    initiative.save()
+    if creating:
+        log_committed(
+            "initiative.created", user_id=user.pk, object_type="initiative", object_id=initiative.pk,
+            status=initiative.status,
+        )
+    if remove := form.cleaned_data.get("remove_photos"):
+        initiative.photos.filter(pk__in=remove).delete()
+    Photo.objects.bulk_create(Photo(initiative=initiative, image=data) for data in form.cleaned_data["photos"])
+    error = submit(initiative.pk, user) if submit_now else None
+    return submit_now and error is None, error
+
+
+def set_favorite(pk, user, action):
+    with transaction.atomic():
+        if action == "add":
+            initiative = locked_initiative(pk)
+            if initiative.status != Status.PUBLISHED:
+                raise Http404
+            _, changed = Favorite.objects.get_or_create(account=user, initiative=initiative)
+        else:
+            initiative = Initiative.objects.select_for_update().filter(pk=pk).first()
+            changed, _ = Favorite.objects.filter(account=user, initiative_id=pk).delete()
+        if changed:
+            sync_favorite_notifications(initiative, user.pk, added=action == "add")
 
 
 def _record_transition(initiative, actor, next_status, reason=""):

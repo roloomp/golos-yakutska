@@ -3,10 +3,9 @@ from collections import Counter
 from django.db.models import Count, F, Q
 
 from apps.polls.models import Vote
-from apps.polls.services import public_rounds
+from apps.polls.services import open_rounds, public_rounds
 
 from .models import Initiative, Territory
-from .presentation import open_polls
 
 CITYWIDE = object()
 
@@ -25,7 +24,7 @@ def statistics_context():
     rounds = public_rounds()
     round_counts = rounds.aggregate(
         rounds=Count("pk"),
-        active_rounds=Count("pk", filter=Q(pk__in=open_polls())),
+        active_rounds=Count("pk", filter=Q(pk__in=open_rounds())),
     )
     votes = Vote.objects.filter(round__in=rounds)
     participation = votes.aggregate(votes=Count("pk"), accounts=Count("account_id", distinct=True))

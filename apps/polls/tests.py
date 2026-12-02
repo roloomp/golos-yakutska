@@ -6,7 +6,6 @@ from threading import Barrier
 from time import monotonic, sleep
 from unittest.mock import patch
 
-from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import IntegrityError, connection, connections, transaction
 from django.db.models import JSONField, Value
@@ -17,44 +16,12 @@ from django.utils import timezone
 from apps.accounts.models import Role
 from apps.catalog.models import Initiative
 from apps.decisions.models import Review
+from apps.testing import account, create_round, fixtures
 
-from . import services
+from . import rounds, votes
 from .models import Vote, VotingRound
 
 State = VotingRound.State
-
-
-def account(number, *, eligible=True, role=Role.RESIDENT):
-    return get_user_model().objects.create_user(
-        phone=f"+79140000{number:03d}",
-        role=role,
-        gosuslugi_linked_at=timezone.now() if eligible else None,
-    )
-
-
-def create_round(organizer, initiative, moment):
-    return services.create_draft(
-        organizer=organizer,
-        initiative=initiative,
-        organizer_name="Команда демо",
-        question="Поддерживаете инициативу?",
-        purpose="Собрать мнения",
-        results_use="Подготовить сводку",
-        starts_at=moment + timedelta(minutes=5),
-        ends_at=moment + timedelta(minutes=10),
-        demo_review=True,
-    )
-
-
-def fixtures():
-    organizer = account(1, role=Role.ORGANIZER)
-    initiative = Initiative.objects.create(
-        author=organizer, title="Освещение двора", description="Описание",
-        status=Initiative.Status.PUBLISHED,
-    )
-    round_ = create_round(organizer, initiative, timezone.now())
-    services.transition(round_id=round_.pk, organizer=organizer, action="schedule")
-    return organizer, initiative, round_
 
 
 @override_settings(POLLS_WRITE_ENABLED=True)
@@ -234,7 +201,7 @@ class PollViewsTests(TestCase):
         review = Review.objects.create(initiative=self.initiative, reviewer=self.voter)
         self.draft.review = review
         self.draft.save(update_fields=["review"])
-        self.assertEqual(services.transition(
+        self.assertEqual(rounds.transition(
             round_id=self.draft.pk, organizer=self.organizer, action="schedule"
         ), "INVALID_TRANSITION")
         self.draft.refresh_from_db()
@@ -248,7 +215,7 @@ class PollViewsTests(TestCase):
             self.round.refresh_from_db()
             self.assertEqual(self.round.state, State.OPEN)
             self.client.post(transition_url, {"action": "publish"})
-            self.assertEqual(services.cast_vote(
+            self.assertEqual(votes.cast_vote(
                 round_id=self.round.pk, account_id=self.voter.pk, option_id=self.option.pk
             ), None)
         with patch("apps.polls.services.timezone.now", return_value=self.round.ends_at):
@@ -269,16 +236,16 @@ class PollViewsTests(TestCase):
 
     def test_results_with_zero_votes_tie_and_abstentions(self):
         options = list(self.round.options.all())
-        summary = services.summarize(self.round, {})
+        summary = votes.summarize(self.round, {})
         self.assertEqual(summary["total"], 0)
         self.assertEqual(summary["majority"], "")
-        summary = services.summarize(self.round, {
+        summary = votes.summarize(self.round, {
             str(options[0].pk): 1, str(options[1].pk): 1, str(options[2].pk): 4,
         })
         self.assertEqual(summary["total"], 6)
         self.assertEqual(summary["majority"], "")
         self.assertEqual([str(row["percent"]) for row in summary["rows"]], ["16.7", "16.7", "66.7"])
-        self.assertEqual(services.summarize(self.round, {str(options[2].pk): 5})["majority"], "")
+        self.assertEqual(votes.summarize(self.round, {str(options[2].pk): 5})["majority"], "")
 
     def test_public_results_fragment_updates_count_then_renders_published_breakdown(self):
         fragment_url = self.url("results")
@@ -292,7 +259,7 @@ class PollViewsTests(TestCase):
 
         with patch("apps.polls.services.timezone.now", return_value=self.round.starts_at):
             for voter, option in zip((self.voter, self.other, account(6)), options, strict=True):
-                self.assertIsNone(services.cast_vote(round_id=self.round.pk, account_id=voter.pk, option_id=option.pk))
+                self.assertIsNone(votes.cast_vote(round_id=self.round.pk, account_id=voter.pk, option_id=option.pk))
             with self.assertNumQueries(1):
                 live = self.client.get(fragment_url)
             self.assertContains(live, "Участников: 3")
@@ -307,7 +274,7 @@ class PollViewsTests(TestCase):
             self.assertContains(closed, "Итоги ещё не опубликованы")
             self.assertNotContains(closed, "<meter")
             for action in ("sync", "publish"):
-                self.assertIsNone(services.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
+                self.assertIsNone(rounds.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
 
         Vote.objects.filter(account=self.other, round=self.round).delete()
         for url in (fragment_url, idea_url):
@@ -323,7 +290,7 @@ class PollViewsTests(TestCase):
         url = self.url("results")
         with patch("apps.polls.services.timezone.now", return_value=self.round.ends_at):
             for action in ("sync", "publish"):
-                self.assertIsNone(services.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
+                self.assertIsNone(rounds.transition(round_id=self.round.pk, organizer=self.organizer, action=action))
         with self.assertNumQueries(2):
             empty = self.client.get(url)
         self.assertContains(empty, "Голосов не было")
@@ -357,7 +324,7 @@ class PollConcurrencyTests(TransactionTestCase):
         self.option, self.second, _ = self.round.options.all()
 
     def cast(self, option, *, voter=None):
-        return services.cast_vote(
+        return votes.cast_vote(
             round_id=self.round.pk,
             account_id=(voter or self.voter).pk,
             option_id=option.pk,

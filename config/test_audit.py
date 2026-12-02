@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Comment, CommentReport, Initiative
-from apps.polls import services as polls
+from apps.polls import rounds as polls
 
 
 @override_settings(PUBLIC_DEMO=False, CATALOG_WRITE_ENABLED=True, POLLS_WRITE_ENABLED=True)
