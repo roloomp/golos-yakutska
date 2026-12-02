@@ -54,6 +54,14 @@ class UserModelTests(TestCase):
 class RegistrationTests(TestCase):
     url = reverse("accounts:register")
 
+    def test_registration_explains_data_use_and_links_to_about(self):
+        response = self.client.get(self.url)
+        about = reverse("about")
+        self.assertContains(response, "Номер телефона и пароль нужны для входа.")
+        self.assertContains(response, "Номер скрыт от других жителей.")
+        self.assertContains(response, f'href="{about}#personal-data"')
+        self.assertContains(self.client.get(about), '<h2 id="personal-data">Как используются данные</h2>', html=True)
+
     def data(self, **overrides):
         data = {
             "phone": "+7 914 111-00-01",

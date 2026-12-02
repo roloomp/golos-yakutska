@@ -6,6 +6,7 @@
 """
 
 import os
+from math import isfinite
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -219,6 +220,21 @@ DATABASES["default"]["OPTIONS"] = {
     "options": "-c statement_timeout=15000 -c lock_timeout=5000",
 }
 AI_BACKEND = "off" if PUBLIC_DEMO else env("AI_BACKEND", "off")
-AI_MODEL = env("AI_MODEL", "")
-if AI_BACKEND not in {"off", "example", "local"} or (AI_BACKEND == "local" and not AI_MODEL):
-    raise ImproperlyConfigured("Проверьте AI_BACKEND и AI_MODEL.")
+if AI_BACKEND not in {"off", "example", "local"}:
+    raise ImproperlyConfigured("Проверьте AI_BACKEND.")
+AI_MODEL = env("AI_MODEL", "").strip() or "YandexGPT-5-Lite-8B-instruct-GGUF:Q4_K_M"
+OLLAMA_BASE_URL = env("OLLAMA_BASE_URL", "http://localhost:11434")
+
+
+def ollama_timeout(name, default):
+    try:
+        seconds = float(env(name, default))
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{name} должен содержать время в секундах.") from exc
+    if not isfinite(seconds) or seconds <= 0:
+        raise ImproperlyConfigured(f"{name} должен быть положительным конечным числом секунд.")
+    return seconds
+
+
+OLLAMA_CONNECT_TIMEOUT = ollama_timeout("OLLAMA_CONNECT_TIMEOUT", "5")
+OLLAMA_REQUEST_TIMEOUT = ollama_timeout("OLLAMA_REQUEST_TIMEOUT", "60")

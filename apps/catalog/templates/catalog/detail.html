@@ -32,7 +32,7 @@
     {% if latitude != None %}<details><summary>Координаты объекта</summary>{{ latitude }}, {{ longitude }}</details>{% endif %}</section>
     {% if can_edit %}
       <h2>Перед отправкой на модерацию</h2>
-      <p>Если идею опубликуют, всем будут видны её название, описание, территория и координаты объекта. Не указывайте в тексте адрес проживания и контакты.</p>
+      {% include "catalog/_initiative_data_notice.html" %}
       <p>Это не официальное обращение</p>
       <p><a href="{% url 'catalog:edit' id %}">Исправить идею</a></p>
       <form method="post" action="{% url 'catalog:submit' id %}" data-once>

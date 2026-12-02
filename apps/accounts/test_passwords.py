@@ -16,6 +16,13 @@ class ProfileEditingTests(TestCase):
         cls.user = User.objects.create_user(PHONE, PASSWORD, display_name="Участник")
         cls.other = User.objects.create_user("+79141110002", PASSWORD)
 
+    def test_profile_explains_public_name_and_saved_territory(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertContains(response, "Имя видно рядом с вашими опубликованными инициативами и комментариями.")
+        self.assertContains(response, "Выбранный округ сохраняется, чтобы сразу открывать каталог и голосования")
+        self.assertContains(response, f'href="{reverse("about")}#personal-data"')
+
     def test_edit_only_own_allowed_fields(self):
         url = reverse("accounts:profile")
         self.assertRedirects(self.client.post(url, {"display_name": "Гость"}), f"/accounts/login/?next={url}")

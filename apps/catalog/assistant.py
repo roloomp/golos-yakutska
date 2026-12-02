@@ -1,8 +1,7 @@
 """Подсказки для нового черновика. Модели передаётся только тема справочника."""
-import json
-from http.client import HTTPConnection, HTTPException
-
 from django.conf import settings
+
+from apps.ai.ollama import OllamaClient, OllamaError
 
 EXAMPLES = {
     "light": (
@@ -38,29 +37,17 @@ def suggest(category):
         return EXAMPLES.get(category.slug, EXAMPLES["other"])
     if settings.AI_BACKEND != "local":
         raise SuggestionUnavailable
-    connection = HTTPConnection("127.0.0.1", 11434, timeout=5)
-    body = json.dumps({
-        "model": settings.AI_MODEL, "stream": False,
-        "prompt": f"Предложи короткий шаблон инициативы на русском. Тема — {category.name}. "
-                  "Без имён, адресов и обещаний выполнения работ.",
-        "options": {"num_predict": 180},
-    })
     try:
-        connection.request("POST", "/api/generate", body, {"Content-Type": "application/json"})
-        response = connection.getresponse()
-        if response.status != 200:
-            raise SuggestionUnavailable
-        raw = response.read(16385)
-        if len(raw) > 16384:
-            raise SuggestionUnavailable
-        data = json.loads(raw)
-        if not isinstance(data, dict) or data.get("done") is not True:
-            raise SuggestionUnavailable
-        text = data.get("response")
-        if not isinstance(text, str) or not text.strip() or len(text) > 2000:
-            raise SuggestionUnavailable
-        return text.strip()
-    except (HTTPException, OSError, ValueError) as exc:
+        client = OllamaClient(
+            base_url=settings.OLLAMA_BASE_URL,
+            model=settings.AI_MODEL,
+            connect_timeout=settings.OLLAMA_CONNECT_TIMEOUT,
+            request_timeout=settings.OLLAMA_REQUEST_TIMEOUT,
+        )
+        return client.generate(
+            f"Предложи короткий шаблон инициативы на русском. Тема — {category.name}. "
+            "Без имён, адресов и обещаний выполнения работ.",
+            max_tokens=180,
+        )
+    except OllamaError as exc:
         raise SuggestionUnavailable from exc
-    finally:
-        connection.close()

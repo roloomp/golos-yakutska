@@ -12,7 +12,6 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = ("display_name", "territory")
         labels = {"display_name": "Имя для комментариев"}
-        help_texts = {"display_name": "Это имя увидят другие жители."}
 
     def __init__(self, *args, allow_name, **kwargs):
         super().__init__(*args, **kwargs)
@@ -86,7 +85,7 @@ class RegistrationForm(forms.ModelForm):
     phone = forms.CharField(
         label="Номер телефона",
         max_length=32,
-        help_text=f"Российский мобильный номер, например {PHONE_EXAMPLE}. Другим людям он не показывается.",
+        help_text=f"Российский мобильный номер, например {PHONE_EXAMPLE}.",
         widget=forms.TextInput(
             attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": PHONE_EXAMPLE}
         ),
@@ -108,7 +107,7 @@ class RegistrationForm(forms.ModelForm):
         fields = ("phone", "display_name")
         labels = {"display_name": "Имя для комментариев (необязательно)"}
         help_texts = {
-            "display_name": "Это имя увидят другие жители. Если оставить пустым, будет «Житель №…»."
+            "display_name": "Если оставить пустым, будет «Житель №…»."
         }
 
     def clean_phone(self):

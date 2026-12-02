@@ -15,6 +15,17 @@ Status = Initiative.Status
 
 
 class CatalogAuthoringTests(CatalogCase):
+    def test_author_sees_data_notice_before_submitting(self):
+        self.client.force_login(self.author)
+        idea = self.initiative()
+        for route, args in (("create", ()), ("edit", (idea.pk,)), ("detail", (idea.pk,))):
+            with self.subTest(route=route):
+                response = self.client.get(self.url(route, *args))
+                self.assertContains(response, "Мы связываем заявку с вашим аккаунтом")
+                self.assertContains(response, "ваше отображаемое имя, текст заявки, адрес и точка объекта")
+                self.assertContains(response, "Не добавляйте в заявку домашние адреса, контакты и чужие личные данные.")
+                self.assertContains(response, f'href="{reverse("about")}#personal-data"')
+
     def test_initiative_form_renders_invalid_action_and_photo_selection(self):
         self.client.force_login(self.author)
         response = self.client.post(self.url("create"), self.data(action="publish"))
@@ -212,7 +223,7 @@ class CheckpointAuthoringTests(CheckpointCase):
             self.assertContains(response, fields["description"])
             self.assertEqual(response.context["form"]["category"].value(), str(fields["category"]))
         with override_settings(AI_BACKEND="local", AI_MODEL="test"), patch(
-            "apps.catalog.assistant.HTTPConnection",
+            "apps.ai.ollama.HTTPConnection",
         ) as connection:
             transport = connection.return_value
             transport.request.side_effect = TimeoutError

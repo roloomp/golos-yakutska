@@ -5,6 +5,7 @@
   <form method="post" data-once novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
+    <p class="notice">Номер телефона и пароль нужны для входа. Номер скрыт от других жителей. Если укажете имя, оно будет видно рядом с вашими опубликованными инициативами и комментариями. <a href="{% url 'about' %}#personal-data">Как используются данные</a></p>
     {% if form.non_field_errors %}<div class="errorlist" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% include "accounts/_field.html" with field=form.phone %}
     {% include "accounts/_field.html" with field=form.display_name %}

@@ -9,6 +9,7 @@
 <h1>{{ heading }}</h1><p class="lead">Расскажите, что можно улучшить в вашем округе.</p>
 <form method="post" enctype="multipart/form-data" class="catalog-form idea-form" action="{% if initiative_id %}{% url 'catalog:edit' initiative_id %}{% else %}{% url 'catalog:create' %}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
+  {% include "catalog/_initiative_data_notice.html" %}
   <div class="form-grid">
     {% for field in form %}
       {% if field.name == 'latitude' %}
@@ -37,7 +38,6 @@
       <button id="use-advice" type="button" class="button--secondary" hidden>Добавить в решение</button>
     </div>
   {% endif %}
-  <p class="muted">После одобрения в ленте появятся имя для публикации, текст, адрес объекта и проверенные фото. Не указывайте домашний адрес и контакты.</p>
   <div class="form-actions">
     <button type="submit" name="action" value="submit">{% if needs_revision %}Отправить на модерацию повторно{% else %}На модерацию{% endif %}</button>
     <button type="submit" class="button--secondary">{% if needs_revision %}Сохранить изменения{% else %}Сохранить черновик{% endif %}</button>
