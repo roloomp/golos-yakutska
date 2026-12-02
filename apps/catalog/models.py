@@ -86,6 +86,11 @@ class StatusEvent(models.Model):
 
     class Meta:
         ordering = ("-id",)
+        indexes = [
+            models.Index(
+                fields=("initiative", "next_status", "-created_at", "-id"), name="catalog_submission_event_idx",
+            ),
+        ]
 
 
 class Photo(models.Model):

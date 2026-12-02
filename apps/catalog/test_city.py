@@ -36,6 +36,13 @@ class CityPrototypeTests(TestCase):
         Image.new("RGB", (48, 36), "blue").save(output, "PNG")
         return SimpleUploadedFile("test.png", output.getvalue(), content_type="image/png")
 
+    def moderate(self, idea, action, reason=""):
+        detail = self.client.get(reverse("catalog:detail", args=[idea.pk]))
+        submission_id = detail.context["moderation_form"]["submission_id"].value()
+        return self.client.post(reverse("catalog:moderate", args=[idea.pk]), {
+            "action": action, "reason": reason, "submission_id": submission_id,
+        })
+
     def test_submit_with_photos_then_moderate_and_discuss(self):
         self.client.post(reverse("catalog:create"), {**self.fields, "photos": [self.upload(), self.upload()]})
         idea = Initiative.objects.get()
@@ -47,7 +54,7 @@ class CityPrototypeTests(TestCase):
         self.assertEqual(self.client.get(photo).headers["Content-Type"], "image/jpeg")
         self.client.force_login(self.moderator)
         self.assertEqual(self.client.get(photo).status_code, 200)
-        self.client.post(reverse("catalog:moderate", args=[idea.pk]), {"action": "publish"})
+        self.assertEqual(self.moderate(idea, "publish").status_code, 302)
         self.assertEqual(anonymous.get(photo).status_code, 200)
         self.assertContains(anonymous.get(reverse("catalog:index"), {"q": "ЛЕРМОНТОВА"}), idea.title)
         self.client.force_login(self.author)
@@ -77,7 +84,7 @@ class CityPrototypeTests(TestCase):
         idea = Initiative.objects.get()
         old_photo = idea.photos.get().pk
         self.client.force_login(self.moderator)
-        self.client.post(reverse("catalog:moderate", args=[idea.pk]), {"action": "return", "reason": "Замените фото."})
+        self.assertEqual(self.moderate(idea, "return", "Замените фото.").status_code, 302)
         self.client.force_login(self.author)
         response = self.client.post(reverse("catalog:edit", args=[idea.pk]),
                                     {**self.fields, "remove_photos": [old_photo], "photos": self.upload()})

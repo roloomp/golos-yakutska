@@ -38,7 +38,10 @@
     </div>
   {% endif %}
   <p class="muted">После одобрения в ленте появятся имя для публикации, текст, адрес объекта и проверенные фото. Не указывайте домашний адрес и контакты.</p>
-  <div class="form-actions"><button type="submit" name="action" value="submit">На модерацию</button><button type="submit" class="button--secondary">Сохранить черновик</button></div>
+  <div class="form-actions">
+    <button type="submit" name="action" value="submit">{% if needs_revision %}Отправить на модерацию повторно{% else %}На модерацию{% endif %}</button>
+    <button type="submit" class="button--secondary">{% if needs_revision %}Сохранить изменения{% else %}Сохранить черновик{% endif %}</button>
+  </div>
 </form>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>

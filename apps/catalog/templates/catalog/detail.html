@@ -3,6 +3,7 @@
 {% block title %}{{ title }} · Голос Якутска{% endblock %}
 {% block content %}
   <a class="back" href="{{ back_url }}">Лента инициатив</a>
+  {% if moderator_view %}<p><a href="{% url 'catalog:queue' %}">Очередь модерации</a></p>{% endif %}
   <article class="initiative-detail" data-state="{{ state }}">
     <div class="detail-labels"><span class="category">{{ topic|default:"Инициатива" }}</span><span class="state-chip">{{ state_label }}</span></div>
     <h1>{{ title }}</h1>
@@ -36,7 +37,7 @@
       <p><a href="{% url 'catalog:edit' id %}">Исправить идею</a></p>
       <form method="post" action="{% url 'catalog:submit' id %}" data-once>
         {% csrf_token %}
-        <button type="submit">Отправить на модерацию</button>
+        <button type="submit">{% if state == "NEEDS_REVISION" %}Отправить на модерацию повторно{% else %}Отправить на модерацию{% endif %}</button>
       </form>
     {% endif %}
     {% if moderation_form %}
@@ -44,6 +45,8 @@
       <form method="post" action="{% url 'catalog:moderate' id %}" class="catalog-form">
         {% csrf_token %}
         {{ moderation_form.action.errors }}
+        {{ moderation_form.submission_id.errors }}
+        {{ moderation_form.submission_id }}
         {{ moderation_form.non_field_errors }}
         {{ moderation_form.reason.as_field_group }}
         <p>
@@ -53,11 +56,12 @@
       </form>
     {% endif %}
     {% if events %}
-      <h2>История статусов</h2>
+      <h2>{% if moderator_view %}История модерации{% else %}История статусов{% endif %}</h2>
       <ul>
         {% for event in events %}
           <li>
-            {{ event.date|date:"d.m.Y H:i" }} · {{ event.state }}
+            <time datetime="{{ event.date|date:'c' }}">{{ event.date|date:"d.m.Y H:i" }}</time> · {{ event.action }}
+            {% if event.moderator %} · Модератор {{ event.moderator }}{% endif %}
             {% if event.reason %}<p>{{ event.reason|linebreaksbr }}</p>{% endif %}
           </li>
         {% endfor %}

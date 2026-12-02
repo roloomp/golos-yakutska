@@ -127,13 +127,30 @@ class CatalogFilter(TerritoryFilter):
     )
 
 
+class ModerationQueueFilter(forms.Form):
+    status = forms.ChoiceField(
+        label="Статус", required=False,
+        choices=[
+            (Initiative.Status.IN_MODERATION, Initiative.Status.IN_MODERATION.label),
+            (Initiative.Status.NEEDS_REVISION, Initiative.Status.NEEDS_REVISION.label),
+            (Initiative.Status.PUBLISHED, Initiative.Status.PUBLISHED.label),
+        ],
+    )
+    q = forms.CharField(label="Поиск по названию, описанию и адресу", max_length=200, required=False)
+    sort = forms.ChoiceField(
+        label="Дата отправки", required=False,
+        choices=[("", "Сначала ранние"), ("newest", "Сначала поздние")],
+    )
+
+
 class ModerationForm(forms.Form):
     action = forms.ChoiceField(
         widget=forms.HiddenInput,
         choices=(("publish", "Опубликовать"), ("return", "Вернуть на доработку")),
     )
+    submission_id = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Причина возврата", max_length=1000, required=False,
+        label="Причина решения (обязательна при возврате)", max_length=1000, required=False,
         widget=forms.Textarea(attrs={"rows": 4}),
     )
 

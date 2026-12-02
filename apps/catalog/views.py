@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Exists, Func, OuterRef, Q, TextField, Value
+from django.db.models import Exists, F, Func, OuterRef, Q, Subquery, TextField, Value
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28,6 +28,7 @@ from .forms import (
     EditCommentForm,
     InitiativeForm,
     ModerationForm,
+    ModerationQueueFilter,
     NewCommentForm,
     ReviewCommentForm,
     ReviewCommentReportForm,
@@ -48,6 +49,18 @@ def _search_text(field):
     )
 
 
+def _search_initiatives(items, query):
+    if not query:
+        return items
+    query = query.lower()
+    return items.alias(
+        search_title=_search_text("title"), search_description=_search_text("description"),
+        search_address=_search_text("address"),
+    ).filter(
+        Q(search_title__contains=query) | Q(search_description__contains=query) | Q(search_address__contains=query)
+    )
+
+
 def _catalog_query(request):
     return {
         key: request.GET[key]
@@ -65,14 +78,7 @@ def index(request):
     published = Initiative.objects.filter(status=Status.PUBLISHED)
     items = form.apply(published)
     if form.is_valid():
-        if query := form.cleaned_data["q"]:
-            items = items.alias(
-                search_title=_search_text("title"), search_description=_search_text("description"),
-                search_address=_search_text("address"),
-            ).filter(
-                Q(search_title__contains=query.lower()) | Q(search_description__contains=query.lower())
-                | Q(search_address__contains=query.lower())
-            )
+        items = _search_initiatives(items, form.cleaned_data["q"])
         if topic := form.cleaned_data["topic"]:
             items = items.filter(topic=topic)
     else:
@@ -98,8 +104,23 @@ def index(request):
 
 
 def _moderator_access(initiative, user):
-    return (initiative.status == Status.IN_MODERATION and services.can_moderate(user)
+    return (initiative.status != Status.DRAFT and services.can_moderate(user)
             and not services.is_author(initiative, user))
+
+
+def _moderation_history(initiative, moderator):
+    actions = {
+        (Status.DRAFT, Status.IN_MODERATION): "Отправлена на модерацию",
+        (Status.NEEDS_REVISION, Status.IN_MODERATION): "Повторно отправлена на модерацию",
+        (Status.IN_MODERATION, Status.NEEDS_REVISION): "Возвращена на доработку",
+        (Status.IN_MODERATION, Status.PUBLISHED): "Опубликована",
+    }
+    return [{
+        "action": actions.get((event.previous_status, event.next_status), event.get_next_status_display()),
+        "moderator": event.actor.public_name if moderator and event.previous_status == Status.IN_MODERATION else "",
+        "reason": event.reason if moderator or event.next_status == Status.NEEDS_REVISION else "",
+        "date": event.created_at,
+    } for event in initiative.status_events.select_related("actor").order_by("-created_at", "-pk")]
 
 
 def _discussion_query(request):
@@ -146,19 +167,16 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
     if initiative.status != Status.PUBLISHED and not (owner or moderator):
         raise Http404
     published = initiative.status == Status.PUBLISHED
+    can_review = moderator and initiative.status == Status.IN_MODERATION
     rounds = []
-    events = []
     if published:
         visible_rounds = public_rounds().filter(ballot__initiative_id=initiative.pk).select_related(
             "ballot", "review"
         ).prefetch_related("options").order_by("-starts_at", "-pk")
         rounds = [round_context(round_, request.user, on_initiative=True) for round_ in visible_rounds]
-    if owner or moderator:
-        events = [{
-            "state": event.get_next_status_display(), "reason": event.reason, "date": event.created_at,
-        } for event in initiative.status_events.all()]
+    events = _moderation_history(initiative, moderator) if owner or moderator else []
     photos = initiative.photos.order_by("pk")
-    if not (owner or moderator):
+    if not (owner or (moderator and not published)):
         photos = photos.filter(approved=True)
     discussion_query = _discussion_query(request)
     comments = _comment_page(initiative, request.user, discussion_query, comment_id) if published else None
@@ -188,7 +206,11 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
         "favorite_saved": favorite_saved,
         "favorite_query": params,
         "can_edit": owner and services.can_write(request.user) and initiative.status in services.EDITABLE,
-        "moderation_form": (moderation_form or ModerationForm()) if moderator else None,
+        "moderation_form": (
+            moderation_form or ModerationForm(initial={"submission_id": initiative.submission_id})
+            if can_review else None
+        ),
+        "moderator_view": moderator,
         "can_create_survey": published and is_organizer(request.user),
         "surveys": (
             Survey.objects.filter(initiative=initiative).order_by("-pk").values("id", "purpose")
@@ -201,7 +223,10 @@ def _detail(request, initiative, *, moderation_form=None, comment_form=None, com
 @never_cache
 @require_GET
 def detail(request, pk):
-    initiative = get_object_or_404(Initiative.objects.select_related("territory"), pk=pk)
+    items = Initiative.objects.select_related("territory")
+    if services.can_moderate(request.user):
+        items = items.annotate(submission_id=Subquery(services.submission_events(OuterRef("pk")).values("pk")[:1]))
+    initiative = get_object_or_404(items, pk=pk)
     return _detail(request, initiative)
 
 
@@ -280,10 +305,25 @@ def favorite(request, pk):
 def queue(request):
     if not services.can_moderate(request.user):
         raise PermissionDenied
-    items = Initiative.objects.filter(status=Status.IN_MODERATION).exclude(author=request.user).order_by("id")
+    form = ModerationQueueFilter(request.GET)
+    items = ()
+    empty = "Нет заявок по выбранным фильтрам"
+    if form.is_valid():
+        status = form.cleaned_data["status"] or Status.IN_MODERATION
+        query = form.cleaned_data["q"]
+        newest = form.cleaned_data["sort"] == "newest"
+        items = Initiative.objects.filter(status=status).exclude(author=request.user).annotate(
+            submitted_at=Subquery(services.submission_events(OuterRef("pk")).values("created_at")[:1]),
+        )
+        order = F("submitted_at").desc(nulls_last=True) if newest else F("submitted_at").asc(nulls_last=True)
+        items = _search_initiatives(items, query).order_by(order, "-pk" if newest else "pk").values(
+            "id", "title", "submitted_at",
+        )
+        if status == Status.IN_MODERATION and not query:
+            empty = "Новых инициатив нет"
     return render(request, "catalog/worklist.html", {
-        "heading": "Очередь модерации", "empty": "Новых инициатив нет",
-        "items": items.values("id", "title"),
+        "heading": "Очередь модерации", "empty": empty, "filter_form": form,
+        "items": items,
         "pending_comments": Comment.objects.filter(state=Comment.State.PENDING, initiative__status=Status.PUBLISHED)
             .exclude(author=request.user).order_by("pk").values("id", "text", "initiative__title", "edited_at"),
     })
@@ -374,6 +414,7 @@ def _edit(request, initiative):
         return redirect("catalog:detail", pk=initiative.pk)
     return render(request, "catalog/form.html", {
         "form": form, "heading": "Исправить идею", "initiative_id": initiative.pk,
+        "needs_revision": initiative.status == Status.NEEDS_REVISION,
     })
 
 
@@ -398,7 +439,7 @@ def moderate(request, pk):
     form = ModerationForm(request.POST)
     if not form.is_valid():
         initiative = get_object_or_404(Initiative, pk=pk)
-        if not _moderator_access(initiative, request.user):
+        if initiative.status != Status.IN_MODERATION or not _moderator_access(initiative, request.user):
             raise PermissionDenied
         return _detail(request, initiative, moderation_form=form, status=400)
     error = services.moderate(pk, request.user, **form.cleaned_data)
@@ -417,8 +458,8 @@ def moderate(request, pk):
 def photo(request, pk):
     item = get_object_or_404(Photo.objects.select_related("initiative"), pk=pk)
     idea = item.initiative
-    if not (item.approved and idea.status == Status.PUBLISHED
-            or services.is_author(idea, request.user) or _moderator_access(idea, request.user)):
+    if not (item.approved and idea.status == Status.PUBLISHED or services.is_author(idea, request.user)
+            or (idea.status != Status.PUBLISHED and _moderator_access(idea, request.user))):
         raise Http404
     return HttpResponse(bytes(item.image), content_type="image/jpeg")
 

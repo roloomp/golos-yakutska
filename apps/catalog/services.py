@@ -38,6 +38,12 @@ def locked_initiative(pk):
     return get_object_or_404(Initiative.objects.select_for_update(), pk=pk)
 
 
+def submission_events(initiative_id):
+    return StatusEvent.objects.filter(
+        initiative_id=initiative_id, next_status=Status.IN_MODERATION,
+    ).order_by("-created_at", "-pk")
+
+
 @transaction.atomic
 def submit(pk, user):
     if not can_write(user):
@@ -53,7 +59,7 @@ def submit(pk, user):
 
 
 @transaction.atomic
-def moderate(pk, moderator, action, reason):
+def moderate(pk, moderator, action, reason, *, submission_id=...):
     if not can_moderate(moderator):
         raise PermissionDenied
     initiative = locked_initiative(pk)
@@ -61,9 +67,13 @@ def moderate(pk, moderator, action, reason):
         raise PermissionDenied
     if initiative.status != Status.IN_MODERATION:
         return "Инициатива уже вышла из модерации."
+    if submission_id is not ...:
+        current = submission_events(pk).values_list("pk", flat=True).first()
+        if submission_id != current:
+            return "Данные о подаче изменились. Откройте инициативу из очереди, чтобы проверить актуальную версию."
     if action == "publish":
         initiative.photos.update(approved=True)
-        _record_transition(initiative, moderator, Status.PUBLISHED)
+        _record_transition(initiative, moderator, Status.PUBLISHED, reason.strip())
     elif action == "return" and reason.strip():
         _record_transition(initiative, moderator, Status.NEEDS_REVISION, reason.strip())
     else:
