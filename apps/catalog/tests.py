@@ -662,10 +662,10 @@ class CatalogConcurrencyTests(TransactionTestCase):
 class CategoryMigrationTests(TransactionTestCase):
     def test_existing_topic_assignments_are_migrated(self):
         previous = [("catalog", "0009_submission_event_index")]
-        latest = [("catalog", "0012_remove_legacy_initiative_topic")]
         connection = connections[DEFAULT_DB_ALIAS]
         author = user(1)
         executor = MigrationExecutor(connection)
+        latest = executor.loader.graph.leaf_nodes()
         self.addCleanup(lambda: MigrationExecutor(connection).migrate(latest))
         executor.migrate(previous)
         old_model = executor.loader.project_state(previous).apps.get_model("catalog", "Initiative")

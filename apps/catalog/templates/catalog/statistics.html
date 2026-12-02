@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Статистика — Голос Якутска{% endblock %}
+{% block content %}
+  <p><a href="{% url 'accounts:profile' %}">Профиль</a></p>
+  <h1>Статистика</h1>
+
+  <section class="poll-results-panel">
+    <h2>Инициативы по статусам</h2>
+    <p>Всего инициатив <strong>{{ initiative_total }}</strong></p>
+    {% if not initiative_total %}<p>Инициатив пока нет.</p>{% endif %}
+    <table class="poll-results">
+      <thead><tr><th scope="col">Статус</th><th scope="col">Инициативы</th></tr></thead>
+      <tbody>
+        {% for row in statuses %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td>{{ row.count }} <meter min="0" max="{{ initiative_total|default:1|stringformat:'d' }}" value="{{ row.count|stringformat:'d' }}" aria-hidden="true"></meter></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="poll-results-panel">
+    <h2>Участие в голосованиях</h2>
+    <dl class="profile">
+      <dt>Туры, доступные для просмотра</dt><dd>{{ participation.rounds }}</dd>
+      <dt>Сейчас идёт голосование</dt><dd>{{ participation.active_rounds }}</dd>
+    </dl>
+    {% if not participation.votes %}<p>Голосов пока нет.</p>{% endif %}
+    <table class="poll-results">
+      <thead><tr><th scope="col">Показатель</th><th scope="col">Количество</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Принятые голоса</th><td>{{ participation.votes }} <meter min="0" max="{{ participation.votes|default:1|stringformat:'d' }}" value="{{ participation.votes|stringformat:'d' }}" aria-hidden="true"></meter></td></tr>
+        <tr><th scope="row">Уникальные аккаунты, подавшие голос</th><td>{{ participation.accounts }} <meter min="0" max="{{ participation.votes|default:1|stringformat:'d' }}" value="{{ participation.accounts|stringformat:'d' }}" aria-hidden="true"></meter></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="poll-results-panel">
+    <h2>Активность по территориям</h2>
+    {% if territories %}
+      <p>Голоса отнесены к территории инициативы. Полосы сравнивают значения внутри каждого столбца.</p>
+      <table class="poll-results">
+        <thead><tr><th scope="col">Территория</th><th scope="col">Инициативы</th><th scope="col">Голоса</th></tr></thead>
+        <tbody>
+          {% for row in territories %}
+            <tr>
+              <th scope="row">{{ row.name }}</th>
+              <td>{{ row.initiatives }} <meter min="0" max="{{ max_territory_initiatives|default:1|stringformat:'d' }}" value="{{ row.initiatives|stringformat:'d' }}" aria-hidden="true"></meter></td>
+              <td>{{ row.votes }} <meter min="0" max="{{ max_territory_votes|default:1|stringformat:'d' }}" value="{{ row.votes|stringformat:'d' }}" aria-hidden="true"></meter></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Активности по территориям пока нет.</p>
+    {% endif %}
+  </section>
+{% endblock %}

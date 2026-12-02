@@ -60,6 +60,7 @@ class Initiative(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=("status", "-id"), name="catalog_status_recent_idx")]
+        permissions = [("view_statistics", "Просмотр общей статистики")]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(latitude__isnull=True, longitude__isnull=True)

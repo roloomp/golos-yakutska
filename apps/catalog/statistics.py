@@ -1,0 +1,53 @@
+from collections import Counter
+
+from django.db.models import Count, F, Q
+
+from apps.polls.models import Vote
+from apps.polls.services import public_rounds
+
+from .models import Initiative, Territory
+from .presentation import open_polls
+
+CITYWIDE = object()
+
+
+def _territory_key(row):
+    return CITYWIDE if row["citywide"] else row["territory_id"]
+
+
+def statistics_context():
+    statuses = Counter()
+    initiatives_by_territory = Counter()
+    for row in Initiative.objects.values("status", "territory_id", "citywide").annotate(count=Count("pk")):
+        statuses[row["status"]] += row["count"]
+        initiatives_by_territory[_territory_key(row)] += row["count"]
+
+    rounds = public_rounds()
+    round_counts = rounds.aggregate(
+        rounds=Count("pk"),
+        active_rounds=Count("pk", filter=Q(pk__in=open_polls())),
+    )
+    votes = Vote.objects.filter(round__in=rounds)
+    participation = votes.aggregate(votes=Count("pk"), accounts=Count("account_id", distinct=True))
+    votes_by_territory = Counter()
+    for row in votes.annotate(
+        territory_id=F("round__ballot__initiative__territory_id"),
+        citywide=F("round__ballot__initiative__citywide"),
+    ).values("territory_id", "citywide").annotate(count=Count("pk")):
+        votes_by_territory[_territory_key(row)] += row["count"]
+
+    territories = list(Territory.objects.values_list("pk", "name"))
+    territories.extend(((CITYWIDE, "Общегородские"), (None, "Без территории")))
+    territory_rows = [
+        {"name": name, "initiatives": initiatives_by_territory[key], "votes": votes_by_territory[key]}
+        for key, name in territories
+        if initiatives_by_territory[key] or votes_by_territory[key]
+    ]
+    return {
+        "initiative_total": sum(statuses.values()),
+        "statuses": [{"label": label, "count": statuses[value]} for value, label in Initiative.Status.choices],
+        "participation": {**round_counts, **participation},
+        "territories": territory_rows,
+        "max_territory_initiatives": max((row["initiatives"] for row in territory_rows), default=0),
+        "max_territory_votes": max((row["votes"] for row in territory_rows), default=0),
+    }

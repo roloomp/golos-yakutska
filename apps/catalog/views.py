@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -35,6 +35,7 @@ from .forms import (
 )
 from .models import Category, Comment, CommentReport, Favorite, Initiative, Photo
 from .presentation import DEMO_PHOTOS, card_rows, decorate_card, open_polls, order_catalog
+from .statistics import statistics_context
 
 Status = Initiative.Status
 # PostgreSQL with locale C does not fold Cyrillic case.
@@ -69,6 +70,14 @@ def _catalog_query(request):
         )
         if key in request.GET and len(request.GET[key]) <= limit
     }
+
+
+@never_cache
+@login_required
+@permission_required("catalog.view_statistics", raise_exception=True)
+@require_GET
+def statistics(request):
+    return render(request, "catalog/statistics.html", statistics_context())
 
 
 @never_cache

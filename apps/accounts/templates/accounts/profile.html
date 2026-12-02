@@ -7,6 +7,7 @@
   <div class="profile-actions">
   {% if catalog_writable and user.role == "MODERATOR" %}<a class="button button--secondary" href="{% url 'catalog:queue' %}">Интерфейс модератора</a>{% endif %}
   {% if polls_writable and user.role == "ORGANIZER" %}<a class="button button--secondary" href="{% url 'polls:organize' %}">Управление голосованиями</a>{% endif %}
+  {% if perms.catalog.view_statistics %}<a class="button button--secondary" href="{% url 'catalog:statistics' %}">Статистика</a>{% endif %}
   </div>
   <dl class="profile">
     <dt>Номер телефона</dt><dd>{{ user.phone }}</dd>
