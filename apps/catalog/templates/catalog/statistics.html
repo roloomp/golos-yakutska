@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Статистика — Голос Якутска{% endblock %}
 {% block content %}
-  <p><a href="{% url 'accounts:profile' %}">Профиль</a></p>
+  <p><a class="page-action" href="{% url 'accounts:profile' %}">Профиль</a></p>
   <h1>Статистика</h1>
 
   <section class="poll-results-panel">
@@ -41,8 +41,8 @@
     <h2>Активность по территориям</h2>
     {% if territories %}
       <p>Голоса отнесены к территории инициативы. Полосы сравнивают значения внутри каждого столбца.</p>
-      <table class="poll-results">
-        <thead><tr><th scope="col">Территория</th><th scope="col">Инициативы</th><th scope="col">Голоса</th></tr></thead>
+      <table class="poll-results territory-results">
+        <thead><tr><th scope="col">Территория</th><th scope="col"><span class="territory-results-label">Инициативы</span><span class="territory-results-short-label">Идеи</span></th><th scope="col">Голоса</th></tr></thead>
         <tbody>
           {% for row in territories %}
             <tr>

@@ -52,7 +52,7 @@
         {{ moderation_form.submission_id }}
         {{ moderation_form.non_field_errors }}
         {{ moderation_form.reason.as_field_group }}
-        <p>
+        <p class="moderation-actions">
           <button type="submit" name="action" value="publish">Опубликовать</button>
           <button class="button--secondary" type="submit" name="action" value="return">Вернуть на доработку</button>
         </p>

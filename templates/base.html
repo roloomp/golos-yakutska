@@ -23,7 +23,7 @@
         {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
         <button aria-label="Найти">{% include "icon.html" with name="search" %}</button>
       </form>
-      <a class="account-link" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span>{% if user.is_authenticated %}Личный кабинет{% else %}Войти{% endif %}</span></a>
+      <a class="account-link" aria-labelledby="account-link-label" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span id="account-link-label">{% if user.is_authenticated %}Личный кабинет{% else %}Войти{% endif %}</span></a>
       <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Меню" hidden>{% include "icon.html" with name="menu" %}</button>
     </div>
   </header>

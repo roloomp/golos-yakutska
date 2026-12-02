@@ -18,7 +18,7 @@
     {% endfor %}
   </ul>
   {% if rounds.has_other_pages %}
-    <nav aria-label="Страницы голосований">
+    <nav class="pagination" aria-label="Страницы голосований">
       {% if rounds.has_previous %}<a href="{% querystring page=rounds.previous_page_number %}">Предыдущая</a>{% endif %}
       {{ rounds.number }} из {{ rounds.paginator.num_pages }}
       {% if rounds.has_next %}<a href="{% querystring page=rounds.next_page_number %}">Следующая</a>{% endif %}

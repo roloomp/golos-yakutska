@@ -212,3 +212,33 @@ img {max-width:100%}
 .filter-controls label {display:block;font-weight:600}
 .filter-controls select {width:100%;min-height:48px;border:1px solid var(--border);border-radius:var(--radius);font:inherit}
 @media(max-width:580px){.district-panel{display:block}.district-form{margin-top:12px}.mast-inner{gap:8px}.wordmark{flex:1}.wordmark span{font-size:1rem}.account-link{width:48px;flex-shrink:0}.menu-toggle{flex-shrink:0}.hero h1{font-size:2rem}.hero-button{white-space:normal}.detail-labels,.card-footer{flex-wrap:wrap}.tabs a{min-height:48px}.site-main,.wrap,.site-footer{width:calc(100% - 24px)}}
+
+.territory-results-short-label {display:none}
+@media (max-width: 580px) {
+  .nav-band .tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .nav-band .tabs a {margin:0;padding-inline:4px}
+  .nav-band .tabs a:has(.count) {grid-column:1 / -1}
+  .nav-band .tabs .count {flex-shrink:0;margin-inline-start:4px}
+  .discussion-jump,.form-actions > a,.pagination a,.page-action {
+    display:inline-flex;align-items:center;min-height:var(--control-min);padding-block:6px;
+  }
+  .pagination {flex-wrap:wrap;gap:4px 12px}
+  .catalog-form > div:has(> label) + div:has(> label),.catalog-form > .form-actions {margin-top:12px}
+  .moderation-actions {display:flex;flex-direction:column;gap:12px}
+  .catalog-form label:has(input[type=checkbox]),.form-field:has(> input[type=checkbox]) > label {
+    display:flex;align-items:center;min-height:var(--control-min);cursor:pointer;
+  }
+  .form-field fieldset {margin:0}
+  .form-field:has(#id_remove_photos) {display:block}
+  .form-field input[type=file] {padding:10px}
+  .preview-strip figure {margin:0;max-width:100%}
+  .poll-results {table-layout:fixed}
+  .poll-results th,.poll-results td {padding:4px;vertical-align:top}
+  .poll-results th {font-size:.94rem}
+  .poll-results thead th:first-child {width:54%}
+  .poll-results thead th:first-child:has(~ th:nth-child(3)) {width:40%}
+  .territory-results thead th:first-child:has(~ th:nth-child(3)) {width:48%}
+  .territory-results-label {display:none}
+  .territory-results-short-label {display:inline}
+  .poll-results meter {width:100%;min-width:0}
+}
