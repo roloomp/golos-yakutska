@@ -7,6 +7,7 @@
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import django.conf.locale
 from django.core.exceptions import ImproperlyConfigured
@@ -147,6 +148,27 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+PASSWORD_RESET_TIMEOUT = int(env("DJANGO_PASSWORD_RESET_TIMEOUT", "3600"))
+PASSWORD_RESET_ORIGIN = env("DJANGO_PASSWORD_RESET_ORIGIN", "")
+if PASSWORD_RESET_ORIGIN:
+    reset_origin = urlsplit(PASSWORD_RESET_ORIGIN)
+    if (
+        reset_origin.scheme not in ({"http", "https"} if DEBUG else {"https"})
+        or not reset_origin.hostname
+        or reset_origin.username is not None
+        or reset_origin.path or reset_origin.query or reset_origin.fragment
+    ):
+        raise ImproperlyConfigured("DJANGO_PASSWORD_RESET_ORIGIN должен содержать только схему и хост сайта.")
+if PASSWORD_RESET_TIMEOUT <= 0:
+    raise ImproperlyConfigured("DJANGO_PASSWORD_RESET_TIMEOUT должен быть больше нуля.")
+
+EMAIL_HOST = env("DJANGO_EMAIL_HOST", "localhost")
+EMAIL_PORT = int(env("DJANGO_EMAIL_PORT", "25"))
+EMAIL_HOST_USER = env("DJANGO_EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env("DJANGO_EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env("DJANGO_EMAIL_USE_TLS", "0") == "1"
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", "webmaster@localhost")
 
 # --- Язык и время ---------------------------------------------------------
 

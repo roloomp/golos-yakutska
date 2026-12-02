@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
+from django.db.models.functions import Upper
 from django.utils import timezone
 
 from .phone import normalize_phone, validate_phone
@@ -55,6 +56,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name="Мой округ",
     )
     display_name = models.CharField("имя для комментариев", max_length=60, blank=True)
+    email = models.EmailField("почта для восстановления", blank=True)
     recovery_code_hash = models.CharField(max_length=64, blank=True, editable=False)
     role = models.CharField("роль", max_length=16, choices=Role.choices, default=Role.RESIDENT)
     gosuslugi_linked_at = models.DateTimeField(
@@ -72,6 +74,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
+        constraints = [
+            models.UniqueConstraint(Upper("email"), condition=~models.Q(email=""), name="accounts_user_email_unique"),
+        ]
 
     def __str__(self):
         return self.public_name
@@ -87,6 +92,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def has_gosuslugi(self):
         return self.gosuslugi_linked_at is not None
+
+
+class PasswordResetRequest(models.Model):
+    email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
 
 class Notification(models.Model):

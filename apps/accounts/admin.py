@@ -36,6 +36,10 @@ class UserAdmin(BaseUserAdmin):
     filter_horizontal = ("groups", "user_permissions")
     fieldsets = (
         (None, {"fields": ("phone", "password")}),
+        ("Восстановление пароля", {
+            "fields": ("email",),
+            "description": "Укажите адрес только после проверки, что он принадлежит владельцу аккаунта.",
+        }),
         ("Профиль", {"fields": ("display_name", "role", "gosuslugi_linked_at")}),
         (
             "Права",

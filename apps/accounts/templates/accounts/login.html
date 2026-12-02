@@ -10,6 +10,9 @@
     {% include "accounts/_field.html" with field=form.password %}
     <button type="submit">Войти</button>
   </form>
-  {% if password_management_open %}<p><a href="{% url 'accounts:password_recover' %}">Забыли пароль?</a></p>{% endif %}
+  {% if password_management_open %}
+    <p><a href="{% if password_reset_open %}{% url 'accounts:password_reset' %}{% else %}{% url 'accounts:password_recover' %}{% endif %}">Забыли пароль?</a></p>
+    {% if password_reset_open %}<p><a href="{% url 'accounts:password_recover' %}">Восстановить по резервному коду</a></p>{% endif %}
+  {% endif %}
   {% if registration_open %}<p>Нет аккаунта? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>{% endif %}
 {% endblock %}
