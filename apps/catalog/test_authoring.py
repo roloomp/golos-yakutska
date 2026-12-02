@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 from unittest.mock import patch
 from urllib.parse import parse_qsl
@@ -212,8 +213,11 @@ class CatalogAuthoringTests(CatalogCase):
 class CheckpointAuthoringTests(CheckpointCase):
     def test_ai_access_and_preservation(self):
         url = reverse("catalog:suggestion")
-        fields = {"category": Category.objects.get(slug="light").pk,
-                  "description": "Исходный текст", "title": "Двор"}
+        category = Category.objects.get(slug="light")
+        fields = {
+            "category": category.pk, "description": "Темнеет у входа во двор", "title": "Освещение входа",
+            "solution": "Проверить два фонаря", "address": "Вымышленная улица", "latitude": "62.028100",
+        }
         before = Initiative.objects.count()
         with override_settings(AI_BACKEND="off"):
             self.assertEqual(self.client.post(url, fields).status_code, 403)
@@ -230,13 +234,36 @@ class CheckpointAuthoringTests(CheckpointCase):
             response = self.client.post(url, fields)
             self.assertContains(response, "Можно продолжить вручную")
             self.assertContains(response, fields["description"])
-            self.assertNotIn(fields["description"], str(transport.request.call_args))
-            self.assertNotIn(self.user.phone, str(transport.request.call_args))
+            self.assertContains(response, fields["solution"])
+            prompt = json.loads(transport.request.call_args.args[2])["prompt"]
+            draft = json.loads(prompt.split("\nЧерновик:\n", 1)[1])
+            self.assertEqual(draft, {
+                "категория": category.name, "название": fields["title"],
+                "описание проблемы": fields["description"], "предлагаемое решение": fields["solution"],
+            })
+            self.assertNotIn(fields["address"], prompt)
+            self.assertNotIn(fields["latitude"], prompt)
+            self.assertNotIn(self.user.phone, prompt)
             transport.request.side_effect = None
             transport.getresponse.return_value.status = 200
             transport.getresponse.return_value.read.return_value = b'{"done":true,"response":"<b>idea</b>"}'
             self.assertContains(self.client.post(url, fields), "&lt;b&gt;idea&lt;/b&gt;")
         self.assertEqual(Initiative.objects.count(), before)
+
+    @override_settings(AI_BACKEND="local")
+    def test_local_ai_requires_a_problem_description(self):
+        create = self.client.get(reverse("catalog:create"))
+        self.assertContains(create, "локальная модель прочитает название, описание проблемы")
+        with patch("apps.catalog.assistant.OllamaClient") as client:
+            response = self.client.post(
+                reverse("catalog:suggestion"),
+                {"category": Category.objects.get(slug="light").pk, "title": "Двор", "description": "   "},
+                HTTP_ACCEPT="application/json",
+            )
+        self.assertEqual(response.json(), {
+            "advice": "", "message": "Опишите проблему своими словами, чтобы получить подсказку.",
+        })
+        client.assert_not_called()
 
     @override_settings(AI_BACKEND="example")
     def test_new_category_uses_generic_ai_example(self):

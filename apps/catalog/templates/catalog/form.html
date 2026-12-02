@@ -31,10 +31,11 @@
     {% endfor %}
   </div>
   {% if ai_backend and ai_backend != "off" %}
-    <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}">{% include "icon.html" with name="bulb" %}Помочь составить заявку</button>
+    <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}"{% if ai_backend == "local" %} aria-describedby="advice-privacy"{% endif %}>{% include "icon.html" with name="bulb" %}Помочь составить заявку</button>
+    {% if ai_backend == "local" %}<p id="advice-privacy" class="field__help">Для подсказки локальная модель прочитает название, описание проблемы и предложенное решение. Уберите из текста личные данные.</p>{% endif %}
     <div class="notice" id="advice-panel">
       <strong>{% if ai_backend == "example" %}Демонстрационный пример — ИИ не вызывается{% else %}Подсказка локальной модели{% endif %}</strong>
-      <p id="advice-text" aria-live="polite">{{ advice|default:"Выберите категорию, чтобы получить редактируемую подсказку." }}</p>
+      <p id="advice-text" aria-live="polite">{% if advice %}{{ advice }}{% elif ai_backend == "local" %}Опишите проблему и выберите категорию. Модель предложит, какими деталями дополнить заявку.{% else %}Выберите категорию, чтобы увидеть пример.{% endif %}</p>
       <button id="use-advice" type="button" class="button--secondary" hidden>Добавить в решение</button>
     </div>
   {% endif %}

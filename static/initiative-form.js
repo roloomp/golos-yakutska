@@ -86,12 +86,16 @@ if (helper) {
       return;
     }
     helper.disabled = true;
+    advice.textContent = "Готовим подсказку…";
     try {
-      const body = new URLSearchParams({category, csrfmiddlewaretoken: helper.form.elements.csrfmiddlewaretoken.value});
+      const body = new FormData();
+      for (const name of ["category", "title", "description", "solution", "csrfmiddlewaretoken"]) {
+        body.set(name, helper.form.elements.namedItem(name).value);
+      }
       const response = await fetch(helper.formAction, {method: "POST", body, headers: {Accept: "application/json"}});
       if (!response.ok) throw new Error();
-      const {advice: text} = await response.json();
-      advice.textContent = text || "Подсказка недоступна. Можно продолжить вручную.";
+      const {advice: text, message} = await response.json();
+      advice.textContent = text || message || "Подсказка недоступна. Можно продолжить вручную.";
       use.hidden = !text;
     } catch {
       advice.textContent = "Подсказка недоступна. Можно продолжить вручную.";

@@ -45,23 +45,29 @@ def create(request):
 def suggestion(request):
     if not services.can_write(request.user) or settings.AI_BACKEND == "off":
         raise PermissionDenied
-    advice = ""
-    try:
-        category = Category.objects.get(pk=request.POST.get("category"))
-    except (Category.DoesNotExist, ValueError):
-        if request.headers.get("Accept") != "application/json":
-            messages.info(request, "Выберите категорию для подсказки.")
-    else:
-        try:
-            advice = assistant.suggest(category)
-        except assistant.SuggestionUnavailable:
-            if request.headers.get("Accept") != "application/json":
-                messages.info(request, "Подсказка недоступна. Можно продолжить вручную.")
-    if request.headers.get("Accept") == "application/json":
-        return JsonResponse({"advice": advice})
     fields = InitiativeForm.Meta.fields
     initial = {key: request.POST.get(key, "") for key in fields}
     initial["citywide"] = "citywide" in request.POST
+    advice = ""
+    message = ""
+    try:
+        category = Category.objects.get(pk=initial["category"])
+    except (Category.DoesNotExist, ValueError):
+        message = "Выберите категорию для подсказки."
+    else:
+        if settings.AI_BACKEND == "local" and not initial["description"].strip():
+            message = "Опишите проблему своими словами, чтобы получить подсказку."
+        else:
+            try:
+                advice = assistant.suggest(
+                    category, title=initial["title"], description=initial["description"], solution=initial["solution"],
+                )
+            except assistant.SuggestionUnavailable:
+                message = "Подсказка недоступна. Можно продолжить вручную."
+    if request.headers.get("Accept") == "application/json":
+        return JsonResponse({"advice": advice, "message": message} if message else {"advice": advice})
+    if message:
+        messages.info(request, message)
     return render(request, "catalog/form.html", {
         "form": InitiativeForm(initial=initial), "heading": "Новая инициатива",
         "ai_backend": settings.AI_BACKEND, "advice": advice,
