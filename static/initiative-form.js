@@ -3,7 +3,7 @@ import {createInitiativeMap} from "./initiative-map.js";
 const input = document.getElementById("id_photos");
 const preview = document.getElementById("photo-preview");
 let urls = [];
-input.addEventListener("change", () => {
+input?.addEventListener("change", () => {
   urls.forEach(url => URL.revokeObjectURL(url));
   urls = [];
   preview.replaceChildren();
@@ -23,8 +23,7 @@ input.addEventListener("change", () => {
   });
 });
 
-async function initLocationMap() {
-  const container = document.getElementById("initiative-map");
+async function initLocationMap(container, retry) {
   const error = document.getElementById("initiative-map-error");
   const latitude = document.getElementById("id_latitude");
   const longitude = document.getElementById("id_longitude");
@@ -36,19 +35,21 @@ async function initLocationMap() {
     ? [lat, lng] : null;
 
   const {map, tiles} = await createInitiativeMap(container, point ?? [62.0281, 129.7325], point ? 16 : 12);
-  tiles.on("loading", () => { error.hidden = true; })
+  tiles.on("loading", () => {
+    error.hidden = true;
+    retry.hidden = true;
+  })
     .on("tileload", () => { selectCenter.disabled = false; })
-    .on("tileerror", ({tile}) => {
-      console.warn("Яндекс Карты: тайл не загрузился", tile?.src?.replace(/apikey=[^&]*/, "apikey=***"));
+    .on("tileerror", () => {
       error.hidden = false;
+      retry.hidden = false;
     })
     .addTo(map);
 
   const marker = L.circleMarker(point ?? [0, 0], {
     radius: 8, color: "#fff", weight: 2, fillColor: "#154d91", fillOpacity: 1, interactive: false,
   });
-  function selectPoint(latlng) {
-    if (selectCenter.disabled) return;
+  function setPoint(latlng) {
     const position = latlng.wrap();
     latitude.value = position.lat.toFixed(6);
     longitude.value = position.lng.toFixed(6);
@@ -56,7 +57,10 @@ async function initLocationMap() {
     marker.setLatLng(position).addTo(map);
     status.textContent = status.dataset.selected;
   }
-  if (point) {
+  function selectPoint(latlng) {
+    if (!selectCenter.disabled) setPoint(latlng);
+  }
+  if (point && latitude.value && longitude.value) {
     marker.addTo(map);
     status.textContent = status.dataset.selected;
   }
@@ -64,7 +68,21 @@ async function initLocationMap() {
   selectCenter.addEventListener("click", () => selectPoint(map.getCenter()));
   selectCenter.hidden = false;
   document.getElementById("initiative-map-help").hidden = false;
-  container.focus();
+  return {
+    retryTiles() {
+      tiles.redraw();
+      container.focus();
+    },
+    clearPoint() {
+      marker.remove();
+      status.textContent = "";
+    },
+    showAddress({latitude, longitude}) {
+      const position = L.latLng(latitude, longitude);
+      map.setView(position, 17);
+      setPoint(position);
+    },
+  };
 }
 
 const helper = document.getElementById("assistant-button");
@@ -108,18 +126,94 @@ if (helper) {
   });
 }
 
-const openMap = document.getElementById("open-initiative-map");
-if (openMap) openMap.hidden = false;
-openMap?.addEventListener("click", async () => {
+const mapContainer = document.getElementById("initiative-map");
+const mapRetry = document.getElementById("retry-initiative-map");
+let mapRequest;
+let locationMap;
+
+async function openLocationMap() {
+  if (mapRequest) return mapRequest;
   const error = document.getElementById("initiative-map-error");
-  openMap.disabled = true;
   error.hidden = true;
-  try {
-    await initLocationMap();
-    openMap.hidden = true;
-  } catch (reason) {
-    console.error("Карта не открылась:", reason);
+  mapRetry.hidden = true;
+  mapContainer.hidden = false;
+  mapContainer.setAttribute("aria-busy", "true");
+  mapRequest = initLocationMap(mapContainer, mapRetry).then(controls => {
+    locationMap = controls;
+    return controls;
+  }).catch(() => {
     error.hidden = false;
-    openMap.disabled = false;
-  }
+    mapContainer.hidden = true;
+    mapRetry.hidden = false;
+    mapRequest = undefined;
+    return null;
+  }).finally(() => {
+    mapContainer.removeAttribute("aria-busy");
+  });
+  return mapRequest;
+}
+
+mapRetry?.addEventListener("click", () => {
+  if (locationMap) locationMap.retryTiles();
+  else openLocationMap();
 });
+if (mapContainer) openLocationMap();
+
+const findAddress = document.getElementById("find-initiative-address");
+if (findAddress) {
+  const form = findAddress.form;
+  const address = form.elements.namedItem("address");
+  const latitude = form.elements.namedItem("latitude");
+  const longitude = form.elements.namedItem("longitude");
+  const status = document.getElementById("address-search-status");
+  let revision = 0;
+
+  findAddress.hidden = false;
+  document.getElementById("address-search-help").hidden = false;
+  latitude.addEventListener("change", () => {
+    revision++;
+    status.textContent = "";
+  });
+  address.addEventListener("input", () => {
+    revision++;
+    if (status.textContent === findAddress.dataset.loading) status.textContent = "";
+    if (latitude.value || longitude.value) {
+      latitude.value = "";
+      longitude.value = "";
+      locationMap?.clearPoint();
+      status.textContent = findAddress.dataset.changed;
+    }
+  });
+  findAddress.addEventListener("click", async () => {
+    const query = address.value.trim();
+    if (!query) {
+      status.textContent = findAddress.dataset.empty;
+      address.focus();
+      return;
+    }
+    const searchRevision = revision;
+    findAddress.disabled = true;
+    status.textContent = findAddress.dataset.loading;
+    try {
+      const body = new FormData();
+      body.set("address", query);
+      body.set("csrfmiddlewaretoken", form.elements.namedItem("csrfmiddlewaretoken").value);
+      const response = await fetch(findAddress.dataset.url, {method: "POST", body});
+      const match = await response.json();
+      if (searchRevision !== revision) return;
+      if (!response.ok) {
+        status.textContent = match.message || findAddress.dataset.error;
+        return;
+      }
+      const controls = await openLocationMap();
+      if (searchRevision !== revision) return;
+      if (!controls) throw new Error();
+      controls.showAddress(match);
+      status.textContent = match.address;
+    } catch {
+      if (searchRevision === revision) status.textContent = findAddress.dataset.error;
+    } finally {
+      findAddress.disabled = false;
+    }
+  });
+}

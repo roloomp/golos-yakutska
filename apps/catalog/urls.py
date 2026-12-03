@@ -19,6 +19,7 @@ urlpatterns = [
     path("mine/", cabinet.mine, name="mine"),
     path("favorites/", cabinet.favorites, name="favorites"),
     path("new/suggestion/", authoring.suggestion, name="suggestion"),
+    path("new/geocode/", authoring.geocode, name="geocode"),
     path("new/", authoring.create, name="create"),
     path("moderation/", moderation.queue, name="queue"),
     path("<int:pk>/", browse.detail, name="detail"),

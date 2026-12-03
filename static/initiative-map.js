@@ -1,6 +1,6 @@
 function loadAsset(element, attributes) {
   return new Promise((resolve, reject) => {
-    Object.assign(element, attributes, {crossOrigin: "anonymous"});
+    Object.assign(element, attributes);
     element.addEventListener("load", resolve, {once: true});
     element.addEventListener("error", reject, {once: true});
     document.head.append(element);
@@ -13,11 +13,11 @@ export async function createInitiativeMap(container, center, zoom) {
   try {
     await Promise.all([
       loadAsset(css, {
-        rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+        rel: "stylesheet", href: new URL("./vendor/leaflet-1.9.4/leaflet.css", import.meta.url).href,
         integrity: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
       }),
       loadAsset(script, {
-        src: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+        src: new URL("./vendor/leaflet-1.9.4/leaflet.js", import.meta.url).href,
         integrity: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
       }),
     ]);

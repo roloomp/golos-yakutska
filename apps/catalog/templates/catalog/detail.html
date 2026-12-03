@@ -10,16 +10,6 @@
     <h1>{{ title }}</h1>
     <div class="detail-labels"><span class="state-chip">{{ state_label }}</span><span class="category">{% if category %}{% translate category %}{% else %}{% translate "Без категории" %}{% endif %}</span></div>
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:_("Якутск") }}{% if territory %} · {% translate territory %}{% endif %}</p>
-    <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{% if author_url %}<a href="{{ author_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}<small>{{ created|date:"j E Y" }}</small></div></div>
-    {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} {% translate "Обсуждение" %}</a>{% endif %}</div>
-    {% if can_favorite %}
-      <form method="post" action="{% url 'catalog:favorite' id %}{% if favorite_query %}?{{ favorite_query }}{% endif %}">
-        {% csrf_token %}
-        <button type="submit" class="button--secondary" name="action" value="{{ favorite_saved|yesno:'remove,add' }}">
-          {% if favorite_saved %}{% translate "Убрать из избранного" %}{% else %}{% translate "Добавить в избранное" %}{% endif %}
-        </button>
-      </form>
-    {% endif %}
     <div class="initiative-overview{% if demo_photo or photos %} initiative-overview--illustrated{% endif %}">
     {% if demo_photo or photos %}
       <section class="initiative-photos" aria-labelledby="initiative-photos-heading">
@@ -39,20 +29,29 @@
     {% if solution %}<h2>{% translate "Предлагаемое решение" %}</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
     {% if citywide %}<p>{% translate "Общегородская инициатива" %}</p>{% endif %}</section>
     </div>
+    <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{% if author_url %}<a href="{{ author_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}<small>{{ created|date:"j E Y" }}</small></div></div>
+    {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} {% translate "Обсуждение" %}</a>{% endif %}</div>
+    {% if can_favorite %}
+      <form method="post" action="{% url 'catalog:favorite' id %}{% if favorite_query %}?{{ favorite_query }}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="button--secondary" name="action" value="{{ favorite_saved|yesno:'remove,add' }}">
+          {% if favorite_saved %}{% translate "Убрать из избранного" %}{% else %}{% translate "Добавить в избранное" %}{% endif %}
+        </button>
+      </form>
+    {% endif %}
     <section class="story-section" aria-labelledby="initiative-location-heading">
       <h2 id="initiative-location-heading">{% translate "Место инициативы" %}</h2>
       {% if address %}<p>{{ address }}</p>{% endif %}
       {% if map_point %}
         {% if yandex_tiles_api_key %}
-          <button type="button" class="button--secondary" id="open-detail-map" aria-controls="detail-map" aria-describedby="detail-map-privacy" hidden>{% translate "Показать карту" %}</button>
-          <p class="field__help" id="detail-map-privacy" hidden>{% translate "При открытии карты Яндекс получит IP-адрес и сведения о просматриваемой области, а unpkg получит IP-адрес." %}</p>
           <div class="initiative-map" id="detail-map" data-latitude="{{ latitude|unlocalize }}" data-longitude="{{ longitude|unlocalize }}" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта с точкой инициативы' %}" hidden>
             {% include "catalog/_map_attribution.html" %}
           </div>
-          <p id="detail-map-error" role="status" hidden>{% translate "Не удалось загрузить карту. Точку можно открыть в Яндекс Картах по ссылке ниже." %}</p>
+          <p id="detail-map-error" role="status" hidden>{% translate "Не удалось загрузить карту." %}</p>
+          <button type="button" class="button--secondary" id="retry-detail-map" aria-controls="detail-map" hidden>{% translate "Загрузить карту ещё раз" %}</button>
           <script type="module" src="{% static 'initiative-detail-map.js' %}"></script>
         {% endif %}
-        <p><a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Открыть точку в Яндекс Картах" %}</a></p>
+        <p id="detail-map-fallback"><a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Открыть точку в Яндекс Картах" %}</a></p>
         <details><summary>{% translate "Координаты объекта" %}</summary>{{ latitude }}, {{ longitude }}</details>
       {% else %}
         <p>{% translate "Точка на карте не указана." %}</p>

@@ -9,10 +9,9 @@ from django.utils.translation import gettext
 
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
-    "script-src 'self' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; "
-    "style-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; "
-    "img-src 'self' data: blob: https://tiles.api-maps.yandex.ru/v1/tiles/ "
-    "https://unpkg.com/leaflet@1.9.4/dist/images/; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob: https://tiles.api-maps.yandex.ru/v1/tiles/; "
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 

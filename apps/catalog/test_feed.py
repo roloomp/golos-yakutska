@@ -20,21 +20,39 @@ Status = Initiative.Status
 
 
 class CatalogFeedTemplateTests(SimpleTestCase):
-    def test_home_shows_proposal_button_without_city_photo(self):
+    def test_home_shows_panorama_and_proposal_button(self):
         request = RequestFactory().get(reverse("catalog:index"))
         html = render_to_string("catalog/index.html", {"write_enabled": True}, request=request)
 
         self.assertIn(f'class="button hero-button" href="{reverse("catalog:create")}"', html)
-        self.assertNotIn("brand/yakutsk.webp", html)
+        self.assertIn("brand/yakutsk-banner.webp", html)
+        self.assertIn('class="cards home-cards"', html)
+
+    def test_filtered_catalog_keeps_proposal_and_search_filters(self):
+        request = RequestFactory().get(
+            reverse("catalog:index"), {"q": "фонари", "topic": "light", "sort": "oldest", "territory": ""},
+        )
+        html = render_to_string("catalog/index.html", {"write_enabled": True}, request=request)
+
+        self.assertIn("Каталог инициатив", html)
+        self.assertNotIn("brand/yakutsk-banner.webp", html)
+        self.assertIn(f'class="button" href="{reverse("catalog:create")}"', html)
+        self.assertIn('<details class="header-search">', html)
+        self.assertIn('name="q" value="фонари"', html)
+        self.assertIn('name="topic" value="light"', html)
+        self.assertIn('name="sort" value="oldest"', html)
+        self.assertIn('name="territory" value=""', html)
 
 
 class CatalogFeedTests(CatalogCase):
     @override_settings(YANDEX_TILES_API_KEY="browser-test-key")
-    def test_detail_map_uses_saved_point_and_only_loads_on_request(self):
+    def test_detail_map_loads_with_saved_point(self):
         idea = self.initiative(status=Status.PUBLISHED, latitude="0", longitude="129.732501")
         response = self.client.get(self.url("detail", idea.pk))
         self.assertContains(response, "Место инициативы")
-        self.assertContains(response, "Показать карту")
+        self.assertContains(response, "initiative-detail-map.js")
+        self.assertNotContains(response, 'id="open-detail-map"')
+        self.assertContains(response, 'id="detail-map-fallback"')
         self.assertContains(response, 'data-latitude="0.000000" data-longitude="129.732501"')
         self.assertContains(response, 'data-tiles-key="browser-test-key"')
         self.assertContains(response, "pt=129.732501%2C0.000000")

@@ -1,17 +1,39 @@
 const toggle = document.querySelector(".menu-toggle");
 const menu = document.getElementById("navigation");
+const preferences = document.getElementById("header-preferences");
 const compact = window.matchMedia("(max-width: 760px)");
+const search = document.querySelector(".header-search");
+
+function showMenu(open) {
+  menu.hidden = !open;
+  preferences.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+}
 
 function layout() {
   toggle.hidden = !compact.matches;
-  menu.hidden = compact.matches;
-  toggle.setAttribute("aria-expanded", String(!menu.hidden));
+  showMenu(!compact.matches);
 }
 toggle.addEventListener("click", () => {
-  menu.hidden = !menu.hidden;
-  toggle.setAttribute("aria-expanded", String(!menu.hidden));
+  search.open = false;
+  showMenu(menu.hidden);
+});
+search.addEventListener("toggle", () => {
+  if (search.open) {
+    if (compact.matches) showMenu(false);
+    search.querySelector("input").focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (search.open && !search.contains(event.target)) search.open = false;
 });
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && search.open) {
+    event.preventDefault();
+    search.open = false;
+    search.querySelector("summary").focus();
+    return;
+  }
   if (event.key === "Escape" && compact.matches && !menu.hidden) {
     layout();
     toggle.focus();

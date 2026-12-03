@@ -1,7 +1,9 @@
 import json
 from decimal import Decimal
+from io import BytesIO
 from unittest.mock import patch
-from urllib.parse import parse_qsl
+from urllib.error import HTTPError
+from urllib.parse import parse_qsl, urlsplit
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
@@ -16,6 +18,46 @@ Status = Initiative.Status
 
 
 class CatalogAuthoringTests(CatalogCase):
+    @override_settings(YANDEX_TILES_API_KEY="browser-test-key", YANDEX_GEOCODER_API_KEY="server-test-key")
+    def test_address_search_keeps_key_on_server_and_uses_only_exact_results(self):
+        self.client.force_login(self.author)
+        response = self.client.get(self.url("create"))
+        self.assertContains(response, "Найти адрес на карте")
+        self.assertNotContains(response, "server-test-key")
+        search = self.url("geocode")
+        self.assertEqual(self.client.get(search).status_code, 405)
+        self.assertEqual(self.client.post(search, {"address": " "}).status_code, 400)
+
+        metadata = {"precision": "exact", "text": "Якутск, ул. Примерная, 42"}
+        result = {
+            "response": {"GeoObjectCollection": {"featureMember": [{"GeoObject": {
+                "metaDataProperty": {"GeocoderMetaData": metadata},
+                "Point": {"pos": "129.7325 62.0281"},
+            }}]}},
+        }
+        with patch("apps.catalog.geocoding.urlopen") as request:
+            request.return_value = BytesIO(json.dumps(result).encode())
+            response = self.client.post(search, {"address": " Якутск, ул. Примерная, 42 "})
+            self.assertEqual(response.json(), {
+                "latitude": 62.0281, "longitude": 129.7325, "address": metadata["text"],
+            })
+            upstream_url = urlsplit(request.call_args.args[0])
+            self.assertEqual(upstream_url.netloc, "geocode-maps.yandex.ru")
+            self.assertIn(("geocode", metadata["text"]), parse_qsl(upstream_url.query))
+            metadata["precision"] = "near"
+            request.return_value = BytesIO(json.dumps(result).encode())
+            self.assertEqual(self.client.post(search, {"address": metadata["text"]}).status_code, 404)
+
+        with patch("apps.catalog.geocoding.urlopen", side_effect=TimeoutError):
+            self.assertEqual(self.client.post(search, {"address": metadata["text"]}).status_code, 503)
+        forbidden = HTTPError("https://geocode-maps.yandex.ru/v1/", 403, "Forbidden", None, None)
+        with patch("apps.catalog.geocoding.urlopen", side_effect=forbidden):
+            response = self.client.post(search, {"address": metadata["text"]})
+            self.assertEqual(response.status_code, 503)
+            self.assertIn("Яндекс не принял ключ Геокодера", response.json()["message"])
+        with override_settings(CATALOG_WRITE_ENABLED=False):
+            self.assertEqual(self.client.post(search, {"address": metadata["text"]}).status_code, 403)
+
     def test_author_sees_data_notice_before_submitting(self):
         self.client.force_login(self.author)
         idea = self.initiative()
@@ -164,13 +206,15 @@ class CatalogAuthoringTests(CatalogCase):
         create = self.url("create")
         response = self.client.get(create)
         self.assertContains(response, 'id="initiative-map"')
-        self.assertContains(response, "Открыть карту")
+        self.assertNotContains(response, 'id="open-initiative-map"')
         self.assertContains(response, 'data-tiles-key="browser-test-key"')
+        self.assertContains(response, 'id="retry-initiative-map"')
         self.assertContains(response, "Выбрать точку в центре карты")
         for field in ("latitude", "longitude"):
             self.assertContains(response, f'type="hidden" name="{field}"')
             self.assertNotContains(response, f'<label for="id_{field}"')
         self.assertIn("https://tiles.api-maps.yandex.ru/v1/tiles/", response.headers["Content-Security-Policy"])
+        self.assertNotIn("unpkg.com", response.headers["Content-Security-Policy"])
         self.assertNotContains(response, "https://unpkg.com/")
         self.assertNotContains(response, "https://tiles.api-maps.yandex.ru/")
         self.assertFalse(response.context["form"].is_bound)
@@ -198,6 +242,9 @@ class CatalogAuthoringTests(CatalogCase):
         initiative = self.initiative(status=Status.DRAFT)
         self.client.force_login(self.author)
         edit = self.url("edit", initiative.pk)
+        response = self.client.get(self.url("create"))
+        self.assertContains(response, "Карта недоступна.")
+        self.assertNotContains(response, 'id="open-initiative-map"')
         response = self.client.get(edit)
         self.assertContains(response, "Карта недоступна.")
         self.assertNotContains(response, 'id="open-initiative-map"')
@@ -208,6 +255,15 @@ class CatalogAuthoringTests(CatalogCase):
         initiative.refresh_from_db()
         self.assertEqual(initiative.title, "Уточнённая инициатива")
         self.assertEqual((initiative.latitude, initiative.longitude), (Decimal("62.028100"), Decimal("129.732500")))
+
+    def test_create_explains_citywide_scope_and_location(self):
+        self.client.force_login(self.author)
+        response = self.client.get(self.url("create"))
+        self.assertContains(response, 'aria-describedby="id_citywide_helptext"')
+        self.assertContains(response, '<label class="citywide-label" for="id_citywide">')
+        self.assertContains(response, '<small class="citywide-help" id="id_citywide_helptext">')
+        self.assertContains(response, "Отметьте, если предложение касается всего Якутска")
+        self.assertContains(response, "На карте укажите место, связанное с предложением.")
 
     def test_invalid_coordinate_edit_keeps_saved_point(self):
         initiative = self.initiative(status=Status.NEEDS_REVISION)

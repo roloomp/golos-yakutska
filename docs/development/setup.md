@@ -116,6 +116,10 @@ python manage.py runserver
 
 Подключите пакет [Tiles API](https://yandex.ru/maps-api/docs/tiles-api/quickstart.html) в кабинете Яндекса. Задайте его браузерный ключ в `YANDEX_TILES_API_KEY` в `.env` и перезапустите Django. [Ограничьте ключ доменом](https://yandex.ru/maps-api/docs/tiles-api/limit.html) текущего стенда. При смене адреса Cloudflare Quick Tunnel обновите список доменов ключа. Для выбора новой точки нужен действующий ключ и доступ браузера к карте. При редактировании сохранённая точка остаётся в форме даже при недоступности карты.
 
+Для поиска по адресу задайте в `.env` отдельный серверный ключ `YANDEX_GEOCODER_API_KEY` и перезапустите Django. Включайте поиск на условиях, разрешающих показ результата на карте с Tiles API и хранение найденной точки в инициативе. [Документация Геокодера](https://yandex.ru/maps-api/docs/geocoder-api/quickstart.html) и [условия хранения](https://yandex.ru/dev/tariffs/doc/ru/geocoder/terms/).
+
+Если Яндекс отклоняет ключ Геокодера с кодом 403, проверьте, что ключ активирован для API Геокодера и его ограничения разрешают запросы с сервера Django. [Коды ошибок Геокодера](https://yandex.ru/maps-api/docs/geocoder-api/response.html#errors).
+
 ### HTTPS и прокси
 
 При `DJANGO_DEBUG=0` задайте явные имена хостов в `DJANGO_ALLOWED_HOSTS`. Настройте TLS на входном прокси. Включайте `DJANGO_TRUST_PROXY_HTTPS=1`, только если прямые подключения к Django закрыты, а доверенный прокси перезаписывает `X-Forwarded-Proto` по схеме исходного соединения. Тогда Django определит HTTPS по заголовку. Проверьте редирект HTTP и выдачу защищённых cookie снаружи.

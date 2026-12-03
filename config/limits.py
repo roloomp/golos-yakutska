@@ -40,6 +40,7 @@ RULES = {
     "catalog:submission_preview": (60, 12),
     "catalog:corrections": (60, 6),
     "catalog:suggestion": (24, 4),
+    "catalog:geocode": (60, 10),
 }
 
 

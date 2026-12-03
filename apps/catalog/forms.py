@@ -41,6 +41,12 @@ class InitiativeForm(forms.ModelForm):
         labels = {
             "territory": _("Округ или населённый пункт"),
         }
+        help_texts = {
+            "citywide": _(
+                "Отметьте, если предложение касается всего Якутска, например сети велодорожек. "
+                "На карте укажите место, связанное с предложением."
+            ),
+        }
         widgets = {
             "address": forms.TextInput(attrs={"placeholder": _("Улица, дом или ориентир")}),
         }

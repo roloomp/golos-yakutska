@@ -286,6 +286,7 @@ DATABASES["default"]["OPTIONS"] = {
     "options": "-c statement_timeout=15000 -c lock_timeout=5000",
 }
 YANDEX_TILES_API_KEY = env("YANDEX_TILES_API_KEY", "").strip()
+YANDEX_GEOCODER_API_KEY = env("YANDEX_GEOCODER_API_KEY", "").strip()
 
 AI_BACKEND = "off" if PUBLIC_DEMO else env("AI_BACKEND", "off")
 if AI_BACKEND not in {"off", "example", "local"}:

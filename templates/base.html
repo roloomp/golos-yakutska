@@ -7,7 +7,6 @@
   <link rel="icon" href="{% static 'brand/eagle.webp' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/city.css' %}">
-  <link rel="stylesheet" href="{% static 'css/overrides.css' %}">
   <script src="{% static 'display-mode.js' %}"></script>
   {% block extra_head %}{% endblock %}
 </head>
@@ -17,20 +16,23 @@
   <header class="masthead">
     <div class="wrap mast-inner">
       <a class="wordmark" href="{% url 'catalog:index' %}"><img src="{% static 'brand/eagle.webp' %}" width="44" height="51" alt=""><span>{% translate "Голос Якутии" %}<small>{% translate "Якутск" %}</small></span></a>
-      <form class="site-search" action="{% url 'catalog:index' %}" method="get" role="search">
-        <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
-        <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
-        {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
-        {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
-        {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
-        {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
-        <button aria-label="{% translate 'Найти' %}">{% include "icon.html" with name="search" %}</button>
-      </form>
+      <details class="header-search">
+        <summary aria-label="{% translate 'Поиск по инициативам' %}">{% include "icon.html" with name="search" %}</summary>
+        <form class="site-search" action="{% url 'catalog:index' %}" method="get" role="search">
+          <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
+          <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
+          {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
+          {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
+          {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+          {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
+          <button type="submit" aria-label="{% translate 'Найти' %}">{% include "icon.html" with name="search" %}</button>
+        </form>
+      </details>
       <div class="header-actions">
         <a class="account-link" aria-labelledby="account-link-label" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span id="account-link-label">{% if user.is_authenticated %}{% translate "Личный кабинет" %}{% else %}{% translate "Войти" %}{% endif %}</span></a>
-        <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="{% translate 'Меню' %}" hidden>{% include "icon.html" with name="menu" %}</button>
+        <button class="menu-toggle" type="button" aria-controls="header-preferences navigation" aria-expanded="false" aria-label="{% translate 'Меню' %}" hidden>{% include "icon.html" with name="menu" %}</button>
       </div>
-      <div class="header-preferences">
+      <div class="header-preferences" id="header-preferences">
         <nav class="language-switcher" aria-label="{% translate 'Язык интерфейса' %}">
           {% if request.LANGUAGE_CODE == 'sah' %}
             <a href="{% language_url 'ru' %}" lang="ru" rel="noopener"{% if request.method == 'POST' %} target="_blank" aria-describedby="language-form-note"{% endif %}>{% translate "Русский" %}</a>

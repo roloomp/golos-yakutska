@@ -10,11 +10,43 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .. import assistant, services
+from .. import assistant, geocoding, services
 from ..forms import InitiativeForm
 from ..models import Category, Initiative
 
 Status = Initiative.Status
+
+
+def _map_context():
+    return {
+        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
+        "address_search_enabled": bool(settings.YANDEX_TILES_API_KEY and settings.YANDEX_GEOCODER_API_KEY),
+    }
+
+
+@login_required
+@sensitive_post_parameters()
+@never_cache
+@require_POST
+def geocode(request):
+    if not services.can_write(request.user) or not _map_context()["address_search_enabled"]:
+        raise PermissionDenied
+    address = request.POST.get("address", "").strip()
+    if not address or len(address) > Initiative._meta.get_field("address").max_length:
+        return JsonResponse({"message": gettext("Введите адрес объекта.")}, status=400)
+    try:
+        match = geocoding.find_address(address)
+    except geocoding.GeocoderAccessDenied:
+        return JsonResponse({
+            "message": gettext("Яндекс не принял ключ Геокодера. Выберите точку на карте вручную."),
+        }, status=503)
+    except geocoding.GeocoderUnavailable:
+        return JsonResponse({"message": gettext("Поиск адреса недоступен. Выберите точку на карте.")}, status=503)
+    if match is None:
+        return JsonResponse({
+            "message": gettext("Точный адрес не найден. Уточните населённый пункт и номер дома или выберите точку."),
+        }, status=404)
+    return JsonResponse(match)
 
 
 @login_required
@@ -32,7 +64,7 @@ def create(request):
             return _save(request, form, initiative)
     return render(request, "catalog/form.html", {
         "form": form, "heading": gettext("Новая инициатива"), "ai_backend": settings.AI_BACKEND,
-        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
+        **_map_context(),
     })
 
 
@@ -69,7 +101,7 @@ def suggestion(request):
     return render(request, "catalog/form.html", {
         "form": InitiativeForm(initial=initial), "heading": gettext("Новая инициатива"),
         "ai_backend": settings.AI_BACKEND, "advice": advice,
-        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
+        **_map_context(),
     })
 
 
@@ -104,7 +136,7 @@ def _edit(request, initiative):
     return render(request, "catalog/form.html", {
         "form": form, "heading": gettext("Исправить идею"), "initiative_id": initiative.pk,
         "needs_revision": initiative.status == Status.NEEDS_REVISION,
-        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
+        **_map_context(),
     })
 
 
