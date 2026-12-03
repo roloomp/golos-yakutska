@@ -1,42 +1,62 @@
-{% load static %}<!doctype html>
-<html lang="ru">
+{% load static i18n interface_language %}{% content_language as page_language %}<!doctype html>
+<html lang="{{ page_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Голос горожанина · Якутск{% endblock %}</title>
+  <title>{% block title %}{% translate "Голос Якутии · Якутск" %}{% endblock %}</title>
+  <link rel="icon" href="{% static 'brand/eagle.webp' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/city.css' %}">
+  <link rel="stylesheet" href="{% static 'css/overrides.css' %}">
+  <script src="{% static 'display-mode.js' %}"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <a class="skip" href="#content">Перейти к содержанию</a>
+  <a class="skip" href="#content">{% translate "Перейти к содержанию" %}</a>
   {% include "icons.html" %}
   <header class="masthead">
     <div class="wrap mast-inner">
-      <a class="wordmark" href="{% url 'catalog:index' %}"><svg aria-hidden="true"><use href="#i-city"></use></svg><span>Голос горожанина<small>Якутск</small></span></a>
-      <form class="head-search" action="{% url 'catalog:index' %}" method="get" role="search">
-        <label class="sr" for="id_q">Поиск по инициативам</label>
-        <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="Поиск по инициативам">
+      <a class="wordmark" href="{% url 'catalog:index' %}"><img src="{% static 'brand/eagle.webp' %}" width="44" height="51" alt=""><span>{% translate "Голос Якутии" %}<small>{% translate "Якутск" %}</small></span></a>
+      <form class="site-search" action="{% url 'catalog:index' %}" method="get" role="search">
+        <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
+        <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
         {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
         {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
         {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
         {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
-        <button aria-label="Найти">{% include "icon.html" with name="search" %}</button>
+        <button aria-label="{% translate 'Найти' %}">{% include "icon.html" with name="search" %}</button>
       </form>
-      <a class="account-link" aria-labelledby="account-link-label" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span id="account-link-label">{% if user.is_authenticated %}Личный кабинет{% else %}Войти{% endif %}</span></a>
-      <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Меню" hidden>{% include "icon.html" with name="menu" %}</button>
+      <div class="header-actions">
+        <a class="account-link" aria-labelledby="account-link-label" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span id="account-link-label">{% if user.is_authenticated %}{% translate "Личный кабинет" %}{% else %}{% translate "Войти" %}{% endif %}</span></a>
+        <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="{% translate 'Меню' %}" hidden>{% include "icon.html" with name="menu" %}</button>
+      </div>
+      <div class="header-preferences">
+        <nav class="language-switcher" aria-label="{% translate 'Язык интерфейса' %}">
+          {% if request.LANGUAGE_CODE == 'sah' %}
+            <a href="{% language_url 'ru' %}" lang="ru" rel="noopener"{% if request.method == 'POST' %} target="_blank" aria-describedby="language-form-note"{% endif %}>{% translate "Русский" %}</a>
+            <span aria-current="true" lang="sah">{% translate "Саха тыла" %}</span>
+          {% else %}
+            <span aria-current="true" lang="ru">{% translate "Русский" %}</span>
+            <a href="{% language_url 'sah' %}" lang="sah" rel="noopener"{% if request.method == 'POST' %} target="_blank" aria-describedby="language-form-note"{% endif %}>{% translate "Саха тыла" %}</a>
+          {% endif %}
+        </nav>
+        <button class="display-size" type="button" aria-label="{% translate 'версия для слабовидящих' %}" aria-pressed="false" hidden>{% include "icon.html" with name="glasses" %}<span>{% translate "версия для слабовидящих" %}</span></button>
+      </div>
     </div>
   </header>
   <div class="nav-band">
-    <nav id="navigation" class="wrap tabs" aria-label="Основная навигация">
-      <a {% if request.resolver_match.namespace == 'catalog' %}aria-current="page"{% endif %} href="{% url 'catalog:index' %}">Инициативы</a>
-      <a {% if request.resolver_match.namespace == 'polls' %}aria-current="page"{% endif %} href="{% url 'polls:index' %}">Голосования</a>
-      <a {% if request.resolver_match.url_name == 'guide' %}aria-current="page"{% endif %} href="{% url 'guide' %}">Как это работает</a>
-      <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">О проекте</a>
-      {% if user.is_authenticated and unread_notifications %}<a href="{% url 'accounts:notifications' %}">Уведомления <span class="count">{{ unread_notifications }}<span class="sr"> непрочитанных</span></span></a>{% endif %}
-      {% if catalog_writable and user.role == 'MODERATOR' %}<a href="{% url 'catalog:queue' %}">Модерация</a>{% endif %}
-      {% if polls_writable and user.role == 'ORGANIZER' %}<a href="{% url 'polls:organize' %}">Управление турами</a>{% endif %}
+    <nav id="navigation" class="wrap tabs" aria-label="{% translate 'Основная навигация' %}">
+      <a {% if request.resolver_match.namespace == 'catalog' %}aria-current="page"{% endif %} href="{% url 'catalog:index' %}">{% translate "Инициативы" %}</a>
+      <a {% if request.resolver_match.namespace == 'polls' %}aria-current="page"{% endif %} href="{% url 'polls:index' %}">{% translate "Голосования" %}</a>
+      <a {% if request.resolver_match.url_name == 'guide' %}aria-current="page"{% endif %} href="{% url 'guide' %}">{% translate "Как это работает" %}</a>
+      <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">{% translate "О проекте" %}</a>
+      {% if user.is_authenticated and unread_notifications %}<a href="{% url 'accounts:notifications' %}" aria-label="{% blocktranslate with count=unread_notifications %}Непрочитанные уведомления: {{ count }}{% endblocktranslate %}">{% translate "Уведомления" %} <span class="count" aria-hidden="true">{{ unread_notifications }}</span></a>{% endif %}
+      {% if catalog_writable and user.role == 'MODERATOR' %}<a href="{% url 'catalog:queue' %}">{% translate "Модерация" %}</a>{% endif %}
+      {% if polls_writable and user.role == 'ORGANIZER' %}<a href="{% url 'polls:organize' %}">{% translate "Управление турами" %}</a>{% endif %}
     </nav>
+  </div>
+  <div class="wrap language-messages">
+    <small class="sr" id="language-form-note"{% if request.method != 'POST' %} hidden{% endif %}>{% translate "Языковая версия откроется в новой вкладке. Введённые данные останутся здесь." %}</small>
   </div>
   <main id="content" class="site-main {% block main_class %}inner-page{% endblock %}">
     {% if messages %}
@@ -47,9 +67,10 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="site-footer">
-    Хакатонный прототип. Не официальный сайт. Все данные вымышленные.
-  </footer>
+  <footer class="site-footer"><div class="wrap site-footer-inner">
+    <a class="footer-brand" href="{% url 'catalog:index' %}">{% translate "Голос Якутии" %}</a>
+    {% translate "Хакатонный прототип. Не официальный сайт. Все данные вымышленные." %}
+  </div></footer>
 
   <script src="{% static 'navigation.js' %}" defer></script>
   <script src="{% static 'form-once.js' %}" defer></script>

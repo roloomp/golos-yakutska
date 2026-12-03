@@ -1,29 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Управление туром · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Управление туром · Голос Якутии" %}{% endblock %}
 {% block content %}
-  <p><a href="{% url 'polls:organize' %}">Управление голосованиями</a></p>
+  <p><a href="{% url 'polls:organize' %}">{% translate "Управление голосованиями" %}</a></p>
   <h1>{{ question }}</h1>
   <p>{{ state_label }}</p>
-  <p>Срок (время Якутска) с {{ starts_at|date:"d.m.Y H:i:s" }} по {{ ends_at|date:"d.m.Y H:i:s" }}.</p>
+  <p>{% blocktranslate with start=starts_at|date:"d.m.Y H:i:s" end=ends_at|date:"d.m.Y H:i:s" %}Срок (время Якутска) с {{ start }} по {{ end }}.{% endblocktranslate %}</p>
   {% if form %}
     <section aria-labelledby="edit-draft-title">
-      <h2 id="edit-draft-title">Правила тура</h2>
+      <h2 id="edit-draft-title">{% translate "Правила тура" %}</h2>
       <form class="catalog-form" method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Сохранить черновик</button>
+        <button type="submit">{% translate "Сохранить черновик" %}</button>
       </form>
-      <p>Варианты: «Поддерживаю», «Не поддерживаю», «Воздержался».</p>
+      <p>{% translate "Варианты: «Поддерживаю», «Не поддерживаю», «Воздержался»." %}</p>
     </section>
   {% endif %}
-  {% if state != "DRAFT" %}<p><a href="{% url 'polls:detail' round_id %}">Страница голосования</a></p>{% endif %}
+  {% if state != "DRAFT" %}<p><a href="{% url 'polls:detail' round_id %}">{% translate "Страница голосования" %}</a></p>{% endif %}
   {% if action %}
     <form method="post" action="{% url 'polls:transition' round_id %}">
       {% csrf_token %}
       <button type="submit" name="action" value="{{ action }}">
-        {% if action == "schedule" %}Опубликовать правила тура
-        {% elif action == "sync" %}Обновить состояние по расписанию
-        {% else %}Опубликовать итоги{% endif %}
+        {% if action == "schedule" %}{% translate "Опубликовать правила тура" %}
+        {% elif action == "sync" %}{% translate "Обновить состояние по расписанию" %}
+        {% else %}{% translate "Опубликовать итоги" %}{% endif %}
       </button>
     </form>
   {% endif %}

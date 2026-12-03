@@ -14,7 +14,7 @@ document.querySelectorAll(".vote-form").forEach((form) => {
     const refresh = form.querySelector(".vote-refresh");
 
     async function recoverStatus() {
-        message.textContent = "Проверяем доступ...";
+        message.textContent = form.dataset.checking;
         try {
             const response = await fetch(form.dataset.statusUrl, {cache: "no-store", signal: AbortSignal.timeout(10000)});
             if (!response.ok) throw new Error();
@@ -22,13 +22,13 @@ document.querySelectorAll(".vote-form").forEach((form) => {
             if (status.hasVoted === true || status.canVote === false) {
                 openDetails();
             } else if (status.hasVoted === false && status.canVote === true) {
-                message.textContent = "На сервере пока нет вашего голоса. Можно отправить его ещё раз.";
+                message.textContent = form.dataset.retry;
                 button.disabled = false;
             } else {
                 throw new Error();
             }
         } catch {
-            message.textContent = "Не удалось проверить статус голосования.";
+            message.textContent = form.dataset.statusError;
             refresh.hidden = false;
         }
     }
@@ -37,9 +37,11 @@ document.querySelectorAll(".vote-form").forEach((form) => {
         event.preventDefault();
         if (button.disabled) return;
         const chosen = form.querySelector("input[name=option]:checked");
-        if (!chosen || !window.confirm("Подтвердить голос «" + chosen.labels[0].textContent.trim() + "»? Изменить выбор после отправки нельзя.")) return;
+        if (!chosen) return;
+        const confirmation = form.dataset.confirm.replace("{option}", () => chosen.labels[0].textContent.trim());
+        if (!window.confirm(confirmation)) return;
         button.disabled = true;
-        message.textContent = "Отправляем голос...";
+        message.textContent = form.dataset.submitting;
         try {
             const response = await fetch(form.action, {
                 method: "POST",

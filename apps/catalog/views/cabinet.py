@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
@@ -24,7 +25,7 @@ def mine(request):
     for item in personal_rows(Initiative.objects.filter(author=request.user).order_by("-pk")):
         groups[item["status"]].append(item)
     return render(request, "catalog/personal.html", {
-        "heading": "Мои инициативы",
+        "heading": gettext("Мои инициативы"),
         "groups": [(status.label, groups[status]) for status in (
             Status.IN_MODERATION, Status.PUBLISHED, Status.NEEDS_REVISION, Status.DRAFT,
         ) if groups[status]],
@@ -40,7 +41,7 @@ def favorites(request):
         status=Status.PUBLISHED, favorites__account=request.user,
     ).order_by("-favorites__pk")
     return render(request, "catalog/personal.html", {
-        "heading": "Избранное", "favorite_list": True, "items": personal_rows(items),
+        "heading": gettext("Избранное"), "favorite_list": True, "items": personal_rows(items),
         "can_remove": services.can_write(request.user),
     })
 
@@ -53,7 +54,7 @@ def favorite(request, pk):
         raise PermissionDenied
     action = request.POST.get("action")
     if action not in ("add", "remove"):
-        return error_response(request, 400, message="Откройте инициативу и повторите действие с избранным.")
+        return error_response(request, 400, message=gettext("Откройте инициативу и повторите действие с избранным."))
     services.set_favorite(pk, request.user, action)
     if request.POST.get("source") == "favorites":
         return redirect("catalog:favorites")

@@ -5,7 +5,8 @@ from urllib.parse import parse_qsl
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import Client
+from django.template.loader import render_to_string
+from django.test import Client, RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -18,7 +19,42 @@ from .models import Comment, Initiative, Territory
 Status = Initiative.Status
 
 
+class CatalogFeedTemplateTests(SimpleTestCase):
+    def test_home_shows_proposal_button_without_city_photo(self):
+        request = RequestFactory().get(reverse("catalog:index"))
+        html = render_to_string("catalog/index.html", {"write_enabled": True}, request=request)
+
+        self.assertIn(f'class="button hero-button" href="{reverse("catalog:create")}"', html)
+        self.assertNotIn("brand/yakutsk.webp", html)
+
+
 class CatalogFeedTests(CatalogCase):
+    @override_settings(YANDEX_TILES_API_KEY="browser-test-key")
+    def test_detail_map_uses_saved_point_and_only_loads_on_request(self):
+        idea = self.initiative(status=Status.PUBLISHED, latitude="0", longitude="129.732501")
+        response = self.client.get(self.url("detail", idea.pk))
+        self.assertContains(response, "Место инициативы")
+        self.assertContains(response, "Показать карту")
+        self.assertContains(response, 'data-latitude="0.000000" data-longitude="129.732501"')
+        self.assertContains(response, 'data-tiles-key="browser-test-key"')
+        self.assertContains(response, "pt=129.732501%2C0.000000")
+        self.assertNotContains(response, "https://unpkg.com/")
+        self.assertNotContains(response, "https://tiles.api-maps.yandex.ru/")
+
+    @override_settings(YANDEX_TILES_API_KEY="")
+    def test_detail_map_link_is_available_without_tiles_key(self):
+        idea = self.initiative(status=Status.PUBLISHED)
+        response = self.client.get(self.url("detail", idea.pk))
+        self.assertContains(response, "Открыть точку в Яндекс Картах")
+        self.assertNotContains(response, 'id="detail-map"')
+
+    def test_detail_with_an_address_and_no_point_uses_address_search(self):
+        idea = self.initiative(status=Status.PUBLISHED, latitude=None, longitude=None, address="Тестовая улица")
+        response = self.client.get(self.url("detail", idea.pk))
+        self.assertContains(response, "Точка на карте не указана.")
+        self.assertContains(response, "Найти адрес в Яндекс Картах")
+        self.assertNotContains(response, 'id="detail-map"')
+
     def test_catalog_and_poll_list_query_counts_do_not_grow_with_rows(self):
         for start, size in ((0, 1), (1, 5)):
             for _ in range(start, size):
@@ -128,6 +164,28 @@ class CatalogFeedTests(CatalogCase):
                 response = self.client.get(self.url("index"), params)
                 self.assertEqual({row["id"] for row in response.context["page"]}, expected)
 
+    def test_old_draft_reaches_first_page_when_moderator_publishes_it(self):
+        pending = self.initiative(status=Status.IN_MODERATION, title="Новая площадка для занятий спортом")
+        Initiative.objects.filter(pk=pending.pk).update(created_at=timezone.now() - timedelta(days=30))
+        existing = [self.initiative(status=Status.PUBLISHED).pk for _ in range(20)]
+        listing = self.url("index")
+        self.assertNotContains(self.client.get(listing), pending.title)
+
+        moderator = Client()
+        moderator.force_login(self.moderator)
+        detail = self.url("detail", pending.pk)
+        submission_id = moderator.get(detail).context["moderation_form"]["submission_id"].value()
+        self.assertRedirects(moderator.post(self.url("moderate", pending.pk), {
+            "action": "publish", "submission_id": submission_id or "",
+        }), detail)
+
+        response = self.client.get(listing)
+        first = response.context["page"][0]
+        self.assertEqual(first["id"], pending.pk)
+        self.assertEqual(first["catalog_date"], pending.status_events.get(next_status=Status.PUBLISHED).created_at)
+        self.assertContains(response, pending.title)
+        self.assertEqual(self.client.get(listing, {"page": 2}).context["page"][0]["id"], existing[0])
+
     def test_catalog_sorts_by_actual_date_and_published_vote_totals(self):
         first = self.initiative(status=Status.PUBLISHED)
         second = self.initiative(status=Status.PUBLISHED)
@@ -167,7 +225,9 @@ class CatalogFeedTests(CatalogCase):
         second = self.client.get(f"{listing}?{query}&page=2")
         self.assertEqual(second.context["page"].number, 2)
         self.assertEqual([row["id"] for row in second.context["page"]], ids[20:])
-        detail = self.client.get(f'{self.url("detail", ids[-1])}?{second.context["detail_query"]}')
+        detail_url = f'{self.url("detail", ids[-1])}?{second.context["detail_query"]}'
+        self.assertContains(second, f'href="{detail_url.replace("&", "&amp;")}#discussion"')
+        detail = self.client.get(detail_url)
         self.assertEqual(detail.context["back_url"], f"{listing}?{query}&page=2")
         invalid_page = self.client.get(listing, {**params, "page": "invalid"})
         self.assertEqual(invalid_page.context["page"].number, 1)

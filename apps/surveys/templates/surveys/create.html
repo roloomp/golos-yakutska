@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Новая анкета · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Новая анкета · Голос Якутии" %}{% endblock %}
 {% block content %}
-  <h1>Анкета к инициативе «{{ title }}»</h1>
-  <p>Вопрос для жителей — «{{ question }}»</p>
+  <h1>{% blocktranslate %}Анкета к инициативе «{{ title }}»{% endblocktranslate %}</h1>
+  <p>{% blocktranslate %}Вопрос для жителей — «{{ question }}»{% endblocktranslate %}</p>
   <form method="post" class="catalog-form">{% csrf_token %}{{ form.as_p }}
-    <button type="submit">Опубликовать анкету</button>
+    <button type="submit">{% translate "Опубликовать анкету" %}</button>
   </form>
 {% endblock %}

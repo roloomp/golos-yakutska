@@ -1,6 +1,7 @@
 from collections import Counter
 
 from django.db.models import Count, F, Q
+from django.utils.translation import gettext
 
 from apps.polls.models import Vote
 from apps.polls.services import open_rounds, public_rounds
@@ -36,7 +37,7 @@ def statistics_context():
         votes_by_territory[_territory_key(row)] += row["count"]
 
     territories = list(Territory.objects.values_list("pk", "name"))
-    territories.extend(((CITYWIDE, "Общегородские"), (None, "Без территории")))
+    territories.extend(((CITYWIDE, gettext("Общегородские")), (None, gettext("Без территории"))))
     territory_rows = [
         {"name": name, "initiatives": initiatives_by_territory[key], "votes": votes_by_territory[key]}
         for key, name in territories

@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -30,7 +31,8 @@ def create(request):
         with transaction.atomic():
             return _save(request, form, initiative)
     return render(request, "catalog/form.html", {
-        "form": form, "heading": "Новая инициатива", "ai_backend": settings.AI_BACKEND,
+        "form": form, "heading": gettext("Новая инициатива"), "ai_backend": settings.AI_BACKEND,
+        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
     })
 
 
@@ -49,24 +51,25 @@ def suggestion(request):
     try:
         category = Category.objects.get(pk=initial["category"])
     except (Category.DoesNotExist, ValueError):
-        message = "Выберите категорию для подсказки."
+        message = gettext("Выберите категорию для подсказки.")
     else:
         if settings.AI_BACKEND == "local" and not initial["description"].strip():
-            message = "Опишите проблему своими словами, чтобы получить подсказку."
+            message = gettext("Опишите проблему своими словами, чтобы получить подсказку.")
         else:
             try:
                 advice = assistant.suggest(
                     category, title=initial["title"], description=initial["description"], solution=initial["solution"],
                 )
             except assistant.SuggestionUnavailable:
-                message = "Подсказка недоступна. Можно продолжить вручную."
+                message = gettext("Подсказка недоступна. Можно продолжить вручную.")
     if request.headers.get("Accept") == "application/json":
         return JsonResponse({"advice": advice, "message": message} if message else {"advice": advice})
     if message:
         messages.info(request, message)
     return render(request, "catalog/form.html", {
-        "form": InitiativeForm(initial=initial), "heading": "Новая инициатива",
+        "form": InitiativeForm(initial=initial), "heading": gettext("Новая инициатива"),
         "ai_backend": settings.AI_BACKEND, "advice": advice,
+        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
     })
 
 
@@ -99,8 +102,9 @@ def _edit(request, initiative):
     if request.method == "POST" and form.is_valid():
         return _save(request, form, form.save(commit=False))
     return render(request, "catalog/form.html", {
-        "form": form, "heading": "Исправить идею", "initiative_id": initiative.pk,
+        "form": form, "heading": gettext("Исправить идею"), "initiative_id": initiative.pk,
         "needs_revision": initiative.status == Status.NEEDS_REVISION,
+        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
     })
 
 
@@ -134,6 +138,9 @@ def _submit(request, pk, *, confirmation=""):
     else:
         messages.success(
             request,
-            "Идея отправлена на модерацию. Она пока не видна в каталоге. Статус можно проверить в личном кабинете.",
+            gettext(
+                "Идея отправлена на модерацию. Она пока не видна в каталоге. "
+                "Статус можно проверить в личном кабинете."
+            ),
         )
     return redirect("catalog:detail", pk=pk)

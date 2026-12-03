@@ -1,54 +1,56 @@
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 
 class Territory(models.Model):
     key = models.SlugField(primary_key=True, max_length=48)
-    name = models.CharField("название", max_length=120)
+    name = models.CharField(_("название"), max_length=120)
 
     class Meta:
         ordering = ("name", "key")
-        verbose_name = "территория"
-        verbose_name_plural = "территории"
+        verbose_name = _("территория")
+        verbose_name_plural = _("территории")
 
     def __str__(self):
-        return self.name
+        return gettext(self.name)
 
 
 class Category(models.Model):
-    name = models.CharField("Название", max_length=120, unique=True)
-    slug = models.SlugField("Код для ссылки", max_length=48, unique=True, allow_unicode=True)
+    name = models.CharField(_("Название"), max_length=120, unique=True)
+    slug = models.SlugField(_("Код для ссылки"), max_length=48, unique=True, allow_unicode=True)
 
     class Meta:
         ordering = ("name", "slug")
-        verbose_name = "категория инициатив"
-        verbose_name_plural = "категории инициатив"
+        verbose_name = _("категория инициатив")
+        verbose_name_plural = _("категории инициатив")
 
     def __str__(self):
-        return self.name
+        return gettext(self.name)
 
 
 class Initiative(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "DRAFT", "Черновик"
-        IN_MODERATION = "IN_MODERATION", "На модерации"
-        NEEDS_REVISION = "NEEDS_REVISION", "Нужна доработка"
-        PUBLISHED = "PUBLISHED", "Опубликовано"
+        DRAFT = "DRAFT", _("Черновик")
+        IN_MODERATION = "IN_MODERATION", _("На модерации")
+        NEEDS_REVISION = "NEEDS_REVISION", _("Нужна доработка")
+        PUBLISHED = "PUBLISHED", _("Опубликовано")
 
-    address = models.CharField("Адрес объекта", max_length=240, blank=True)
-    solution = models.TextField("Предлагаемое решение", blank=True)
+    address = models.CharField(_("Адрес объекта"), max_length=240, blank=True)
+    solution = models.TextField(_("Предлагаемое решение"), blank=True)
     demo_slug = models.SlugField(unique=True, null=True, editable=False)  # noqa: DJ001
-    citywide = models.BooleanField("Общегородская инициатива", default=False)
+    citywide = models.BooleanField(_("Общегородская инициатива"), default=False)
     category = models.ForeignKey(
-        Category, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="категория",
+        Category, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_("категория"),
     )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     title = models.CharField("заголовок", max_length=200)
     description = models.TextField("описание")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
     territory = models.ForeignKey(
-        Territory, on_delete=models.PROTECT, null=True, blank=True, verbose_name="территория"
+        Territory, on_delete=models.PROTECT, null=True, blank=True, verbose_name=_("территория")
     )
     latitude = models.DecimalField(
         "широта", max_digits=8, decimal_places=6, null=True, blank=True,
@@ -78,9 +80,9 @@ class Initiative(models.Model):
 
 class InitiativeCorrection(models.Model):
     class Status(models.TextChoices):
-        PENDING = "PENDING", "На проверке"
-        APPROVED = "APPROVED", "Опубликовано"
-        REJECTED = "REJECTED", "Отклонено"
+        PENDING = "PENDING", _("На проверке")
+        APPROVED = "APPROVED", _("Опубликовано")
+        REJECTED = "REJECTED", _("Отклонено")
 
     initiative = models.ForeignKey(Initiative, on_delete=models.PROTECT, related_name="corrections")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
@@ -137,9 +139,9 @@ class Photo(models.Model):
 
 class Comment(models.Model):
     class State(models.TextChoices):
-        PENDING = "pending", "На модерации"
-        APPROVED = "approved", "Опубликован"
-        REJECTED = "rejected", "Отклонён"
+        PENDING = "pending", _("На модерации")
+        APPROVED = "approved", _("Опубликован")
+        REJECTED = "rejected", _("Отклонён")
 
     initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
@@ -160,9 +162,9 @@ class Comment(models.Model):
 
 class CommentReport(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Новая"
-        PROCESSED = "processed", "Обработана"
-        REJECTED = "rejected", "Отклонена"
+        PENDING = "pending", _("Новая")
+        PROCESSED = "processed", _("Обработана")
+        REJECTED = "rejected", _("Отклонена")
 
     comment = models.ForeignKey(Comment, on_delete=models.SET_NULL, null=True, related_name="reports")
     initiative = models.ForeignKey(Initiative, on_delete=models.CASCADE)

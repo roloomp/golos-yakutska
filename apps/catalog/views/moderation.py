@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import F, OuterRef, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST
@@ -25,7 +26,7 @@ def queue(request):
         raise PermissionDenied
     form = ModerationQueueFilter(request.GET)
     items = ()
-    empty = "Нет заявок по выбранным фильтрам"
+    empty = gettext("Нет заявок по выбранным фильтрам")
     if form.is_valid():
         status = form.cleaned_data["status"] or Status.IN_MODERATION
         query = form.cleaned_data["q"]
@@ -38,9 +39,9 @@ def queue(request):
             "id", "title", "submitted_at",
         )
         if status == Status.IN_MODERATION and not query:
-            empty = "Новых инициатив нет"
+            empty = gettext("Новых инициатив нет")
     return render(request, "catalog/worklist.html", {
-        "heading": "Очередь модерации", "empty": empty, "filter_form": form,
+        "heading": gettext("Очередь модерации"), "empty": empty, "filter_form": form,
         "items": items,
         "pending_corrections": InitiativeCorrection.objects.filter(
             status=InitiativeCorrection.Status.PENDING, initiative__status=Status.PUBLISHED,
@@ -71,8 +72,8 @@ def moderate(request, pk):
     if error:
         messages.error(request, error)
     elif form.cleaned_data["action"] == "publish":
-        messages.success(request, "Инициатива опубликована")
+        messages.success(request, gettext("Инициатива опубликована"))
         return redirect("catalog:detail", pk=pk)
     else:
-        messages.success(request, "Возвращена на доработку")
+        messages.success(request, gettext("Возвращена на доработку"))
     return redirect("catalog:queue")

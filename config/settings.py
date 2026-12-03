@@ -153,9 +153,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "config.security.BrowserSecurity",
     "django.middleware.security.SecurityMiddleware",
+    "config.localization.InterfaceLocale",
     "config.security.TunnelAccess",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "config.errors.ErrorResponses",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -180,6 +180,7 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
+            "libraries": {"interface_language": "config.language_tags"},
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
@@ -244,7 +245,6 @@ DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", "webmaster@localhost")
 # --- Язык и время ---------------------------------------------------------
 
 # Якутского языка в наборе Django нет, поэтому код sah описываем вручную.
-# Переводов самого Django (формы, админка) для sah нет, там показывается русский.
 django.conf.locale.LANG_INFO = dict(
     django.conf.locale.LANG_INFO,
     sah={
@@ -263,6 +263,7 @@ LANGUAGES = [
 ]
 
 USE_I18N = True
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 # Время хранится с часовым поясом, сравнения интервалов идут на сервере.
 USE_TZ = True
@@ -284,6 +285,8 @@ DATABASES["default"]["OPTIONS"] = {
     "connect_timeout": 5,
     "options": "-c statement_timeout=15000 -c lock_timeout=5000",
 }
+YANDEX_TILES_API_KEY = env("YANDEX_TILES_API_KEY", "").strip()
+
 AI_BACKEND = "off" if PUBLIC_DEMO else env("AI_BACKEND", "off")
 if AI_BACKEND not in {"off", "example", "local"}:
     raise ImproperlyConfigured("Проверьте AI_BACKEND.")

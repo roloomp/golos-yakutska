@@ -2,28 +2,29 @@
 import json
 
 from django.conf import settings
+from django.utils.translation import gettext, gettext_noop
 
 from apps.ai.ollama import OllamaClient, OllamaError
 
 EXAMPLES = {
-    "light": (
+    "light": gettext_noop(
         "Предлагаю установить освещение вдоль пешеходной дорожки. "
         "В первую очередь стоит осветить повороты и подходы к подъездам."
     ),
-    "play": (
+    "play": gettext_noop(
         "Предлагаю обновить игровое оборудование и покрытие площадки. "
         "Место для малышей можно разместить рядом со скамейками."
     ),
-    "yards": (
+    "yards": gettext_noop(
         "Предлагаю обустроить место для отдыха во дворе и оставить свободный проход к подъездам."
     ),
-    "transport": (
+    "transport": gettext_noop(
         "Предлагаю улучшить подход к переходу и сделать его заметнее для водителей и пешеходов."
     ),
-    "spaces": (
+    "spaces": gettext_noop(
         "Предлагаю поставить скамейки на прогулочном маршруте и сохранить свободный проход для колясок."
     ),
-    "other": (
+    "other": gettext_noop(
         "Предлагаю улучшить городской объект. "
         "Опишите, кому это поможет и как жители смогут оценить результат."
     ),
@@ -36,7 +37,7 @@ class SuggestionUnavailable(Exception):
 
 def suggest(category, *, title, description, solution):
     if settings.AI_BACKEND == "example":
-        return EXAMPLES.get(category.slug, EXAMPLES["other"])
+        return gettext(EXAMPLES.get(category.slug, EXAMPLES["other"]))
     if settings.AI_BACKEND != "local":
         raise SuggestionUnavailable
     draft = json.dumps({

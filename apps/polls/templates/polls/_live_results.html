@@ -1,15 +1,16 @@
+{% load i18n %}
 <div class="poll-results-panel" aria-live="polite" data-poll-results{% if not round.summary %} data-results-url="{% url 'polls:results' round.round_id %}"{% endif %}>
   {% if round.state == "CLOSED" or round.state == "RESULTS_PUBLISHED" %}
-    <p>Голосование завершено</p>
+    <p>{% translate "Голосование завершено" %}</p>
   {% elif round.state == "OPEN" %}
-    <p>Идёт голосование</p>
+    <p>{% translate "Идёт голосование" %}</p>
   {% else %}
-    <p>Голосование ещё не открыто</p>
+    <p>{% translate "Голосование ещё не открыто" %}</p>
   {% endif %}
   {% if round.summary %}
     {% include "polls/_results.html" with summary=round.summary round_id=round.round_id only %}
   {% else %}
-    <p><strong>Участников: {{ round.participants }}</strong></p>
-    <p>Итоги ещё не опубликованы</p>
+    <p><strong>{% blocktranslate with count=round.participants %}Участников: {{ count }}{% endblocktranslate %}</strong></p>
+    <p>{% translate "Итоги ещё не опубликованы" %}</p>
   {% endif %}
 </div>

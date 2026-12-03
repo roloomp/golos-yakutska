@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView
@@ -32,7 +33,7 @@ class ResetRequestView(PasswordResetAccessMixin, FormView):
     template_name = "accounts/password_reset.html"
     form_class = PasswordResetForm
     success_url = reverse_lazy("accounts:password_reset_done")
-    extra_context = {"heading": "Восстановление пароля по почте"}
+    extra_context = {"heading": _("Восстановление пароля по почте")}
 
     def form_valid(self, form):
         PasswordResetRequest.objects.create(email=form.cleaned_data["email"])
@@ -41,13 +42,13 @@ class ResetRequestView(PasswordResetAccessMixin, FormView):
 
 class ResetDoneView(PasswordResetAccessMixin, PasswordResetDoneView):
     template_name = "accounts/password_reset.html"
-    extra_context = {"heading": "Запрос принят", "reset_requested": True}
+    extra_context = {"heading": _("Запрос принят"), "reset_requested": True}
 
 
 class ResetConfirmView(PasswordResetAccessMixin, PasswordResetConfirmView):
     template_name = "accounts/password_reset.html"
     success_url = reverse_lazy("accounts:password_reset_complete")
-    extra_context = {"heading": "Новый пароль", "reset_confirm": True}
+    extra_context = {"heading": _("Новый пароль"), "reset_confirm": True}
 
     def dispatch(self, request, *args, **kwargs):
         if request.method == "POST":
@@ -75,4 +76,4 @@ class ResetConfirmView(PasswordResetAccessMixin, PasswordResetConfirmView):
 
 class ResetCompleteView(PasswordResetAccessMixin, PasswordResetCompleteView):
     template_name = "accounts/password_reset.html"
-    extra_context = {"heading": "Пароль изменён", "reset_complete": True}
+    extra_context = {"heading": _("Пароль изменён"), "reset_complete": True}

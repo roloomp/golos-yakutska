@@ -1,28 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Исправления инициативы · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Исправления инициативы · Голос Якутии" %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'catalog:detail' initiative_id %}">К инициативе</a>
-<h1>Исправления инициативы</h1>
+<a class="back" href="{% url 'catalog:detail' initiative_id %}">{% translate "К инициативе" %}</a>
+<h1>{% translate "Исправления инициативы" %}</h1>
 <p>{{ title }}</p>
 {% if form %}
-  <h2>Предложить исправление</h2>
-  <p>Можно предложить правку названия, описания проблемы или решения. После одобрения модератором исправление появится в карточке. Если назначен или идёт тур голосования, публикация исправления возможна после его окончания.</p>
+  <h2>{% translate "Предложить исправление" %}</h2>
+  <p>{% translate "Можно предложить правку названия, описания проблемы или решения. После одобрения модератором исправление появится в карточке. Если назначен или идёт тур голосования, публикация исправления возможна после его окончания." %}</p>
   <form method="post" class="catalog-form" data-once>
     {% csrf_token %}
     {{ form.as_div }}
-    <button type="submit">Отправить исправление на проверку</button>
+    <button type="submit">{% translate "Отправить исправление на проверку" %}</button>
   </form>
 {% elif pending %}
-  <p>Одно исправление уже на проверке.</p>
+  <p>{% translate "Одно исправление уже на проверке." %}</p>
 {% endif %}
-<h2>История исправлений</h2>
+<h2>{% translate "История исправлений" %}</h2>
 {% if history %}
   <ul class="initiative-list">
   {% for correction in history %}
-    <li><a href="{% url 'catalog:correction_review' initiative_id correction.pk %}">Исправление от {{ correction.created_at|date:"d.m.Y H:i" }}</a> · {{ correction.get_status_display }}</li>
+    <li><a href="{% url 'catalog:correction_review' initiative_id correction.pk %}">{% blocktranslate with date=correction.created_at|date:"d.m.Y H:i" %}Исправление от {{ date }}{% endblocktranslate %}</a> · {{ correction.get_status_display }}</li>
   {% endfor %}
   </ul>
 {% else %}
-  <p>Исправлений пока нет.</p>
+  <p>{% translate "Исправлений пока нет." %}</p>
 {% endif %}
 {% endblock %}

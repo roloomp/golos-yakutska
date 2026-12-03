@@ -1,16 +1,17 @@
+{% load i18n %}
 <section aria-labelledby="results-title-{{ round_id }}">
-  <h2 id="results-title-{{ round_id }}">Итоги голосования</h2>
-  {% if not summary.total %}<p>Голосов не было</p>{% endif %}
-  <p>Участников: {{ summary.total }}. Доли рассчитаны от всех голосов и округлены до одной десятой процента.</p>
+  <h2 id="results-title-{{ round_id }}">{% translate "Итоги голосования" %}</h2>
+  {% if not summary.total %}<p>{% translate "Голосов не было" %}</p>{% endif %}
+  <p>{% blocktranslate with count=summary.total %}Участников: {{ count }}. Доли рассчитаны от всех голосов и округлены до одной десятой процента.{% endblocktranslate %}</p>
   {% if summary.total %}
     {% if summary.majority %}
-      <p>Большинство среди голосов за и против: «{{ summary.majority }}».</p>
+      <p>{% blocktranslate with majority=summary.majority %}Большинство среди голосов за и против: «{{ majority }}».{% endblocktranslate %}</p>
     {% else %}
-      <p>Большинства среди голосов за и против нет.</p>
+      <p>{% translate "Большинства среди голосов за и против нет." %}</p>
     {% endif %}
   {% endif %}
   <table class="poll-results">
-    <thead><tr><th scope="col">Вариант</th><th scope="col">Голосов</th><th scope="col">Доля</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Вариант" %}</th><th scope="col">{% translate "Голосов" %}</th><th scope="col">{% translate "Доля" %}</th></tr></thead>
     <tbody>
       {% for row in summary.rows %}
         <tr>

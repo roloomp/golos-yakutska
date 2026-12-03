@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
-{% block title %}Голосование · Голос Якутска{% endblock %}
+{% block title %}{% translate "Голосование · Голос Якутии" %}{% endblock %}
 {% block content %}
   <article class="card">
     <h1>{{ initiative_title }}</h1>
     <p>{{ initiative_description|linebreaksbr }}</p>
-    <p><a href="{% url 'catalog:detail' round.initiative_id %}">Вернуться к инициативе</a></p>
+    <p><a href="{% url 'catalog:detail' round.initiative_id %}">{% translate "Вернуться к инициативе" %}</a></p>
     {% include "polls/_round.html" %}
     <script src="{% static 'polls/vote.js' %}" defer></script>
   </article>

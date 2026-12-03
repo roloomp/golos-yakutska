@@ -1,13 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Жалоба на комментарий · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Жалоба на комментарий · Голос Якутии" %}{% endblock %}
 {% block content %}
-  <a class="back" href="{{ back_url }}">К обсуждению</a>
-  <h1>Жалоба на комментарий</h1>
+  <a class="back" href="{{ back_url }}">{% translate "К обсуждению" %}</a>
+  <h1>{% translate "Жалоба на комментарий" %}</h1>
   <blockquote>{{ text|linebreaksbr }}</blockquote>
   <form method="post" class="catalog-form" data-once>
     {% csrf_token %}
     {{ form.as_p }}
-    <p class="muted">Причину увидят модераторы. Не указывайте контакты или данные других людей.</p>
-    <button type="submit">Отправить жалобу</button>
+    <p class="muted">{% translate "Причину увидят модераторы. Не указывайте контакты или данные других людей." %}</p>
+    <button type="submit">{% translate "Отправить жалобу" %}</button>
   </form>
 {% endblock %}

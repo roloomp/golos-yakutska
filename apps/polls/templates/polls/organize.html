@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Управление голосованиями · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Управление голосованиями · Голос Якутии" %}{% endblock %}
 {% block content %}
-  <h1>Управление голосованиями</h1>
+  <h1>{% translate "Управление голосованиями" %}</h1>
   <ul>
     {% for round in rounds %}
       <li><a href="{% url 'polls:manage' round.id %}">{{ round.question }}</a></li>
     {% endfor %}
   </ul>
   <section class="card">
-    <h2>Создать демонстрационный тур</h2>
+    <h2>{% translate "Создать демонстрационный тур" %}</h2>
     <form class="catalog-form" method="post">
       {% csrf_token %}
       {{ form.as_p }}
-      <button type="submit">Создать черновик</button>
+      <button type="submit">{% translate "Создать черновик" %}</button>
     </form>
   </section>
 {% endblock %}

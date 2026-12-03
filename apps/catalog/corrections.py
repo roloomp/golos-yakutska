@@ -3,6 +3,7 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from apps.polls.models import VotingRound
 from config.audit import log_committed
@@ -36,9 +37,9 @@ def request_correction(pk, user, *, title, description, solution, reason):
     before = published_text(initiative)
     proposed = {"title": title, "description": description, "solution": solution}
     if before == proposed:
-        return "Измените название, описание или предлагаемое решение."
+        return gettext("Измените название, описание или предлагаемое решение.")
     if initiative.corrections.filter(status=Status.PENDING).exists():
-        return "У этой инициативы уже есть исправление на проверке."
+        return gettext("У этой инициативы уже есть исправление на проверке.")
     correction = initiative.corrections.create(author=user, before=before, proposed=proposed, reason=reason)
     log_committed(
         "initiative_correction.requested", user_id=user.pk, object_type="initiative_correction",
@@ -59,12 +60,12 @@ def review_correction(pk, correction_id, moderator, *, action, reason):
     if services.is_author(initiative, moderator) or correction.author_id == moderator.pk:
         raise PermissionDenied
     if correction.status != Status.PENDING:
-        return "Исправление уже рассмотрено."
+        return gettext("Исправление уже рассмотрено.")
     if action == "approve":
         if has_protected_vote(pk):
-            return "Исправление можно опубликовать после окончания всех назначенных или открытых туров."
+            return gettext("Исправление можно опубликовать после окончания всех назначенных или открытых туров.")
         if published_text(initiative) != correction.before:
-            return "Текст инициативы изменился после подачи заявки. Запросите новое исправление."
+            return gettext("Текст инициативы изменился после подачи заявки. Запросите новое исправление.")
         for field in TEXT_FIELDS:
             setattr(initiative, field, correction.proposed[field])
         initiative.save(update_fields=TEXT_FIELDS)
@@ -72,7 +73,7 @@ def review_correction(pk, correction_id, moderator, *, action, reason):
     elif action == "reject" and reason.strip():
         correction.status = Status.REJECTED
     else:
-        return "Выберите решение и укажите причину отклонения."
+        return gettext("Выберите решение и укажите причину отклонения.")
     correction.reviewer = moderator
     correction.review_reason = reason.strip()
     correction.reviewed_at = timezone.now()

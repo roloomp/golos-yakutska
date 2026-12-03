@@ -3,6 +3,7 @@ from datetime import UTC
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.translation import gettext
 
 
 class SafeDateTimeField(forms.DateTimeField):
@@ -13,7 +14,7 @@ class SafeDateTimeField(forms.DateTimeField):
                 # PostgreSQL stores the instant in UTC; templates display it in local time.
                 timezone.localtime(value.astimezone(UTC))
             except OverflowError:
-                raise ValidationError("Укажите дату и время в допустимом диапазоне.", code="invalid") from None
+                raise ValidationError(gettext("Укажите дату и время в допустимом диапазоне."), code="invalid") from None
 
 
 class SingleChoiceRadio(forms.RadioSelect):

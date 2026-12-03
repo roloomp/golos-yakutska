@@ -1,0 +1,8 @@
+{% load i18n static %}
+<aside class="mascot-tip {{ extra_class }}" aria-labelledby="mascot-tip-title">
+  <img src="{% static 'brand/mascot.webp' %}" width="76" height="96" alt="">
+  <div class="mascot-tip-bubble">
+    <strong id="mascot-tip-title">{% translate "Северенок подсказывает" %}</strong>
+    <p>{{ text }}{% if href %} <a href="{{ href }}">{{ link_text }}</a>{% endif %}</p>
+  </div>
+</aside>

@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.http import Http404, QueryDict
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from apps.polls.presentation import round_context, with_round_activity
 from apps.polls.services import is_organizer, public_rounds
@@ -24,10 +25,10 @@ def moderator_access(initiative, user):
 
 def moderation_history(initiative, moderator):
     actions = {
-        (Status.DRAFT, Status.IN_MODERATION): "Отправлена на модерацию",
-        (Status.NEEDS_REVISION, Status.IN_MODERATION): "Повторно отправлена на модерацию",
-        (Status.IN_MODERATION, Status.NEEDS_REVISION): "Возвращена на доработку",
-        (Status.IN_MODERATION, Status.PUBLISHED): "Опубликована",
+        (Status.DRAFT, Status.IN_MODERATION): gettext("Отправлена на модерацию"),
+        (Status.NEEDS_REVISION, Status.IN_MODERATION): gettext("Повторно отправлена на модерацию"),
+        (Status.IN_MODERATION, Status.NEEDS_REVISION): gettext("Возвращена на доработку"),
+        (Status.IN_MODERATION, Status.PUBLISHED): gettext("Опубликована"),
     }
     events = initiative.status_events.order_by("-created_at", "-pk")
     if moderator:
@@ -83,6 +84,13 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
     back_url = reverse("catalog:index")
     if params:
         back_url += "?" + params
+    map_point = initiative.latitude is not None and initiative.longitude is not None
+    map_url = ""
+    if map_point:
+        coordinates = f"{initiative.longitude},{initiative.latitude}"
+        map_url = "https://yandex.ru/maps/?" + urlencode({"ll": coordinates, "pt": coordinates, "z": 16})
+    elif initiative.address:
+        map_url = "https://yandex.ru/maps/?" + urlencode({"text": f"Якутск, {initiative.address}"})
     return {
         "id": initiative.pk, "title": initiative.title, "description": initiative.description,
         "address": initiative.address, "solution": initiative.solution, "author": initiative.author.public_name,
@@ -97,6 +105,7 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         "category": initiative.category.name if initiative.category_id else "", "citywide": initiative.citywide,
         "territory": initiative.territory.name if initiative.territory_id else "",
         "latitude": initiative.latitude, "longitude": initiative.longitude,
+        "map_point": map_point, "map_url": map_url, "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
         "state": initiative.status, "state_label": initiative.get_status_display(),
         "can_favorite": can_favorite,
         "favorite_saved": favorite_saved,

@@ -7,6 +7,7 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.translation import gettext
 
 from apps.accounts.models import Role
 from apps.accounts.notifications import notify_initiative_status
@@ -78,9 +79,9 @@ def submit(pk, user, *, confirmation=""):
     initiative = locked_initiative(pk)
     require_author(initiative, user)
     if initiative.status not in EDITABLE:
-        return "Отправить на модерацию можно только черновик или исправленную инициативу."
+        return gettext("Отправить на модерацию можно только черновик или исправленную инициативу.")
     if initiative.territory_id is None or initiative.latitude is None or initiative.longitude is None:
-        return "Перед отправкой укажите территорию и координаты объекта."
+        return gettext("Перед отправкой укажите территорию и координаты объекта.")
     warning = submission_warning(initiative)
     if warning and not constant_time_compare(warning.confirmation, confirmation):
         return warning
@@ -96,18 +97,20 @@ def moderate(pk, moderator, action, reason, *, submission_id=...):
     if is_author(initiative, moderator):
         raise PermissionDenied
     if initiative.status != Status.IN_MODERATION:
-        return "Инициатива уже вышла из модерации."
+        return gettext("Инициатива уже вышла из модерации.")
     if submission_id is not ...:
         current = submission_events(pk).values_list("pk", flat=True).first()
         if submission_id != current:
-            return "Данные о подаче изменились. Откройте инициативу из очереди, чтобы проверить актуальную версию."
+            return gettext(
+                "Данные о подаче изменились. Откройте инициативу из очереди, чтобы проверить актуальную версию."
+            )
     if action == "publish":
         initiative.photos.update(approved=True)
         _record_transition(initiative, moderator, Status.PUBLISHED, reason.strip())
     elif action == "return" and reason.strip():
         _record_transition(initiative, moderator, Status.NEEDS_REVISION, reason.strip())
     else:
-        return "Выберите действие и укажите причину возврата."
+        return gettext("Выберите действие и укажите причину возврата.")
     return None
 
 

@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Статистика — Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Статистика — Голос Якутии" %}{% endblock %}
 {% block content %}
-  <p><a class="page-action" href="{% url 'accounts:profile' %}">Профиль</a></p>
-  <h1>Статистика</h1>
+  <p><a class="page-action" href="{% url 'accounts:profile' %}">{% translate "Профиль" %}</a></p>
+  <h1>{% translate "Статистика" %}</h1>
 
   <section class="poll-results-panel">
-    <h2>Инициативы по статусам</h2>
-    <p>Всего инициатив <strong>{{ initiative_total }}</strong></p>
-    {% if not initiative_total %}<p>Инициатив пока нет.</p>{% endif %}
+    <h2>{% translate "Инициативы по статусам" %}</h2>
+    <p>{% translate "Всего инициатив" %} <strong>{{ initiative_total }}</strong></p>
+    {% if not initiative_total %}<p>{% translate "Инициатив пока нет." %}</p>{% endif %}
     <table class="poll-results">
-      <thead><tr><th scope="col">Статус</th><th scope="col">Инициативы</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Статус" %}</th><th scope="col">{% translate "Инициативы" %}</th></tr></thead>
       <tbody>
         {% for row in statuses %}
           <tr>
@@ -22,31 +23,31 @@
   </section>
 
   <section class="poll-results-panel">
-    <h2>Участие в голосованиях</h2>
+    <h2>{% translate "Участие в голосованиях" %}</h2>
     <dl class="profile">
-      <dt>Туры, доступные для просмотра</dt><dd>{{ participation.rounds }}</dd>
-      <dt>Сейчас идёт голосование</dt><dd>{{ participation.active_rounds }}</dd>
+      <dt>{% translate "Туры, доступные для просмотра" %}</dt><dd>{{ participation.rounds }}</dd>
+      <dt>{% translate "Сейчас идёт голосование" %}</dt><dd>{{ participation.active_rounds }}</dd>
     </dl>
-    {% if not participation.votes %}<p>Голосов пока нет.</p>{% endif %}
+    {% if not participation.votes %}<p>{% translate "Голосов пока нет." %}</p>{% endif %}
     <table class="poll-results">
-      <thead><tr><th scope="col">Показатель</th><th scope="col">Количество</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Показатель" %}</th><th scope="col">{% translate "Количество" %}</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Принятые голоса</th><td>{{ participation.votes }} <meter min="0" max="{{ participation.votes|default:1|stringformat:'d' }}" value="{{ participation.votes|stringformat:'d' }}" aria-hidden="true"></meter></td></tr>
-        <tr><th scope="row">Уникальные аккаунты, подавшие голос</th><td>{{ participation.accounts }} <meter min="0" max="{{ participation.votes|default:1|stringformat:'d' }}" value="{{ participation.accounts|stringformat:'d' }}" aria-hidden="true"></meter></td></tr>
+        <tr><th scope="row">{% translate "Принятые голоса" %}</th><td>{{ participation.votes }} <meter min="0" max="{{ participation.votes|default:1|stringformat:'d' }}" value="{{ participation.votes|stringformat:'d' }}" aria-hidden="true"></meter></td></tr>
+        <tr><th scope="row">{% translate "Уникальные аккаунты, подавшие голос" %}</th><td>{{ participation.accounts }} <meter min="0" max="{{ participation.votes|default:1|stringformat:'d' }}" value="{{ participation.accounts|stringformat:'d' }}" aria-hidden="true"></meter></td></tr>
       </tbody>
     </table>
   </section>
 
   <section class="poll-results-panel">
-    <h2>Активность по территориям</h2>
+    <h2>{% translate "Активность по территориям" %}</h2>
     {% if territories %}
-      <p>Голоса отнесены к территории инициативы. Полосы сравнивают значения внутри каждого столбца.</p>
+      <p>{% translate "Голоса отнесены к территории инициативы. Полосы сравнивают значения внутри каждого столбца." %}</p>
       <table class="poll-results territory-results">
-        <thead><tr><th scope="col">Территория</th><th scope="col"><span class="territory-results-label">Инициативы</span><span class="territory-results-short-label">Идеи</span></th><th scope="col">Голоса</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Территория" %}</th><th scope="col"><span class="territory-results-label">{% translate "Инициативы" %}</span><span class="territory-results-short-label">{% translate "Идеи" %}</span></th><th scope="col">{% translate "Голоса" %}</th></tr></thead>
         <tbody>
           {% for row in territories %}
             <tr>
-              <th scope="row">{{ row.name }}</th>
+          <th scope="row">{% translate row.name %}</th>
               <td>{{ row.initiatives }} <meter min="0" max="{{ max_territory_initiatives|default:1|stringformat:'d' }}" value="{{ row.initiatives|stringformat:'d' }}" aria-hidden="true"></meter></td>
               <td>{{ row.votes }} <meter min="0" max="{{ max_territory_votes|default:1|stringformat:'d' }}" value="{{ row.votes|stringformat:'d' }}" aria-hidden="true"></meter></td>
             </tr>
@@ -54,7 +55,7 @@
         </tbody>
       </table>
     {% else %}
-      <p>Активности по территориям пока нет.</p>
+      <p>{% translate "Активности по территориям пока нет." %}</p>
     {% endif %}
   </section>
 {% endblock %}

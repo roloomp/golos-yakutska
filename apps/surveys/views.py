@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -51,14 +52,14 @@ def detail(request, pk):
         with transaction.atomic():
             survey = get_object_or_404(surveys.select_for_update(of=("self",)), pk=pk)
             if not survey.starts_at <= timezone.now() < survey.ends_at:
-                messages.error(request, "Приём ответов закрыт.")
+                messages.error(request, gettext("Приём ответов закрыт."))
                 return redirect("surveys:detail", pk=pk)
             if form.is_valid():
                 _, created = SurveyResponse.objects.get_or_create(
                     survey=survey, account=request.user, defaults={"answer": form.cleaned_data["answer"]},
                 )
-                messages.success(request, "Ответ сохранён. Он не считается голосом" if created
-                                 else "Ваш ответ уже сохранён.")
+                messages.success(request, gettext("Ответ сохранён. Он не считается голосом") if created
+                                 else gettext("Ваш ответ уже сохранён."))
                 return redirect("surveys:detail", pk=pk)
     else:
         survey = get_object_or_404(surveys, pk=pk)

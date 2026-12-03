@@ -4,6 +4,7 @@ from zlib import error as ZlibError
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext
 from PIL import Image, ImageOps
 
 MAX_PHOTOS = 4
@@ -22,18 +23,18 @@ class PhotoField(forms.FileField):
         if not uploads:
             return []
         if len(uploads) > MAX_PHOTOS:
-            raise ValidationError("Можно добавить до четырёх фотографий.")
+            raise ValidationError(gettext("Можно добавить до четырёх фотографий."))
         validate_file = super().clean
         return [self.prepare(validate_file(upload)) for upload in uploads]
 
     @staticmethod
     def prepare(upload):
         if upload.size > MAX_PHOTO_BYTES:
-            raise ValidationError("Каждый файл должен быть не больше 4 МиБ.", code="photo_too_large")
+            raise ValidationError(gettext("Каждый файл должен быть не больше 4 МиБ."), code="photo_too_large")
         try:
             with Image.open(upload, formats=PHOTO_FORMATS) as source:
                 if source.width * source.height > 16_000_000 or getattr(source, "is_animated", False):
-                    raise ValidationError("Выберите обычное фото до 16 мегапикселей.", code="photo_dimensions")
+                    raise ValidationError(gettext("Выберите обычное фото до 16 мегапикселей."), code="photo_dimensions")
                 # PNG checksums can be invalid even if the pixels can be decoded.
                 source.verify()
             with Image.open(upload, formats=PHOTO_FORMATS) as source:
@@ -43,10 +44,12 @@ class PhotoField(forms.FileField):
                 # JPEG encoding can retain comments from the source image.
                 picture.info.clear()
         except Image.DecompressionBombError:
-            raise ValidationError("Выберите обычное фото до 16 мегапикселей.", code="photo_dimensions") from None
+            raise ValidationError(
+                gettext("Выберите обычное фото до 16 мегапикселей."), code="photo_dimensions",
+            ) from None
         except (OSError, ValueError, SyntaxError, EOFError, IndexError, TypeError, StructError, ZlibError):
             raise ValidationError(
-                "Не удалось прочитать фото. Выберите файл JPEG или PNG.", code="invalid_photo",
+                gettext("Не удалось прочитать фото. Выберите файл JPEG или PNG."), code="invalid_photo",
             ) from None
         with BytesIO() as output:
             picture.save(output, "JPEG", quality=82)

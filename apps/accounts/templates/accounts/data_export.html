@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Данные профиля · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Данные профиля · Голос Якутии" %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'accounts:profile' %}">К профилю</a>
-<h1>Скачать данные профиля</h1>
-<p>В файле будут телефон, почта восстановления, имя, выбранный округ, дата регистрации и дата подключения демонстрационной отметки.</p>
+<a class="back" href="{% url 'accounts:profile' %}">{% translate "К профилю" %}</a>
+<h1>{% translate "Скачать данные профиля" %}</h1>
+<p>{% translate "В файле будут телефон, почта восстановления, имя, выбранный округ, дата регистрации и дата подключения демонстрационной отметки." %}</p>
 <form method="post" class="catalog-form">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Скачать JSON</button>
+  <button type="submit">{% translate "Скачать JSON" %}</button>
 </form>
 {% endblock %}

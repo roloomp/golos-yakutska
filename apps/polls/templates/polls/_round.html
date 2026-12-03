@@ -1,55 +1,61 @@
-{% if round.is_demo %}<p>Демонстрационное голосование. Проверка инициативы тестовая.</p>{% endif %}
+{% load i18n %}
+{% if round.is_demo %}<p>{% translate "Демонстрационное голосование. Проверка инициативы тестовая." %}</p>{% endif %}
 <section id="round-{{ round.round_id }}" aria-labelledby="ballot-title-{{ round.round_id }}" data-initiative-id="{{ round.initiative_id }}" data-round-id="{{ round.round_id }}" data-state="{{ round.state }}">
   <h2 id="ballot-title-{{ round.round_id }}">{{ round.question }}</h2>
   <div class="round-meta">
-    <span>{% include "icon.html" with name="calendar" %} Начало <time datetime="{{ round.starts_at|date:'c' }}">{{ round.starts_at|date:"d.m.Y H:i" }}</time></span>
-    <span>Окончание <time datetime="{{ round.ends_at|date:'c' }}">{{ round.ends_at|date:"d.m.Y H:i" }}</time></span>
-    <small>Время Якутска</small>
+    <span>{% include "icon.html" with name="calendar" %} {% translate "Начало" %} <time datetime="{{ round.starts_at|date:'c' }}">{{ round.starts_at|date:"d.m.Y H:i" }}</time></span>
+    <span>{% translate "Окончание" %} <time datetime="{{ round.ends_at|date:'c' }}">{{ round.ends_at|date:"d.m.Y H:i" }}</time></span>
+    <small>{% translate "Время Якутска" %}</small>
   </div>
-  <details class="count-rules"><summary>Условия участия и организатор</summary>
+  <details class="count-rules"><summary>{% translate "Условия участия и организатор" %}</summary>
   <dl>
-    <dt>Организатор</dt><dd>{{ round.organizer_name }}</dd>
-    <dt>Зачем проводится</dt><dd>{{ round.purpose|linebreaksbr }}</dd>
-    <dt>Кто может участвовать</dt><dd>Аккаунты с подключённой заглушкой «Госуслуг» (демо).</dd>
-    <dt>Как используют итоги</dt><dd>{{ round.results_use|linebreaksbr }}</dd>
+    <dt>{% translate "Организатор" %}</dt><dd>{{ round.organizer_name }}</dd>
+    <dt>{% translate "Зачем проводится" %}</dt><dd>{{ round.purpose|linebreaksbr }}</dd>
+    <dt>{% translate "Кто может участвовать" %}</dt><dd>{% translate "Аккаунты с подключённой заглушкой «Госуслуг» (демо)." %}</dd>
+    <dt>{% translate "Как используют итоги" %}</dt><dd>{{ round.results_use|linebreaksbr }}</dd>
   </dl></details>
-  <p>Версия правил {{ round.rules_version }}. Один аккаунт — один голос в туре. Выбор после отправки изменить нельзя.</p>
-  <details class="count-rules"><summary>Как считают и публикуют итоги</summary>
-  <p>Большинство считают по голосам «Поддерживаю» и «Не поддерживаю». Воздержавшихся показывают отдельно. При равенстве большинства нет. Итоги публикует организатор после завершения тура.</p>
+  <p>{% blocktranslate with version=round.rules_version %}Версия правил {{ version }}. Один аккаунт — один голос в туре. Выбор после отправки изменить нельзя.{% endblocktranslate %}</p>
+  <details class="count-rules"><summary>{% translate "Как считают и публикуют итоги" %}</summary>
+  <p>{% translate "Большинство считают по голосам «Поддерживаю» и «Не поддерживаю». Воздержавшихся показывают отдельно. При равенстве большинства нет. Итоги публикует организатор после завершения тура." %}</p>
   </details>
-  <p>Голосование не гарантирует выполнение работ и не заменяет официальное обращение.</p>
+  <p>{% translate "Голосование не гарантирует выполнение работ и не заменяет официальное обращение." %}</p>
   {% if vote_code and vote_code != "ALREADY_VOTED" %}
     <p role="alert" data-code="{{ vote_code }}">{{ vote_error }}</p>
   {% endif %}
   {% if round.participation.hasVoted %}
     <div data-code="ALREADY_VOTED">
-      <h3>Вы уже голосовали</h3>
-      {% if vote_code == "ALREADY_VOTED" %}<p>Ваш предыдущий голос учтён. Повторный голос не добавлен</p>{% endif %}
+      <h3>{% translate "Вы уже голосовали" %}</h3>
+      {% if vote_code == "ALREADY_VOTED" %}<p>{% translate "Ваш предыдущий голос учтён. Повторный голос не добавлен" %}</p>{% endif %}
     </div>
   {% endif %}
   {% include "polls/_live_results.html" %}
   {% if round.state == "OPEN" %}
   {% if round.participation.canVote %}
-    <details class="vote-picker"><summary class="button">Голосовать</summary>
+    <details class="vote-picker"><summary class="button">{% translate "Голосовать" %}</summary>
     <form method="post" action="{% url 'polls:vote' round.round_id %}" class="vote-form"
-          data-status-url="{% url 'polls:status' round.round_id %}" data-detail-url="{{ round.detail_url }}">
+          data-status-url="{% url 'polls:status' round.round_id %}" data-detail-url="{{ round.detail_url }}"
+          data-checking="{% translate 'Проверяем доступ...' %}"
+          data-retry="{% translate 'На сервере пока нет вашего голоса. Можно отправить его ещё раз.' %}"
+          data-status-error="{% translate 'Не удалось проверить статус голосования.' %}"
+          data-confirm="{% translate 'Подтвердить голос «{option}»? Изменить выбор после отправки нельзя.' %}"
+          data-submitting="{% translate 'Отправляем голос...' %}">
       {% csrf_token %}
       {% if round.on_initiative %}<input type="hidden" name="return_to" value="initiative">{% endif %}
       <fieldset>
         <legend>{{ round.form.option.label }}</legend>
         {% for option in round.form.option %}<div class="vote-option">{{ option }}</div>{% endfor %}
       </fieldset>
-      <button type="submit">Проголосовать</button>
+      <button type="submit">{% translate "Проголосовать" %}</button>
       <p role="status" class="vote-status"></p>
-      <a href="{{ round.detail_url }}" class="vote-refresh" hidden>Обновить статус голосования</a>
+      <a href="{{ round.detail_url }}" class="vote-refresh" hidden>{% translate "Обновить статус голосования" %}</a>
     </form></details>
   {% elif not round.write_enabled %}
-    <p>В публичном демо доступен просмотр голосования.</p>
+    <p>{% translate "В публичном демо доступен просмотр голосования." %}</p>
   {% elif not round.participation.hasVoted %}
     {% if round.authenticated %}
-      <p><a href="{% url 'accounts:profile' %}?next={{ round.detail_url|urlencode }}">Подключите Госуслуги в профиле, чтобы голосовать</a> (демо).</p>
+      <p><a href="{% url 'accounts:profile' %}?next={{ round.detail_url|urlencode }}">{% translate "Подключите Госуслуги в профиле, чтобы голосовать" %}</a> {% translate "(демо)." %}</p>
     {% else %}
-      <p><a class="button" href="{% url 'accounts:login' %}?next={{ round.detail_url|urlencode }}">Войти, чтобы голосовать</a></p>
+      <p><a class="button" href="{% url 'accounts:login' %}?next={{ round.detail_url|urlencode }}">{% translate "Войти, чтобы голосовать" %}</a></p>
     {% endif %}
   {% endif %}
   {% endif %}

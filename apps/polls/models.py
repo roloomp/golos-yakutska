@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Ballot(models.Model):
@@ -11,11 +12,11 @@ class Ballot(models.Model):
 
 class VotingRound(models.Model):
     class State(models.TextChoices):
-        DRAFT = "DRAFT", "Черновик"
-        SCHEDULED = "SCHEDULED", "Запланировано"
-        OPEN = "OPEN", "Открыто"
-        CLOSED = "CLOSED", "Голосование завершено"
-        RESULTS_PUBLISHED = "RESULTS_PUBLISHED", "Итоги опубликованы"
+        DRAFT = "DRAFT", _("Черновик")
+        SCHEDULED = "SCHEDULED", _("Запланировано")
+        OPEN = "OPEN", _("Открыто")
+        CLOSED = "CLOSED", _("Голосование завершено")
+        RESULTS_PUBLISHED = "RESULTS_PUBLISHED", _("Итоги опубликованы")
 
     ballot = models.ForeignKey(Ballot, on_delete=models.PROTECT, related_name="rounds")
     review = models.ForeignKey("decisions.Review", on_delete=models.PROTECT)
@@ -52,9 +53,9 @@ class VotingRound(models.Model):
 
 class VotingOption(models.Model):
     class Choice(models.TextChoices):
-        SUPPORT = "SUPPORT", "Поддерживаю"
-        OPPOSE = "OPPOSE", "Не поддерживаю"
-        ABSTAIN = "ABSTAIN", "Воздержался"
+        SUPPORT = "SUPPORT", _("Поддерживаю")
+        OPPOSE = "OPPOSE", _("Не поддерживаю")
+        ABSTAIN = "ABSTAIN", _("Воздержался")
 
     round = models.ForeignKey(VotingRound, on_delete=models.PROTECT, related_name="options")
     choice = models.CharField(max_length=7, choices=Choice.choices)

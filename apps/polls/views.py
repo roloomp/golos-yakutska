@@ -8,6 +8,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -23,7 +25,7 @@ from .models import VotingRound
 from .presentation import results_context, round_context, with_participant_counts, with_round_activity
 
 State = VotingRound.State
-RULES_CONFLICT = "Правила этого тура уже нельзя изменить. Обновите страницу, чтобы увидеть его состояние."
+RULES_CONFLICT = _("Правила этого тура уже нельзя изменить. Обновите страницу, чтобы увидеть его состояние.")
 
 
 @never_cache
@@ -100,11 +102,11 @@ def vote(request, pk):
                 {"code": code, "message": vote_service.VOTE_ERRORS[code][1]},
                 status=vote_service.VOTE_ERRORS[code][0],
             )
-        messages.success(request, "Ваш голос учтён")
+        messages.success(request, gettext("Ваш голос учтён"))
         return JsonResponse({"saved": True})
     if code:
         return _detail(request, pk, code=code)
-    messages.success(request, "Ваш голос учтён")
+    messages.success(request, gettext("Ваш голос учтён"))
     return redirect(return_url)
 
 
@@ -184,5 +186,5 @@ def transition(request, pk):
         round_id=pk, organizer=request.user, action=request.POST.get("action")
     )
     if code:
-        messages.error(request, "Переход недоступен для этого тура. Проверьте статус инициативы и сроки.")
+        messages.error(request, gettext("Переход недоступен для этого тура. Проверьте статус инициативы и сроки."))
     return redirect("polls:manage", pk=pk)

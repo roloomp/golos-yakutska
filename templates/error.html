@@ -1,10 +1,10 @@
-{% load static %}
+{% load static i18n interface_language %}{% content_language as page_language %}
 <!doctype html>
-<html lang="ru">
+<html lang="{{ page_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ heading }} · Голос Якутска</title>
+  <title>{{ heading }} {% translate "· Голос Якутии" %}</title>
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/city.css' %}">
 </head>
@@ -12,7 +12,7 @@
   <main class="site-main inner-page" id="content">
     <h1>{{ heading }}</h1>
     <p>{{ message }}</p>
-    <a href="{% url 'catalog:index' %}">Вернуться к инициативам</a>
+    <a href="{% url 'catalog:index' %}">{% translate "Вернуться к инициативам" %}</a>
   </main>
 </body>
 </html>

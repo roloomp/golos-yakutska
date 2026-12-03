@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, OuterRef, Value
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.debug import sensitive_variables
 
 from apps.accounts.services import NOT_ELIGIBLE, is_eligible_to_vote
@@ -19,10 +20,10 @@ ALREADY_VOTED = "ALREADY_VOTED"
 VOTING_CLOSED = "VOTING_CLOSED"
 INVALID_OPTION = "INVALID_OPTION"
 VOTE_ERRORS = {
-    ALREADY_VOTED: (409, "Вы уже голосовали"),
-    VOTING_CLOSED: (409, "Голосование завершено"),
-    NOT_ELIGIBLE: (403, "Подключите Госуслуги в профиле, чтобы голосовать"),
-    INVALID_OPTION: (400, "Недействительный вариант."),
+    ALREADY_VOTED: (409, _("Вы уже голосовали")),
+    VOTING_CLOSED: (409, _("Голосование завершено")),
+    NOT_ELIGIBLE: (403, _("Подключите Госуслуги в профиле, чтобы голосовать")),
+    INVALID_OPTION: (400, _("Недействительный вариант.")),
 }
 
 

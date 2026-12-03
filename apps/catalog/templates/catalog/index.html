@@ -1,73 +1,79 @@
 {% extends "base.html" %}
-{% block title %}Лента инициатив · Голос горожанина{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Лента инициатив · Голос Якутии" %}{% endblock %}
 {% block main_class %}feed-page{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-place">{% include "icon.html" with name="pin" %} Республика Саха (Якутия)</div>
-    <h1>Лента инициатив</h1>
-    <p>Идеи жителей о том, как сделать Якутск удобнее.</p>
-    {% if write_enabled %}<a class="button hero-button" href="{% url 'catalog:create' %}">{% include "icon.html" with name="plus" %} Предложить инициативу</a>
-    {% else %}<a class="button hero-button" href="{% url 'guide' %}">Как предложить инициативу</a>{% endif %}
+    <h1>{% translate "Ваш голос помогает менять город" %}</h1>
+    <p>{% translate "Предлагайте идеи, обсуждайте инициативы и участвуйте в благоустройстве Якутска." %}</p>
+    {% if write_enabled %}<a class="button hero-button" href="{% url 'catalog:create' %}">{% include "icon.html" with name="plus" %} {% translate "Предложить инициативу" %}</a>
+    {% else %}<a class="button hero-button" href="{% url 'guide' %}">{% translate "Как предложить инициативу" %}</a>{% endif %}
   </div>
+  {% translate "Впервые здесь? В разделе «Как это работает» показан весь путь инициативы: от идеи до голосования." as mascot_text %}{% translate "Как это работает" as mascot_link %}{% url 'guide' as guide_url %}
+  {% include "_mascot_tip.html" with text=mascot_text href=guide_url link_text=mascot_link extra_class="mascot-tip--home" %}
 </section>
 <div class="feed-layout">
   <section class="feed">
-    <div class="section-title"><h2>Инициативы горожан</h2><span class="count">{{ page.paginator.count }}</span></div>
-    <nav class="chips" aria-label="Категории инициатив">
-      <a {% if not form.topic.value %}aria-current="true"{% endif %} href="{% querystring topic=None page=None %}">{% include "icon.html" with name="grid" %} Все</a>
-      {% for slug, name in categories %}<a {% if form.topic.value == slug %}aria-current="true"{% endif %} href="{% querystring topic=slug page=None %}">{{ name }}</a>{% endfor %}
+    <div class="feed-heading">
+      <div class="section-title"><h2>{% translate "Актуальные инициативы" %}</h2><span class="count">{{ page.paginator.count }}</span></div>
+      <details class="district-panel">
+        <summary>{% include "icon.html" with name="layers" %} {% translate "Фильтры каталога" %}</summary>
+        <form method="get" class="district-form">
+          {% if form.q.value %}<input type="hidden" name="q" value="{{ form.q.value }}">{% endif %}
+          {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
+          <div class="filter-controls">
+            {{ form.territory.label_tag }}{{ form.territory }}
+            {{ form.voting.label_tag }}{{ form.voting }}
+            {{ form.sort.label_tag }}{{ form.sort }}
+          </div>
+          <button class="district-apply" type="submit">{% translate "Применить" %}</button>
+        </form>
+      </details>
+    </div>
+    <nav class="chips" aria-label="{% translate 'Категории инициатив' %}">
+      <a {% if not form.topic.value %}aria-current="true"{% endif %} href="{% querystring topic=None page=None %}">{% include "icon.html" with name="grid" %} {% translate "Все" context "Категории инициатив" %}</a>
+      {% for slug, name in categories %}<a {% if form.topic.value == slug %}aria-current="true"{% endif %} href="{% querystring topic=slug page=None %}">{% translate name %}</a>{% endfor %}
     </nav>
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
-    {% if form.q.value or form.territory.value or form.topic.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}Поиск «{{ form.q.value }}» · {% endif %}<a href="?territory=">Сбросить фильтры</a></p>{% endif %}
+    {% if form.q.value or form.territory.value or form.topic.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}{% blocktranslate with query=form.q.value %}Поиск «{{ query }}»{% endblocktranslate %} · {% endif %}<a href="?territory=">{% translate "Сбросить фильтры" %}</a></p>{% endif %}
     <div class="cards">
     {% for item in page %}
       {% url 'catalog:detail' item.id as target %}
       <article class="idea-card">
-        <a class="card-photo{% if not item.cover %} no-photo{% endif %}" href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}" aria-label="Открыть инициативу «{{ item.title }}»">
+        <a class="card-photo{% if not item.cover %} no-photo{% endif %}" href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}" aria-label="{% blocktranslate with title=item.title %}Открыть инициативу «{{ title }}»{% endblocktranslate %}">
           {% if item.cover %}<img src="{{ item.cover }}" alt="" {% if forloop.counter > 2 %}loading="lazy"{% endif %}>{% else %}{% include "icon.html" with name="city" %}{% endif %}
-          <span class="status {% if item.voting %}voting{% endif %}"><i></i>{% if item.voting %}Идёт голосование{% else %}Без активного голосования{% endif %}</span>
         </a>
         <div class="card-copy">
-          <div class="category">{{ item.category }}</div>
+          <div class="card-status">{% if item.voting %}<span class="status voting">{% translate "Идёт голосование" %}</span>{% endif %}<div class="category">{{ item.category }}</div></div>
           <h3><a href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}">{{ item.title }}</a></h3>
-          <div class="location">{% include "icon.html" with name="pin" %} {{ item.address|default:item.territory__name|default:"Якутск" }}</div>
+          <div class="location">{% include "icon.html" with name="pin" %} {{ item.address|default:item.territory__name|default:_("Якутск") }}</div>
           <p>{{ item.description|truncatechars:145 }}</p>
-          <div class="byline"><span class="avatar tone-{{ forloop.counter0|divisibleby:2|yesno:'blue,sand' }}">{{ item.author|slice:":1" }}</span><div><a href="{{ item.author_url }}">{{ item.author }}</a><small>{{ item.created_at|date:"j E Y" }}</small></div></div>
+          <div class="byline"><span class="avatar tone-{{ forloop.counter0|divisibleby:2|yesno:'blue,sand' }}">{{ item.author|slice:":1" }}</span><div><a href="{{ item.author_url }}">{{ item.author }}</a>{% if item.catalog_date %}<small><time datetime="{{ item.catalog_date|date:'c' }}">{{ item.catalog_date|date:"j E Y" }}</time></small>{% endif %}</div></div>
         </div>
-        <div class="card-footer"><a href="{{ target }}#discussion">{% include "icon.html" with name="chat" %}Обсудить</a><span aria-label="Комментариев: {{ item.comment_count }}">{% include "icon.html" with name="chat" %}{{ item.comment_count }}</span></div>
+        <div class="card-footer">
+          <a href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}#discussion" aria-label="{% blocktranslate with count=item.comment_count %}Комментариев: {{ count }}{% endblocktranslate %}">{% include "icon.html" with name="chat" %}{{ item.comment_count }}</a>
+          <a href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}">{% translate "Подробнее" %} {% include "icon.html" with name="chevron" %}</a>
+        </div>
       </article>
     {% empty %}
-      <div class="empty"><h3>{% if has_published %}По этим фильтрам ничего не найдено{% else %}Пока нет опубликованных инициатив{% endif %}</h3>
-      {% if has_published %}<a href="?territory=">Показать все инициативы</a>{% endif %}</div>
+      <div class="empty"><h3>{% if has_published %}{% translate "По этим фильтрам ничего не найдено" %}{% else %}{% translate "Пока нет опубликованных инициатив" %}{% endif %}</h3>
+      {% if has_published %}<a href="?territory=">{% translate "Показать все инициативы" %}</a>{% endif %}</div>
     {% endfor %}
     </div>
-    {% if page.has_other_pages %}<nav class="pagination" aria-label="Страницы каталога">
-      {% if page.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}">Предыдущая</a>{% endif %} {{ page.number }} из {{ page.paginator.num_pages }}
-      {% if page.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}">Следующая</a>{% endif %}
+    {% if page.has_other_pages %}<nav class="pagination" aria-label="{% translate 'Страницы каталога' %}">
+      {% if page.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Предыдущая" %}</a>{% endif %} {% blocktranslate with current=page.number total=page.paginator.num_pages %}{{ current }} из {{ total }}{% endblocktranslate %}
+      {% if page.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Следующая" %}</a>{% endif %}
     </nav>{% endif %}
   </section>
   <aside class="rail">
-    <section class="district-panel"><div class="side-label">{% include "icon.html" with name="pin" %}<h2>Фильтры каталога</h2></div>
-      <form method="get" class="district-form">
-        {% if form.q.value %}<input type="hidden" name="q" value="{{ form.q.value }}">{% endif %}
-        {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
-        <div class="filter-controls">
-          {{ form.territory.label_tag }}{{ form.territory }}
-          {{ form.voting.label_tag }}{{ form.voting }}
-          {{ form.sort.label_tag }}{{ form.sort }}
-        </div>
-        <button class="district-apply" type="submit">Применить</button>
-      </form>
-    </section>
     {% if spotlight %}<section class="poll-panel">
-      <div class="poll-art" aria-hidden="true"><i></i><i></i><i></i><b>✓</b></div>
-      <div class="side-label">{% include "icon.html" with name="poll" %} Открытый тур</div>
+      <div class="side-label">{% include "icon.html" with name="poll" %} {% translate "Открытый тур" %}</div>
       <h2>{{ spotlight.ballot__question }}</h2>
-      <p>{% include "icon.html" with name="calendar" %} До {{ spotlight.ends_at|date:"j E" }}</p>
-      <a class="button" href="{% url 'polls:detail' spotlight.id %}">К голосованию</a>
+      <p>{% include "icon.html" with name="calendar" %} {% blocktranslate with deadline=spotlight.ends_at|date:"j E" %}До {{ deadline }}{% endblocktranslate %}</p>
+      <a class="button" href="{% url 'polls:detail' spotlight.id %}">{% translate "К голосованию" %}</a>
     </section>{% endif %}
-    <a class="guide-link" href="{% url 'guide' %}">{% include "icon.html" with name="bulb" %}<span>Как это работает</span>{% include "icon.html" with name="chevron" %}</a>
+    <a class="guide-link" href="{% url 'guide' %}">{% include "icon.html" with name="bulb" %}<span>{% translate "Как это работает" %}</span>{% include "icon.html" with name="chevron" %}</a>
   </aside>
 </div>
 {% endblock %}

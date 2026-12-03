@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -36,7 +37,7 @@ def history(request, pk):
         if form.is_valid():
             error = corrections.request_correction(pk, request.user, **form.cleaned_data)
             if not error:
-                messages.success(request, "Исправление отправлено на проверку.")
+                messages.success(request, gettext("Исправление отправлено на проверку."))
                 return redirect("catalog:corrections", pk=pk)
             form.add_error(None, error)
     elif can_request and not pending:
@@ -66,7 +67,7 @@ def review(request, pk, correction_id):
             if error:
                 messages.error(request, error)
             else:
-                messages.success(request, "Решение по исправлению сохранено.")
+                messages.success(request, gettext("Решение по исправлению сохранено."))
             return redirect("catalog:correction_review", pk=pk, correction_id=correction_id)
     pending = correction.status == corrections.Status.PENDING
     if form is None and can_review and pending:

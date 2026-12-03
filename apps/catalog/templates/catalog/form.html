@@ -1,46 +1,71 @@
-{% extends "base.html" %}{% load static %}
-{% block title %}{{ heading }} · Голос горожанина{% endblock %}
+{% extends "base.html" %}
+{% load i18n %}{% load static %}
+{% block title %}{{ heading }} {% translate "· Голос Якутии" %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'catalog:mine' %}">Мои инициативы</a>
-<h1>{{ heading }}</h1><p class="lead">Расскажите, что можно улучшить в вашем округе.</p>
+<a class="back" href="{% url 'catalog:mine' %}">{% translate "Мои инициативы" %}</a>
+<h1>{{ heading }}</h1><p class="lead">{% translate "Расскажите, что хочется улучшить и как это сделать." %}</p>
+{% translate "Опишите, где находится проблема и что нужно изменить. Заявку можно сохранить как черновик и вернуться к ней позже." as mascot_text %}{% include "_mascot_tip.html" with text=mascot_text %}
 <form method="post" enctype="multipart/form-data" class="catalog-form idea-form" action="{% if initiative_id %}{% url 'catalog:edit' initiative_id %}{% else %}{% url 'catalog:create' %}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
-  {% include "catalog/_initiative_data_notice.html" %}
   <div class="form-grid">
     {% for field in form %}
       {% if field.name == 'latitude' %}
       <div class="form-field">
-        <button type="button" class="button--secondary" id="open-initiative-map" aria-describedby="map-privacy" hidden>Открыть карту</button>
-        <small id="map-privacy">При открытии карты браузер передаст IP-адрес сервисам unpkg и OpenStreetMap. OpenStreetMap также получит сведения о просматриваемой области. Координаты можно ввести вручную.</small>
-        <div id="initiative-map" role="region" aria-label="Карта для выбора местоположения объекта" hidden></div>
-        <small id="initiative-map-error" role="status" hidden>Не удалось загрузить карту. Введите координаты вручную.</small>
+        {{ form.latitude }}{{ form.longitude }}
+        {% if form.latitude.errors or form.longitude.errors %}
+        <p class="errorlist" role="alert">{% translate "Укажите местоположение объекта на карте." %}</p>
+        {% endif %}
+        {% if yandex_tiles_api_key %}
+        <button type="button" class="button--secondary" id="open-initiative-map" aria-describedby="map-privacy" hidden>{% include "icon.html" with name="pin" %} {% translate "Открыть карту" %}</button>
+        <small id="map-privacy">{% translate "При открытии карты unpkg и Яндекс получат IP-адрес, а Яндекс также получит сведения о просматриваемой области." %}</small>
+        <noscript><small>{% translate "Для выбора точки на карте включите JavaScript." %}</small></noscript>
+        <div class="initiative-map" id="initiative-map" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта для выбора местоположения объекта' %}" aria-describedby="initiative-map-help" hidden>
+          {% include "catalog/_map_attribution.html" %}
+        </div>
+        <small id="initiative-map-help" hidden>{% translate "Нажмите на карту или переместите её стрелками и выберите точку в центре." %}</small>
+        <button type="button" class="button--secondary" id="select-map-center" hidden disabled>{% translate "Выбрать точку в центре карты" %}</button>
+        <small id="initiative-map-status" role="status" data-selected="{% translate 'Точка выбрана.' %}"></small>
+        <small id="initiative-map-error" role="status" hidden>{% translate "Не удалось загрузить карту. Проверьте подключение и попробуйте снова." %}</small>
+        {% else %}
+        <small>{% translate "Карта недоступна. Для выбора нового места обратитесь к администратору стенда." %}</small>
+        {% endif %}
       </div>
-      {% endif %}
-      <div class="form-field {% if field.name == 'territory' or field.name == 'category' or field.name == 'latitude' or field.name == 'longitude' %}half{% endif %}">
+      {% elif not field.is_hidden %}
+      <div class="form-field">
         {% if field.name == 'remove_photos' and field.field.choices %}
         <div class="preview-strip">{% for pk, label in field.field.choices %}<figure><img src="{% url 'catalog:photo' pk %}" alt="{{ label }}"><figcaption>{{ label }}</figcaption></figure>{% endfor %}</div>
         {% endif %}
-        {% if field.name != 'remove_photos' or field.field.choices or field.errors %}{{ field.as_field_group }}{% endif %}
         {% if field.name == 'photos' %}
-        <div class="preview-strip" id="photo-preview" aria-live="polite"></div>
-        <small>Не загружайте фото с узнаваемыми людьми, номерами машин, документами или личными сведениями. Используйте свои фото или материалы, на публикацию которых у вас есть разрешение.</small>
+        <div class="photo-upload">
+          {% include "icon.html" with name="image-plus" %}
+          <div>{{ field.as_field_group }}</div>
+        </div>
+        <div class="preview-strip" id="photo-preview" aria-live="polite" data-invalid="{% translate 'Можно выбрать до четырёх фотографий по 4 МБ.' %}"></div>
+        <small>{% translate "Не загружайте фото с узнаваемыми людьми, номерами машин, документами или личными сведениями. Используйте свои фото или материалы, на публикацию которых у вас есть разрешение." %}</small>
+        {% elif field.name != 'remove_photos' or field.field.choices or field.errors %}
+          {{ field.as_field_group }}
         {% endif %}
       </div>
+      {% endif %}
     {% endfor %}
   </div>
   {% if ai_backend and ai_backend != "off" %}
-    <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}"{% if ai_backend == "local" %} aria-describedby="advice-privacy"{% endif %}>{% include "icon.html" with name="bulb" %}Помочь составить заявку</button>
-    {% if ai_backend == "local" %}<p id="advice-privacy" class="field__help">Для подсказки локальная модель прочитает название, описание проблемы и предложенное решение. Уберите из текста личные данные.</p>{% endif %}
+    <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}"
+            data-choose-category="{% translate 'Сначала выберите категорию.' %}"
+            data-loading="{% translate 'Готовим подсказку…' %}"
+            data-unavailable="{% translate 'Подсказка недоступна. Можно продолжить вручную.' %}"{% if ai_backend == "local" %} aria-describedby="advice-privacy"{% endif %}>{% include "icon.html" with name="bulb" %}{% translate "Помочь составить заявку" %}</button>
+    {% if ai_backend == "local" %}<p id="advice-privacy" class="field__help">{% translate "Для подсказки локальная модель прочитает название, описание проблемы и предложенное решение. Уберите из текста личные данные." %}</p>{% endif %}
     <div class="notice" id="advice-panel">
-      <strong>{% if ai_backend == "example" %}Демонстрационный пример — ИИ не вызывается{% else %}Подсказка локальной модели{% endif %}</strong>
-      <p id="advice-text" aria-live="polite">{% if advice %}{{ advice }}{% elif ai_backend == "local" %}Опишите проблему и выберите категорию. Модель предложит, какими деталями дополнить заявку.{% else %}Выберите категорию, чтобы увидеть пример.{% endif %}</p>
-      <button id="use-advice" type="button" class="button--secondary" hidden>Добавить в решение</button>
+      <strong>{% if ai_backend == "example" %}{% translate "Демонстрационный пример — ИИ не вызывается" %}{% else %}{% translate "Подсказка локальной модели" %}{% endif %}</strong>
+      <p id="advice-text" aria-live="polite">{% if advice %}{{ advice }}{% elif ai_backend == "local" %}{% translate "Опишите проблему и выберите категорию. Модель предложит, какими деталями дополнить заявку." %}{% else %}{% translate "Выберите категорию, чтобы увидеть пример." %}{% endif %}</p>
+      <button id="use-advice" type="button" class="button--secondary" hidden>{% translate "Добавить в решение" %}</button>
     </div>
   {% endif %}
+  {% include "catalog/_initiative_data_notice.html" %}
   <div class="form-actions">
-    <button type="submit" name="action" value="submit">{% if needs_revision %}Отправить на модерацию повторно{% else %}На модерацию{% endif %}</button>
-    <button type="submit" class="button--secondary">{% if needs_revision %}Сохранить изменения{% else %}Сохранить черновик{% endif %}</button>
+    <button type="submit" name="action" value="submit">{% if needs_revision %}{% translate "Отправить на модерацию повторно" %}{% else %}{% translate "Отправить на модерацию" %}{% endif %}</button>
+    <button type="submit" class="button--secondary">{% if needs_revision %}{% translate "Сохранить изменения" %}{% else %}{% translate "Сохранить черновик" %}{% endif %}</button>
   </div>
 </form>
-<script src="{% static 'initiative-form.js' %}" defer></script>
+<script type="module" src="{% static 'initiative-form.js' %}"></script>
 {% endblock %}

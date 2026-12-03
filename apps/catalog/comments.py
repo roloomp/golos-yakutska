@@ -42,6 +42,7 @@ def comment_page(initiative, user, query, comment_id=None):
             reverse("accounts:public_profile", args=[item.author_id]) if item.state == Comment.State.APPROVED else ""
         ),
         "date": item.display_date, "edited_at": item.edited_at, "state": item.get_state_display(),
+        "published": item.state == Comment.State.APPROVED,
         "can_manage": services.can_manage_comment(item, user),
         "can_report": item.state == Comment.State.APPROVED and services.can_write(user),
     } for item in page.object_list]

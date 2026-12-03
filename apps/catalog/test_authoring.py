@@ -158,14 +158,21 @@ class CatalogAuthoringTests(CatalogCase):
         self.client.post(self.url("submit", legacy.pk))
         self.assertFalse(legacy.status_events.exists())
 
-    def test_create_and_edit_use_the_same_coordinate_fields_as_the_map(self):
+    @override_settings(YANDEX_TILES_API_KEY="browser-test-key")
+    def test_create_and_edit_use_hidden_coordinates_with_yandex_map(self):
         self.client.force_login(self.author)
         create = self.url("create")
         response = self.client.get(create)
         self.assertContains(response, 'id="initiative-map"')
         self.assertContains(response, "Открыть карту")
+        self.assertContains(response, 'data-tiles-key="browser-test-key"')
+        self.assertContains(response, "Выбрать точку в центре карты")
+        for field in ("latitude", "longitude"):
+            self.assertContains(response, f'type="hidden" name="{field}"')
+            self.assertNotContains(response, f'<label for="id_{field}"')
+        self.assertIn("https://tiles.api-maps.yandex.ru/v1/tiles/", response.headers["Content-Security-Policy"])
         self.assertNotContains(response, "https://unpkg.com/")
-        self.assertNotContains(response, "https://tile.openstreetmap.org/")
+        self.assertNotContains(response, "https://tiles.api-maps.yandex.ru/")
         self.assertFalse(response.context["form"].is_bound)
         response = self.client.post(create, self.data(latitude="0.000000", longitude="129.732501"))
         initiative = Initiative.objects.get()
@@ -186,6 +193,22 @@ class CatalogAuthoringTests(CatalogCase):
         )
         self.assertEqual(initiative.status, Status.DRAFT)
 
+    @override_settings(YANDEX_TILES_API_KEY="")
+    def test_missing_map_key_allows_editing_a_draft_with_a_saved_point(self):
+        initiative = self.initiative(status=Status.DRAFT)
+        self.client.force_login(self.author)
+        edit = self.url("edit", initiative.pk)
+        response = self.client.get(edit)
+        self.assertContains(response, "Карта недоступна.")
+        self.assertNotContains(response, 'id="open-initiative-map"')
+        self.assertContains(response, 'value="62.028100"')
+
+        response = self.client.post(edit, self.data(title="Уточнённая инициатива"))
+        self.assertRedirects(response, self.url("detail", initiative.pk))
+        initiative.refresh_from_db()
+        self.assertEqual(initiative.title, "Уточнённая инициатива")
+        self.assertEqual((initiative.latitude, initiative.longitude), (Decimal("62.028100"), Decimal("129.732500")))
+
     def test_invalid_coordinate_edit_keeps_saved_point(self):
         initiative = self.initiative(status=Status.NEEDS_REVISION)
         self.client.force_login(self.author)
@@ -201,7 +224,7 @@ class CatalogAuthoringTests(CatalogCase):
                 response = self.client.post(edit, self.data(**{field: value}))
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.context["form"].errors.as_data()[field][0].code, code)
-                self.assertContains(response, 'id="initiative-map"')
+                self.assertContains(response, "Укажите местоположение объекта на карте.")
         initiative.refresh_from_db()
         self.assertEqual((initiative.latitude, initiative.longitude), (Decimal("62.028100"), Decimal("129.732500")))
         self.assertEqual(initiative.status, Status.NEEDS_REVISION)

@@ -1,33 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Исправление инициативы · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Исправление инициативы · Голос Якутии" %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'catalog:corrections' initiative_id %}">К истории исправлений</a>
-<h1>Исправление инициативы</h1>
+<a class="back" href="{% url 'catalog:corrections' initiative_id %}">{% translate "К истории исправлений" %}</a>
+<h1>{% translate "Исправление инициативы" %}</h1>
 <p>{{ correction.get_status_display }} · {{ correction.created_at|date:"d.m.Y H:i" }}</p>
-<h2>Зачем нужно исправление</h2>
+<h2>{% translate "Зачем нужно исправление" %}</h2>
 <p>{{ correction.reason|linebreaksbr }}</p>
 {% for label, before, proposed in changes %}
   <h2>{{ label }}</h2>
   <dl>
-    <dt>До исправления</dt><dd>{{ before|default:"Пусто"|linebreaksbr }}</dd>
-    <dt>Предложенный текст</dt><dd>{{ proposed|default:"Пусто"|linebreaksbr }}</dd>
+    <dt>{% translate "До исправления" %}</dt><dd>{{ before|default:_("Пусто")|linebreaksbr }}</dd>
+    <dt>{% translate "Предложенный текст" %}</dt><dd>{{ proposed|default:_("Пусто")|linebreaksbr }}</dd>
   </dl>
 {% endfor %}
 {% if correction.reviewed_at %}
-  <h2>Решение модератора</h2>
+  <h2>{% translate "Решение модератора" %}</h2>
   <p>{{ correction.reviewed_at|date:"d.m.Y H:i" }} · {{ correction.reviewer.public_name }}{% if correction.review_reason %} · {{ correction.review_reason|linebreaksbr }}{% endif %}</p>
 {% endif %}
 {% if form %}
-  <h2>Проверка исправления</h2>
-  {% if approval_paused %}<p>Исправление можно опубликовать после окончания всех назначенных или открытых туров.</p>{% endif %}
+  <h2>{% translate "Проверка исправления" %}</h2>
+  {% if approval_paused %}<p>{% translate "Исправление можно опубликовать после окончания всех назначенных или открытых туров." %}</p>{% endif %}
   <form method="post" class="catalog-form">
     {% csrf_token %}
     {{ form.action.errors }}
     {{ form.non_field_errors }}
     {{ form.reason.as_field_group }}
     <div class="form-actions">
-      <button type="submit" name="action" value="approve"{% if approval_paused %} disabled{% endif %}>Одобрить и опубликовать</button>
-      <button type="submit" name="action" value="reject" class="button--secondary">Отклонить</button>
+      <button type="submit" name="action" value="approve"{% if approval_paused %} disabled{% endif %}>{% translate "Одобрить и опубликовать" %}</button>
+      <button type="submit" name="action" value="reject" class="button--secondary">{% translate "Отклонить" %}</button>
     </div>
   </form>
 {% endif %}

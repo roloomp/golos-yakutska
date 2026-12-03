@@ -3,6 +3,7 @@
 import re
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext
 
 PHONE_EXAMPLE = "+7 914 111-00-01"
 
@@ -20,7 +21,8 @@ def normalize_phone(raw):
         digits = "7" + digits
     if not re.fullmatch(r"79\d{9}", digits):
         raise ValidationError(
-            f"Введите российский мобильный номер, например {PHONE_EXAMPLE}.",
+            gettext("Введите российский мобильный номер, например %(PHONE_EXAMPLE)s.")
+            % {"PHONE_EXAMPLE": PHONE_EXAMPLE},
             code="invalid_phone",
         )
     return "+" + digits

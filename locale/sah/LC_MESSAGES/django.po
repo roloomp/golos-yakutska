@@ -1,0 +1,2631 @@
+# Sakha interface translations.
+# Entries referenced from Django or the seeded dictionaries are maintained here.
+msgid ""
+msgstr ""
+"Language: sah\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: apps/accounts/forms.py:101
+msgid "Повторите пароль"
+msgstr "Паролу хатылаан киллэр"
+
+#: apps/accounts/forms.py:109
+msgid "Имя для комментариев (необязательно)"
+msgstr "Хос ырытыыга көстөр аат (ирдэммэт)"
+
+#: apps/accounts/forms.py:111
+msgid "Если оставить пустым, будет «Житель №…»."
+msgstr "Киллэрбэтэххинэ, «Олохтоох №…» көстүө."
+
+#: apps/accounts/forms.py:116
+#, python-format
+msgid "Российский мобильный номер, например %(PHONE_EXAMPLE)s."
+msgstr "Россия мобильнай телефонун нүөмэрэ, холобур %(PHONE_EXAMPLE)s."
+
+#: apps/accounts/forms.py:123 apps/accounts/models.py:54 apps/accounts/views.py:67
+msgid "Этот номер уже зарегистрирован."
+msgstr "Бу нүөмэр бэлиэтэммит."
+
+#: apps/accounts/forms.py:130
+msgid "Пароли не совпадают."
+msgstr "Пароллар бииргэ сөп түбэспэттэр."
+
+#: apps/accounts/forms.py:16 apps/accounts/templates/accounts/profile.html:15
+msgid "Имя для комментариев"
+msgstr "Хос ырытыыга көстөр аат"
+
+#: apps/accounts/forms.py:31
+msgid "Текущий пароль"
+msgstr "Билиҥҥи пароль"
+
+#: apps/accounts/forms.py:38 apps/accounts/forms.py:88 apps/accounts/templates/accounts/profile.html:14
+msgid "Номер телефона"
+msgstr "Телефон нүөмэрэ"
+
+#: apps/accounts/forms.py:42 apps/accounts/views.py:191
+msgid "Резервный код"
+msgstr "Резерв кода"
+
+#: apps/accounts/forms.py:44
+msgid "Введите резервный код целиком."
+msgstr "Резерв кодун толору киллэр."
+
+#: apps/accounts/forms.py:55
+msgid "Неверный номер телефона или пароль."
+msgstr "Телефон нүөмэрэ эбэтэр пароль сыыһа."
+
+#: apps/accounts/forms.py:56
+msgid "Эта учётная запись отключена."
+msgstr "Бу аккаунт араарыллыбыт."
+
+#: apps/accounts/forms.py:95
+msgid "Пароль"
+msgstr "Пароль"
+
+#: apps/accounts/forms.py:98
+msgid "Не короче 8 символов, не только цифры, не из списка частых паролей."
+msgstr "8 бэлиэттэн кылгас буолуо суохтаах, сыыппара эрэ буолуо суохтаах, элбэхтик туттуллар пароль буолуо суохтаах."
+
+#: apps/accounts/models.py:106
+msgid "Статус инициативы изменился"
+msgstr "Этии туруга уларыйда"
+
+#: apps/accounts/models.py:107
+msgid "Голосование началось"
+msgstr "Куоластааһын саҕаланна"
+
+#: apps/accounts/models.py:108
+msgid "Голосование завершилось"
+msgstr "Куоластааһын түмүктэннэ"
+
+#: apps/accounts/models.py:14
+msgid "Житель"
+msgstr "Олохтоох"
+
+#: apps/accounts/models.py:15
+msgid "Модератор"
+msgstr "Модератор"
+
+#: apps/accounts/models.py:16 apps/polls/forms.py:26 apps/polls/templates/polls/_round.html:12 apps/surveys/models.py:11 apps/surveys/templates/surveys/detail.html:8
+msgid "Организатор"
+msgstr "Тэрийээччи"
+
+#: apps/accounts/models.py:50
+msgid "номер телефона"
+msgstr "телефон нүөмэрэ"
+
+#: apps/accounts/models.py:58
+msgid "Мой округ"
+msgstr "Мин уокуруогум"
+
+#: apps/accounts/models.py:60
+msgid "имя для комментариев"
+msgstr "хос ырытыыга көстөр аат"
+
+#: apps/accounts/models.py:61
+msgid "почта для восстановления"
+msgstr "хатылаан ылыы почтата"
+
+#: apps/accounts/models.py:92 apps/catalog/feed.py:105
+#, python-format
+msgid "Житель №%(id)s"
+msgstr "Олохтоох №%(id)s"
+
+#: apps/accounts/password_reset.py:36
+msgid "Восстановление пароля по почте"
+msgstr "Паролу почтанан хатылаан ылыы"
+
+#: apps/accounts/password_reset.py:45
+msgid "Запрос принят"
+msgstr "Ыйытыы ылылынна"
+
+#: apps/accounts/password_reset.py:51
+msgid "Новый пароль"
+msgstr "Саҥа пароль"
+
+#: apps/accounts/password_reset.py:79
+msgid "Пароль изменён"
+msgstr "Пароль уларытылынна"
+
+#: apps/accounts/phone.py:24
+#, python-format
+msgid "Введите российский мобильный номер, например %(PHONE_EXAMPLE)s."
+msgstr "Россия мобильнай телефонун нүөмэрин киллэр, холобур %(PHONE_EXAMPLE)s."
+
+#: apps/accounts/templates/accounts/_cabinet_nav.html:2
+msgid "Разделы личного кабинета"
+msgstr "Бэйэҕин кабинетын салаалара"
+
+#: apps/accounts/templates/accounts/_cabinet_nav.html:3 apps/catalog/templates/catalog/form.html:5 apps/catalog/views/cabinet.py:28
+msgid "Мои инициативы"
+msgstr "Мин этиилэрим"
+
+#: apps/accounts/templates/accounts/_cabinet_nav.html:4 apps/catalog/views/cabinet.py:44
+msgid "Избранное"
+msgstr "Талыллыбыттар"
+
+#: apps/accounts/templates/accounts/_cabinet_nav.html:5 apps/accounts/templates/accounts/notifications.html:5 templates/base.html:54
+msgid "Уведомления"
+msgstr "Биллэриилэр"
+
+#: apps/accounts/templates/accounts/_cabinet_nav.html:5
+msgid "непрочитанных"
+msgstr "ааҕыллыбатах"
+
+#: apps/accounts/templates/accounts/_cabinet_nav.html:6 apps/accounts/templates/accounts/profile.html:5 apps/catalog/templates/catalog/statistics.html:5
+msgid "Профиль"
+msgstr "Профиль"
+
+#: apps/accounts/templates/accounts/data_export.html:11
+msgid "Скачать JSON"
+msgstr "JSON хачайдаа"
+
+#: apps/accounts/templates/accounts/data_export.html:3
+msgid "Данные профиля · Голос Якутии"
+msgstr "Профиль дааннайдара · Саха сирин куолаһа"
+
+#: apps/accounts/templates/accounts/data_export.html:5
+msgid "К профилю"
+msgstr "Профильга"
+
+#: apps/accounts/templates/accounts/data_export.html:6 apps/accounts/templates/accounts/profile.html:25
+msgid "Скачать данные профиля"
+msgstr "Профиль дааннайдарын хачайдаа"
+
+#: apps/accounts/templates/accounts/data_export.html:7
+msgid "В файле будут телефон, почта восстановления, имя, выбранный округ, дата регистрации и дата подключения демонстрационной отметки."
+msgstr "Файлга телефон, хатылаан ылыы почтата, аат, талыллыбыт уокурук, регистрация уонна демонстрационнай бэлиэни холбуу күннэрэ баар буолуохтара."
+
+#: apps/accounts/templates/accounts/login.html:15 apps/accounts/templates/accounts/register.html:20 templates/base.html:31
+msgid "Войти"
+msgstr "Киир"
+
+#: apps/accounts/templates/accounts/login.html:18
+msgid "Забыли пароль?"
+msgstr "Паролу умуннуҥ дуо?"
+
+#: apps/accounts/templates/accounts/login.html:19 apps/accounts/templates/accounts/password_reset.html:22
+msgid "Восстановить по резервному коду"
+msgstr "Резерв кодунан хатылаан ыл"
+
+#: apps/accounts/templates/accounts/login.html:21 apps/accounts/templates/accounts/register.html:18
+msgid "Зарегистрироваться"
+msgstr "Бэлиэтэн"
+
+#: apps/accounts/templates/accounts/login.html:21
+msgid "Нет аккаунта?"
+msgstr "Аккауҥҥын суох дуо?"
+
+#: apps/accounts/templates/accounts/login.html:3
+msgid "Вход — Голос Якутии"
+msgstr "Кириитэ — Саха сирин куолаһа"
+
+#: apps/accounts/templates/accounts/login.html:7
+msgid "Вход"
+msgstr "Кириитэ"
+
+#: apps/accounts/templates/accounts/login.html:8
+msgid "Войдите, чтобы продолжить."
+msgstr "Салгыырга аккаунҥар киир."
+
+#: apps/accounts/templates/accounts/notifications.html:12
+msgid "· Не прочитано"
+msgstr "· Ааҕыллыбатах"
+
+#: apps/accounts/templates/accounts/notifications.html:23
+msgid "Отметить прочитанным"
+msgstr "Ааҕыллыбытынан бэлиэтээ"
+
+#: apps/accounts/templates/accounts/notifications.html:28
+msgid "Уведомлений пока нет."
+msgstr "Биллэрии билигин суох."
+
+#: apps/accounts/templates/accounts/notifications.html:3
+msgid "Уведомления · Личный кабинет"
+msgstr "Биллэриилэр · Бэйэҕин кабинета"
+
+#: apps/accounts/templates/accounts/notifications.html:31
+msgid "Страницы уведомлений"
+msgstr "Биллэрии сирэйдэрэ"
+
+#: apps/accounts/templates/accounts/notifications.html:32 apps/accounts/templates/accounts/public_profile.html:20 apps/accounts/templates/accounts/public_profile.html:44 apps/catalog/templates/catalog/_discussion.html:29 apps/catalog/templates/catalog/comment_reports.html:32 apps/catalog/templates/catalog/index.html:63 apps/polls/templates/polls/index.html:23
+msgid "Предыдущая"
+msgstr "Иннинээҕи"
+
+#: apps/accounts/templates/accounts/notifications.html:33 apps/catalog/templates/catalog/index.html:63
+#, python-format
+msgid "%(current)s из %(total)s"
+msgstr "%(total)s иһиттэн %(current)s"
+
+#: apps/accounts/templates/accounts/notifications.html:34 apps/accounts/templates/accounts/public_profile.html:22 apps/accounts/templates/accounts/public_profile.html:46 apps/catalog/templates/catalog/_discussion.html:31 apps/catalog/templates/catalog/comment_reports.html:34 apps/catalog/templates/catalog/index.html:64 apps/polls/templates/polls/index.html:25
+msgid "Следующая"
+msgstr "Кэнники"
+
+#: apps/accounts/templates/accounts/notifications.html:7 templates/base.html:54
+#, python-format
+msgid "Непрочитанные уведомления: %(count)s"
+msgstr "Ааҕыллыбатах биллэрии: %(count)s"
+
+#: apps/accounts/templates/accounts/password_form.html:11
+msgid "Резервный код пригодится, если вы забудете пароль. Новый код заменит предыдущий."
+msgstr "Паролу умуннаххына, резерв кода туһалаах. Саҥа код уруккуну солбуйар."
+
+#: apps/accounts/templates/accounts/password_form.html:13
+msgid "Введите номер телефона и резервный код, который вы сохранили в профиле."
+msgstr "Телефон нүөмэрин уонна профильга харайбыт резерв кодгун киллэр."
+
+#: apps/accounts/templates/accounts/password_form.html:27
+msgid "Вернуться в профиль"
+msgstr "Профильга төнүн"
+
+#: apps/accounts/templates/accounts/password_form.html:29 apps/accounts/templates/accounts/password_reset.html:23
+msgid "Вернуться ко входу"
+msgstr "Киириигэ төнүн"
+
+#: apps/accounts/templates/accounts/password_form.html:3 apps/accounts/templates/accounts/password_reset.html:3 apps/accounts/templates/accounts/public_profile.html:3
+msgid "— Голос Якутии"
+msgstr "— Саха сирин куолаһа"
+
+#: apps/accounts/templates/accounts/password_form.html:7
+msgid "Сохраните код в надёжном месте. Он показывается только сейчас и подходит для одного восстановления."
+msgstr "Коду эрэллээх сиргэ харай. Ол билигин эрэ көстөр уонна биирдэ хатылаан ыларга сөп түбэһэр."
+
+#: apps/accounts/templates/accounts/password_reset.html:11
+msgid "Ссылка недействительна или срок её действия истёк."
+msgstr "Сигэ үлэлээбэт эбэтэр болдьоҕо ааспыта."
+
+#: apps/accounts/templates/accounts/password_reset.html:12
+msgid "Запросить новую ссылку"
+msgstr "Саҥа сигэ көрдөө"
+
+#: apps/accounts/templates/accounts/password_reset.html:14
+msgid "Введите адрес почты, привязанный к аккаунту для восстановления."
+msgstr "Хатылаан ыларга аккауҥҥа холбоно сылдьар почта аадырыһын киллэр."
+
+#: apps/accounts/templates/accounts/password_reset.html:19
+msgid "Отправить ссылку"
+msgstr "Сигэни ыыт"
+
+#: apps/accounts/templates/accounts/password_reset.html:19
+msgid "Сохранить пароль"
+msgstr "Паролу харай"
+
+#: apps/accounts/templates/accounts/password_reset.html:7
+msgid "Если для этого адреса доступно восстановление пароля, на него придёт письмо со ссылкой."
+msgstr "Бу аадырыска паролу хатылаан ылар кыах баар буоллаҕына, сигэлээх сурук кэлиэ."
+
+#: apps/accounts/templates/accounts/password_reset.html:9
+msgid "Теперь можно войти по номеру телефона и новому паролю."
+msgstr "Билигин телефон нүөмэринэн уонна саҥа паролунан киириэххэ сөп."
+
+#: apps/accounts/templates/accounts/profile.html:10 apps/polls/templates/polls/index.html:7 apps/polls/templates/polls/manage.html:5 apps/polls/templates/polls/organize.html:5
+msgid "Управление голосованиями"
+msgstr "Куоластааһыннары салайыы"
+
+#: apps/accounts/templates/accounts/profile.html:11 apps/catalog/templates/catalog/statistics.html:6
+msgid "Статистика"
+msgstr "Статистика"
+
+#: apps/accounts/templates/accounts/profile.html:16
+msgid "Роль"
+msgstr "Оруол"
+
+#: apps/accounts/templates/accounts/profile.html:21 apps/accounts/templates/accounts/register.html:12 apps/catalog/templates/catalog/_initiative_data_notice.html:4 templates/about.html:11
+msgid "Как используются данные"
+msgstr "Дааннайдар хайдах туттуллаллар"
+
+#: apps/accounts/templates/accounts/profile.html:21
+msgid "Номер телефона нужен для входа и скрыт от других жителей. Имя видно рядом с вашими опубликованными инициативами и комментариями. Выбранный округ сохраняется, чтобы сразу открывать каталог и голосования по этой территории."
+msgstr "Телефон нүөмэрэ киириигэ наада, атын олохтоохторго көстүбэт. Бэчээттэммит этиилэриҥ уонна хос ырытыыларыҥ таһыгар аатыҥ көстөр. Талбыт уокуруккуҥ бу сир каталогун уонна куоластааһыннарын тута арыйарга хараллар."
+
+#: apps/accounts/templates/accounts/profile.html:23
+msgid "Сохранить профиль"
+msgstr "Профили харай"
+
+#: apps/accounts/templates/accounts/profile.html:27
+msgid "Пароль и восстановление"
+msgstr "Пароль уонна хатылаан ылыы"
+
+#: apps/accounts/templates/accounts/profile.html:29 apps/accounts/views.py:143
+msgid "Сменить пароль"
+msgstr "Паролу уларыт"
+
+#: apps/accounts/templates/accounts/profile.html:3
+msgid "Профиль — Голос Якутии"
+msgstr "Профиль — Саха сирин куолаһа"
+
+#: apps/accounts/templates/accounts/profile.html:30
+msgid "Создать резервный код"
+msgstr "Резерв кодун оҥор"
+
+#: apps/accounts/templates/accounts/profile.html:33
+msgid "Госуслуги"
+msgstr "Госуслуги"
+
+#: apps/accounts/templates/accounts/profile.html:35
+msgid "Госуслуги подключены (демонстрационная заглушка). Вы можете голосовать."
+msgstr "«Госуслуги» демонстрационнай бэлиэтэ холбоно сылдьар. Куоластаан биэриэххэ сөп."
+
+#: apps/accounts/templates/accounts/profile.html:37
+msgid "Чтобы голосовать, подключите Госуслуги. Без этого голос не принимается."
+msgstr "Куоластаан биэрэргэ «Госуслуги» холбоо. Бэлиэ суох буоллаҕына, куолас ылыллыбат."
+
+#: apps/accounts/templates/accounts/profile.html:41
+msgid "Подключить Госуслуги (демо)"
+msgstr "«Госуслуги» холбоо (демо)"
+
+#: apps/accounts/templates/accounts/profile.html:44
+msgid "Это демонстрационная заглушка: реальный вход через Госуслуги не подключён и личность не проверяется."
+msgstr "Бу демонстрационнай бэлиэ. «Госуслуги» нөҥүө дьиҥнээх киирии холбоно сылдьыбат, киһи кимэ тургутуллубат."
+
+#: apps/accounts/templates/accounts/profile.html:45
+msgid "Выйти и сменить аккаунт"
+msgstr "Таҕыс уонна аккауну уларыт"
+
+#: apps/accounts/templates/accounts/profile.html:7
+msgid "Открыть публичный профиль"
+msgstr "Барыга аһаҕас профили арый"
+
+#: apps/accounts/templates/accounts/profile.html:9
+msgid "Интерфейс модератора"
+msgstr "Модератор интерфейса"
+
+#: apps/accounts/templates/accounts/public_profile.html:16
+msgid "Пока нет опубликованных инициатив."
+msgstr "Бэчээттэммит этии билигин суох."
+
+#: apps/accounts/templates/accounts/public_profile.html:19
+msgid "Страницы инициатив"
+msgstr "Этиилэр сирэйдэрэ"
+
+#: apps/accounts/templates/accounts/public_profile.html:21 apps/accounts/templates/accounts/public_profile.html:45 apps/catalog/templates/catalog/_discussion.html:30 apps/catalog/templates/catalog/comment_reports.html:33 apps/polls/templates/polls/index.html:24
+msgid "из"
+msgstr "иһиттэн"
+
+#: apps/accounts/templates/accounts/public_profile.html:27
+msgid "Публичная активность"
+msgstr "Барыга көстөр дьайыылар"
+
+#: apps/accounts/templates/accounts/public_profile.html:33
+msgid "Комментарий к инициативе"
+msgstr "Этиигэ хос ырытыы"
+
+#: apps/accounts/templates/accounts/public_profile.html:35
+msgid "Опубликована инициатива"
+msgstr "Этии бэчээттэннэ"
+
+#: apps/accounts/templates/accounts/public_profile.html:39
+msgid "Пока нет публичных действий."
+msgstr "Барыга көстөр дьайыы билигин суох."
+
+#: apps/accounts/templates/accounts/public_profile.html:43
+msgid "Страницы активности"
+msgstr "Дьайыылар сирэйдэрэ"
+
+#: apps/accounts/templates/accounts/public_profile.html:5 apps/catalog/templates/catalog/detail.html:7 templates/about.html:5 templates/guide.html:5
+msgid "Лента инициатив"
+msgstr "Этиилэр тиһиктэрэ"
+
+#: apps/accounts/templates/accounts/public_profile.html:8
+msgid "Опубликованные инициативы"
+msgstr "Бэчээттэммит этиилэр"
+
+#: apps/accounts/templates/accounts/register.html:12
+msgid "Номер телефона и пароль нужны для входа. Номер скрыт от других жителей. Если укажете имя, оно будет видно рядом с вашими опубликованными инициативами и комментариями."
+msgstr "Телефон нүөмэрэ уонна пароль киириигэ наада. Нүөмэр атын олохтоохторго көстүбэт. Ааккын суруйдаххына, бэчээттэммит этиилэриҥ уонна хос ырытыыларыҥ таһыгар көстүө."
+
+#: apps/accounts/templates/accounts/register.html:20
+msgid "Уже есть аккаунт?"
+msgstr "Аккауҥҥын баар дуо?"
+
+#: apps/accounts/templates/accounts/register.html:3
+msgid "Регистрация — Голос Якутии"
+msgstr "Регистрация — Саха сирин куолаһа"
+
+#: apps/accounts/templates/accounts/register.html:6
+msgid "Регистрация"
+msgstr "Регистрация"
+
+#: apps/accounts/templates/accounts/register.html:7
+msgid "Создайте аккаунт, чтобы предлагать идеи и голосовать."
+msgstr "Этиилэри киллэрэргэ уонна куоластаан биэрэргэ аккаун оҥор."
+
+#: apps/accounts/templates/accounts/register.html:8
+msgid "Это тестовый стенд. Используйте вымышленные данные и отдельный тестовый пароль."
+msgstr "Бу тургутуу ситимэ. Толкуйдан оҥоһуллубут дааннайы уонна туспа тургутуу паролун тутун."
+
+#: apps/accounts/views.py:140
+msgid "Пароль изменён."
+msgstr "Пароль уларытылынна."
+
+#: apps/accounts/views.py:167 apps/accounts/views.py:189
+msgid "Неверный текущий пароль."
+msgstr "Билиҥҥи пароль сыыһа."
+
+#: apps/accounts/views.py:191
+msgid "Создать код"
+msgstr "Коду оҥор"
+
+#: apps/accounts/views.py:219
+msgid "Пароль восстановлен. Войдите с новым паролем."
+msgstr "Пароль хатылаан ылылынна. Саҥа паролунан киир."
+
+#: apps/accounts/views.py:222
+msgid "Номер телефона или резервный код неверен."
+msgstr "Телефон нүөмэрэ эбэтэр резерв кода сыыһа."
+
+#: apps/accounts/views.py:225
+msgid "Восстановление пароля"
+msgstr "Паролу хатылаан ылыы"
+
+#: apps/accounts/views.py:225
+msgid "Установить новый пароль"
+msgstr "Саҥа паролу туруор"
+
+#: apps/accounts/views.py:234
+msgid "Госуслуги подключены в демонстрационном режиме. Теперь можно голосовать."
+msgstr "«Госуслуги» демонстрационнай эрэсиимҥэ холбонно. Билигин куоластаан биэриэххэ сөп."
+
+#: apps/accounts/views.py:70
+msgid "Аккаунт создан."
+msgstr "Аккаунт оҥоһулунна."
+
+#: apps/accounts/views.py:90
+msgid "Профиль сохранён."
+msgstr "Профиль хараллан хаалла."
+
+#: apps/catalog/assistant.py:10
+msgid "Предлагаю установить освещение вдоль пешеходной дорожки. В первую очередь стоит осветить повороты и подходы к подъездам."
+msgstr "Сатыы суол устун сырдатар дьаампа туруорарга этэбин. Бастатан суол эргийэр сирдэрин уонна дьиэ киириигэ тиийэр суолдартан сырдатыахха."
+
+#: apps/catalog/assistant.py:14
+msgid "Предлагаю обновить игровое оборудование и покрытие площадки. Место для малышей можно разместить рядом со скамейками."
+msgstr "Оонньуур тэриллэри уонна площадка сабыытын саҥардарга этэбин. Кыра оҕо оонньуур сирин олоппостор таһыгар оҥоруохха сөп."
+
+#: apps/catalog/assistant.py:18
+msgid "Предлагаю обустроить место для отдыха во дворе и оставить свободный проход к подъездам."
+msgstr "Хаһааҕа сынньанар сири оҥорорго уонна дьиэ киириитигэр тиийэр суолу аһаҕас хаалларарга этэбин."
+
+#: apps/catalog/assistant.py:21
+msgid "Предлагаю улучшить подход к переходу и сделать его заметнее для водителей и пешеходов."
+msgstr "Суолу туоруур сиргэ тиийэр суолу тупсарарга, ону суоппардарга уонна сатыы дьоҥҥо биллэр гынарга этэбин."
+
+#: apps/catalog/assistant.py:24
+msgid "Предлагаю поставить скамейки на прогулочном маршруте и сохранить свободный проход для колясок."
+msgstr "Сүүрэдьийэр суолга олоппостору туруорарга уонна коляска өтөр суолун аһаҕас хаалларарга этэбин."
+
+#: apps/catalog/assistant.py:27
+msgid "Предлагаю улучшить городской объект. Опишите, кому это поможет и как жители смогут оценить результат."
+msgstr "Куорат объегын тупсарарга этэбин. Кимҥэ көмөлөһөрүн уонна олохтоохтор түмүгү хайдах сыаналыахтарын суруй."
+
+#: apps/catalog/corrections.py:40
+msgid "Измените название, описание или предлагаемое решение."
+msgstr "Ааты, ойууланыыны эбэтэр этиллибит быһаарыыны уларыт."
+
+#: apps/catalog/corrections.py:42
+msgid "У этой инициативы уже есть исправление на проверке."
+msgstr "Бу этии биир көннөрүүтэ тургутууга сытар."
+
+#: apps/catalog/corrections.py:63
+msgid "Исправление уже рассмотрено."
+msgstr "Көннөрүү көрүллүбүт."
+
+#: apps/catalog/corrections.py:66 apps/catalog/templates/catalog/correction_review.html:23
+msgid "Исправление можно опубликовать после окончания всех назначенных или открытых туров."
+msgstr "Бэлиэтэммит эбэтэр аһыллыбыт бары турдар бүттэхтэринэ, көннөрүүнү бэчээттиэххэ сөп."
+
+#: apps/catalog/corrections.py:68
+msgid "Текст инициативы изменился после подачи заявки. Запросите новое исправление."
+msgstr "Сайаапканы ыыппыт кэннэ этии тиэкиһэ уларыйбыт. Саҥа көннөрүүнү көрдөө."
+
+#: apps/catalog/corrections.py:76
+msgid "Выберите решение и укажите причину отклонения."
+msgstr "Быһаарыыны тал уонна ылыммат төрүөккүн ый."
+
+#: apps/catalog/detail.py:28
+msgid "Отправлена на модерацию"
+msgstr "Тургутууга ыытыллыбыт"
+
+#: apps/catalog/detail.py:29
+msgid "Повторно отправлена на модерацию"
+msgstr "Тургутууга хатылаан ыытыллыбыт"
+
+#: apps/catalog/detail.py:30 apps/catalog/views/moderation.py:78
+msgid "Возвращена на доработку"
+msgstr "Ситэрэ оҥорорго төннөрүллүбүт"
+
+#: apps/catalog/detail.py:31
+msgid "Опубликована"
+msgstr "Бэчээттэммит"
+
+#: apps/catalog/feed.py:110 apps/catalog/templates/catalog/detail.html:11
+msgid "Без категории"
+msgstr "Салаата суох"
+
+#: apps/catalog/filters.py:16
+msgid "Все территории"
+msgstr "Бары сирдэр"
+
+#: apps/catalog/filters.py:16 apps/catalog/statistics.py:40
+msgid "Общегородские"
+msgstr "Бүтүн куоракка"
+
+#: apps/catalog/filters.py:33
+msgid "Сортировка"
+msgstr "Бэрээдэктээһин"
+
+#: apps/catalog/filters.py:35 apps/catalog/templates/catalog/_discussion.html:7
+msgid "Сначала новые"
+msgstr "Саҥалара бастакы"
+
+#: apps/catalog/filters.py:35 apps/catalog/templates/catalog/_discussion.html:8
+msgid "Сначала старые"
+msgstr "Былыргыта бастакы"
+
+#: apps/catalog/filters.py:36
+msgid "По числу голосов в опубликованных итогах"
+msgstr "Бэчээттэммит түмүктэр куоластарын ахсаанынан"
+
+#: apps/catalog/filters.py:40
+msgid "Статус участия"
+msgstr "Кыттыы туруктааҕа"
+
+#: apps/catalog/filters.py:42
+msgid "Все инициативы"
+msgstr "Бары этиилэр"
+
+#: apps/catalog/filters.py:43 apps/catalog/templates/catalog/_personal_list.html:7 apps/catalog/templates/catalog/index.html:46 apps/polls/templates/polls/_live_results.html:6
+msgid "Идёт голосование"
+msgstr "Куоластааһын бара турар"
+
+#: apps/catalog/filters.py:44 apps/catalog/templates/catalog/_personal_list.html:7 apps/catalog/templates/catalog/index.html:46
+msgid "Без активного голосования"
+msgstr "Билигин куоластааһын суох"
+
+#: apps/catalog/filters.py:47
+msgid "Поиск по заголовку и описанию"
+msgstr "Аатынан уонна ойууланыытынан көрдөөһүн"
+
+#: apps/catalog/filters.py:49
+msgid "Категория"
+msgstr "Салаа"
+
+#: apps/catalog/filters.py:55 apps/catalog/templates/catalog/statistics.html:13
+msgid "Статус"
+msgstr "Турук"
+
+#: apps/catalog/filters.py:62
+msgid "Поиск по названию, описанию и адресу"
+msgstr "Аатынан, ойууланыытынан уонна аадырыһынан көрдөөһүн"
+
+#: apps/catalog/filters.py:64
+msgid "Дата отправки"
+msgstr "Ыытыллыбыт күнэ"
+
+#: apps/catalog/filters.py:65
+msgid "Сначала поздние"
+msgstr "Хойут ыытыллыбыттар бастакы"
+
+#: apps/catalog/filters.py:65
+msgid "Сначала ранние"
+msgstr "Эрдэ ыытыллыбыттар бастакы"
+
+#: apps/catalog/filters.py:9 apps/catalog/templates/catalog/statistics.html:46
+msgid "Территория"
+msgstr "Сир"
+
+#: apps/catalog/forms.py:101
+msgid "Укажите причину отклонения."
+msgstr "Ылыммат төрүөккүн ый."
+
+#: apps/catalog/forms.py:106
+msgid "Ваш комментарий"
+msgstr "Эн хос ырытыыҥ"
+
+#: apps/catalog/forms.py:119 apps/catalog/templates/catalog/worklist.html:46
+msgid "Одобрить"
+msgstr "Сөбүлээ"
+
+#: apps/catalog/forms.py:119 apps/catalog/forms.py:91 apps/catalog/templates/catalog/correction_review.html:31 apps/catalog/templates/catalog/worklist.html:47
+msgid "Отклонить"
+msgstr "Ылынныма"
+
+#: apps/catalog/forms.py:124
+msgid "Причина жалобы"
+msgstr "Үҥсүү төрүөтэ"
+
+#: apps/catalog/forms.py:136 apps/catalog/templates/catalog/detail.html:86
+msgid "Вернуть на доработку"
+msgstr "Ситэрэ оҥорорго төннөр"
+
+#: apps/catalog/forms.py:136 apps/catalog/templates/catalog/detail.html:85
+msgid "Опубликовать"
+msgstr "Бэчээттээ"
+
+#: apps/catalog/forms.py:140
+msgid "Причина решения (обязательна при возврате)"
+msgstr "Быһаарыы төрүөтэ (төннөрүүгэ ирдэнэр)"
+
+#: apps/catalog/forms.py:147
+msgid "Укажите причину возврата."
+msgstr "Төннөрүү төрүөтүн ый."
+
+#: apps/catalog/forms.py:15 apps/catalog/forms.py:77
+msgid "Название инициативы"
+msgstr "Этии аата"
+
+#: apps/catalog/forms.py:16
+msgid "Кратко опишите предложение"
+msgstr "Этиини кылгастык суруй"
+
+#: apps/catalog/forms.py:19 apps/catalog/forms.py:79 apps/catalog/templates/catalog/detail.html:38
+msgid "Описание проблемы"
+msgstr "Кыһалҕа ойууланыыта"
+
+#: apps/catalog/forms.py:22 apps/catalog/forms.py:82 apps/catalog/models.py:42 apps/catalog/templates/catalog/detail.html:39
+msgid "Предлагаемое решение"
+msgstr "Этиллибит быһаарыы"
+
+#: apps/catalog/forms.py:24
+msgid "Добавить фото"
+msgstr "Хаартысканы эбии"
+
+#: apps/catalog/forms.py:25
+msgid "До четырёх файлов JPEG или PNG по 4 МиБ."
+msgstr "4 МиБ-тан улахана суох түөрт JPEG эбэтэр PNG файлыгар диэри."
+
+#: apps/catalog/forms.py:27
+msgid "Широта объекта"
+msgstr "Объект кэтит координатата"
+
+#: apps/catalog/forms.py:31
+msgid "Долгота объекта"
+msgstr "Объект уһун координатата"
+
+#: apps/catalog/forms.py:42
+msgid "Округ или населённый пункт"
+msgstr "Уокурук эбэтэр олохтоох сир"
+
+#: apps/catalog/forms.py:45
+msgid "Улица, дом или ориентир"
+msgstr "Уулусса, дьиэ эбэтэр биллиилээх сир"
+
+#: apps/catalog/forms.py:51
+msgid "Выберите округ или населённый пункт"
+msgstr "Уокурук эбэтэр олохтоох сири тал"
+
+#: apps/catalog/forms.py:52
+msgid "Выберите категорию"
+msgstr "Салааны тал"
+
+#: apps/catalog/forms.py:56
+msgid "Удалить ранее добавленные фото"
+msgstr "Инникитэ эбиллибит хаартыскалары сот"
+
+#: apps/catalog/forms.py:57
+#, python-format
+msgid "Фото %(i)s"
+msgstr "Хаартыска %(i)s"
+
+#: apps/catalog/forms.py:68
+msgid "Выберите, сохранить инициативу или отправить её на модерацию."
+msgstr "Этиини харайаргын эбэтэр тургутууга ыытаргын тал."
+
+#: apps/catalog/forms.py:72
+msgid "У инициативы может быть не более четырёх фотографий."
+msgstr "Этиигэ түөрттэн элбэх хаартыска баар буолуо суохтаах."
+
+#: apps/catalog/forms.py:85 apps/catalog/templates/catalog/correction_review.html:8
+msgid "Зачем нужно исправление"
+msgstr "Көннөрүү тоҕо нааданый"
+
+#: apps/catalog/forms.py:91 apps/catalog/templates/catalog/correction_review.html:30
+msgid "Одобрить и опубликовать"
+msgstr "Сөбүлээ уонна бэчээттээ"
+
+#: apps/catalog/forms.py:94
+msgid "Причина решения (обязательна при отклонении)"
+msgstr "Быһаарыы төрүөтэ (ылыммакка ирдэнэр)"
+
+#: apps/catalog/migrations/0011_backfill_initiative_categories.py
+msgid "Дворы"
+msgstr "Уопсай хаһаалар"
+
+#: apps/catalog/migrations/0011_backfill_initiative_categories.py
+msgid "Детские площадки"
+msgstr "Оҕо оонньуур площадкалара"
+
+#: apps/catalog/migrations/0011_backfill_initiative_categories.py
+msgid "Дороги и транспорт"
+msgstr "Суоллар уонна транспорт"
+
+#: apps/catalog/migrations/0011_backfill_initiative_categories.py
+msgid "Другое"
+msgstr "Атын"
+
+#: apps/catalog/migrations/0011_backfill_initiative_categories.py
+msgid "Общественные пространства"
+msgstr "Дьон уопсай сирдэрэ"
+
+#: apps/catalog/migrations/0011_backfill_initiative_categories.py
+msgid "Освещение"
+msgstr "Сырдатыы"
+
+#: apps/catalog/models.py:10
+msgid "название"
+msgstr "аат"
+
+#: apps/catalog/models.py:14 apps/catalog/models.py:53
+msgid "территория"
+msgstr "сир"
+
+#: apps/catalog/models.py:142 apps/catalog/models.py:37
+msgid "На модерации"
+msgstr "Тургутууга сытар"
+
+#: apps/catalog/models.py:143
+msgid "Опубликован"
+msgstr "Бэчээттэммит"
+
+#: apps/catalog/models.py:144
+msgid "Отклонён"
+msgstr "Ылыллыбатах"
+
+#: apps/catalog/models.py:15
+msgid "территории"
+msgstr "сирдэр"
+
+#: apps/catalog/models.py:165
+msgid "Новая"
+msgstr "Саҥа"
+
+#: apps/catalog/models.py:166
+msgid "Обработана"
+msgstr "Көрүллүбүт"
+
+#: apps/catalog/models.py:167
+msgid "Отклонена"
+msgstr "Ылыллыбатах"
+
+#: apps/catalog/models.py:22
+msgid "Название"
+msgstr "Аат"
+
+#: apps/catalog/models.py:23
+msgid "Код для ссылки"
+msgstr "Сигэ кода"
+
+#: apps/catalog/models.py:27
+msgid "категория инициатив"
+msgstr "этиилэр салаата"
+
+#: apps/catalog/models.py:28
+msgid "категории инициатив"
+msgstr "этиилэр салаалара"
+
+#: apps/catalog/models.py:36 apps/polls/models.py:15
+msgid "Черновик"
+msgstr "Черновик"
+
+#: apps/catalog/models.py:38
+msgid "Нужна доработка"
+msgstr "Ситэрэ оҥоруохха наада"
+
+#: apps/catalog/models.py:39 apps/catalog/models.py:84 apps/catalog/templates/catalog/_personal_list.html:6
+msgid "Опубликовано"
+msgstr "Бэчээттэммит"
+
+#: apps/catalog/models.py:41
+msgid "Адрес объекта"
+msgstr "Объект аадырыһа"
+
+#: apps/catalog/models.py:44 apps/catalog/templates/catalog/detail.html:40
+msgid "Общегородская инициатива"
+msgstr "Бүтүн куорат этиитэ"
+
+#: apps/catalog/models.py:46
+msgid "категория"
+msgstr "салаа"
+
+#: apps/catalog/models.py:83
+msgid "На проверке"
+msgstr "Тургутууга сытар"
+
+#: apps/catalog/models.py:85
+msgid "Отклонено"
+msgstr "Ылыллыбатах"
+
+#: apps/catalog/photos.py:26
+msgid "Можно добавить до четырёх фотографий."
+msgstr "Түөркэ диэри хаартысканы эбиэххэ сөп."
+
+#: apps/catalog/photos.py:33
+msgid "Каждый файл должен быть не больше 4 МиБ."
+msgstr "Хас биирдии файл 4 МиБ-тан улахан буолуо суохтаах."
+
+#: apps/catalog/photos.py:37 apps/catalog/photos.py:48
+msgid "Выберите обычное фото до 16 мегапикселей."
+msgstr "16 мегапикселгэ диэри судургу хаартысканы тал."
+
+#: apps/catalog/photos.py:52
+msgid "Не удалось прочитать фото. Выберите файл JPEG или PNG."
+msgstr "Хаартысканы ааҕар табыллыбата. JPEG эбэтэр PNG файлын тал."
+
+#: apps/catalog/services.py:100
+msgid "Инициатива уже вышла из модерации."
+msgstr "Этии тургутууттан тахсыбыт."
+
+#: apps/catalog/services.py:104
+msgid "Данные о подаче изменились. Откройте инициативу из очереди, чтобы проверить актуальную версию."
+msgstr "Ыытыы дааннайдара уларыйбыттар. Билиҥҥи барылы тургутарга этиимэни очуордаттан арый."
+
+#: apps/catalog/services.py:113
+msgid "Выберите действие и укажите причину возврата."
+msgstr "Дьайыыны тал уонна төннөрүү төрүөтүн ый."
+
+#: apps/catalog/services.py:82
+msgid "Отправить на модерацию можно только черновик или исправленную инициативу."
+msgstr "Тургутууга черновигы эбэтэр көннөрүллүбүт этиимэни эрэ ыытыахха сөп."
+
+#: apps/catalog/services.py:84
+msgid "Перед отправкой укажите территорию и координаты объекта."
+msgstr "Ыытыах иннинэ сири уонна объект координаталарын ый."
+
+#: apps/catalog/statistics.py:40
+msgid "Без территории"
+msgstr "Сирэ суох"
+
+#: apps/catalog/templates/catalog/_discussion.html:13
+msgid "Изменён"
+msgstr "Уларытыллыбыт"
+
+#: apps/catalog/templates/catalog/_discussion.html:17
+msgid "Пожаловаться"
+msgstr "Үҥсүү ыыт"
+
+#: apps/catalog/templates/catalog/_discussion.html:19
+msgid "Редактировать"
+msgstr "Уларытыы"
+
+#: apps/catalog/templates/catalog/_discussion.html:2 apps/catalog/templates/catalog/detail.html:14
+msgid "Обсуждение"
+msgstr "Ырытыы"
+
+#: apps/catalog/templates/catalog/_discussion.html:21
+msgid "Удалить"
+msgstr "Сот"
+
+#: apps/catalog/templates/catalog/_discussion.html:26
+msgid "Комментариев пока нет"
+msgstr "Хос ырытыы билигин суох"
+
+#: apps/catalog/templates/catalog/_discussion.html:28
+msgid "Страницы комментариев"
+msgstr "Хос ырытыы сирэйдэрэ"
+
+#: apps/catalog/templates/catalog/_discussion.html:35
+msgid "Комментарий появится после проверки. Не указывайте контакты и данные других людей."
+msgstr "Тургутуу кэнниттэн хос ырытыы көстүө. Телефону, аадырыһы уонна атын дьон дааннайдарын суруйума."
+
+#: apps/catalog/templates/catalog/_discussion.html:35
+msgid "Отправить комментарий"
+msgstr "Хос ырытыыны ыыт"
+
+#: apps/catalog/templates/catalog/_discussion.html:36
+msgid "Войти для обсуждения"
+msgstr "Ырытарга киир"
+
+#: apps/catalog/templates/catalog/_discussion.html:4
+msgid "Все комментарии"
+msgstr "Бары хос ырытыылар"
+
+#: apps/catalog/templates/catalog/_discussion.html:6
+msgid "Сортировка комментариев"
+msgstr "Хос ырытыылары бэрээдэктээһин"
+
+#: apps/catalog/templates/catalog/_initiative_data_notice.html:3
+msgid "Мы связываем заявку с вашим аккаунтом, чтобы вы могли следить за её статусом. После публикации всем будут видны ваше отображаемое имя, текст заявки, адрес и точка объекта, а также одобренные фото."
+msgstr "Сайаапкаҥ туругун көрө сылдьаргар ону аккауҥҥын кытта ситимниибит. Бэчээттээһин кэнниттэн бары көстөр ааккын, сайаапка тиэкиһин, аадырыһы, объект картата баар бэлиэтин уонна көҥүллэммит хаартыскалары көрүөхтэрэ."
+
+#: apps/catalog/templates/catalog/_initiative_data_notice.html:4
+msgid "Указывайте место объекта. Не добавляйте в заявку домашние адреса, контакты и чужие личные данные."
+msgstr "Объект сирин ый. Сайаапкаҕа олорор дьиэ аадырыһын, телефон нүөмэрин уонна атын дьон тус дааннайдарын суруйума."
+
+#: apps/catalog/templates/catalog/_map_attribution.html:3
+msgid "Яндекс Карты"
+msgstr "Яндекс Карталара"
+
+#: apps/catalog/templates/catalog/_personal_list.html:12 apps/catalog/templates/catalog/detail.html:19
+msgid "Убрать из избранного"
+msgstr "Талыллыбыттартан таһаар"
+
+#: apps/catalog/templates/catalog/_personal_list.html:17
+msgid "В избранном пока нет инициатив."
+msgstr "Талыллыбыт этии билигин суох."
+
+#: apps/catalog/templates/catalog/_personal_list.html:17
+msgid "Перейти в каталог"
+msgstr "Каталогка киир"
+
+#: apps/catalog/templates/catalog/comment_edit.html:10
+msgid "После изменения текста комментарий снова пройдёт модерацию."
+msgstr "Тиэкиһи уларыппыт кэннэ хос ырытыы хат тургутуллуо."
+
+#: apps/catalog/templates/catalog/comment_edit.html:11
+msgid "Сохранить"
+msgstr "Харай"
+
+#: apps/catalog/templates/catalog/comment_edit.html:3
+msgid "Редактировать комментарий · Голос Якутии"
+msgstr "Хос ырытыыны уларытыы · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/comment_edit.html:5 apps/catalog/templates/catalog/comment_report.html:5
+msgid "К обсуждению"
+msgstr "Ырытыыга"
+
+#: apps/catalog/templates/catalog/comment_edit.html:6
+msgid "Редактировать комментарий"
+msgstr "Хос ырытыыны уларыт"
+
+#: apps/catalog/templates/catalog/comment_report.html:11
+msgid "Причину увидят модераторы. Не указывайте контакты или данные других людей."
+msgstr "Төрүөтү модератордар көрүөхтэрэ. Телефону эбэтэр атын дьон дааннайдарын суруйума."
+
+#: apps/catalog/templates/catalog/comment_report.html:12
+msgid "Отправить жалобу"
+msgstr "Үҥсүүнү ыыт"
+
+#: apps/catalog/templates/catalog/comment_report.html:3
+msgid "Жалоба на комментарий · Голос Якутии"
+msgstr "Хос ырытыыга үҥсүү · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/comment_report.html:6
+msgid "Жалоба на комментарий"
+msgstr "Хос ырытыыга үҥсүү"
+
+#: apps/catalog/templates/catalog/comment_reports.html:13
+msgid "Открыть комментарий"
+msgstr "Хос ырытыыны арый"
+
+#: apps/catalog/templates/catalog/comment_reports.html:15 apps/catalog/views/discussion.py:81
+msgid "Комментарий удалён."
+msgstr "Хос ырытыы сотуллубут."
+
+#: apps/catalog/templates/catalog/comment_reports.html:22
+msgid "Отметить обработанной"
+msgstr "Көрүллүбүтүн бэлиэтээ"
+
+#: apps/catalog/templates/catalog/comment_reports.html:23
+msgid "Отклонить жалобу"
+msgstr "Үҥсүүнү ылынныма"
+
+#: apps/catalog/templates/catalog/comment_reports.html:28
+msgid "Жалоб пока нет."
+msgstr "Үҥсүү билигин суох."
+
+#: apps/catalog/templates/catalog/comment_reports.html:3
+msgid "Жалобы на комментарии · Голос Якутии"
+msgstr "Хос ырытыыларга үҥсүүлэр · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/comment_reports.html:31
+msgid "Страницы жалоб"
+msgstr "Үҥсүү сирэйдэрэ"
+
+#: apps/catalog/templates/catalog/comment_reports.html:5 apps/catalog/templates/catalog/detail.html:8 apps/catalog/views/moderation.py:44
+msgid "Очередь модерации"
+msgstr "Тургутуу очуората"
+
+#: apps/catalog/templates/catalog/comment_reports.html:6 apps/catalog/templates/catalog/worklist.html:8
+msgid "Жалобы на комментарии"
+msgstr "Хос ырытыыларга үҥсүүлэр"
+
+#: apps/catalog/templates/catalog/confirm_submission.html:13
+msgid "Ваша инициатива сохранена. Если хотите отправить её на модерацию, подтвердите отправку."
+msgstr "Этииҥ хараллан хаалла. Тургутууга ыытыаххын баҕардаххына, бигэргэт."
+
+#: apps/catalog/templates/catalog/confirm_submission.html:18
+msgid "Всё равно отправить на модерацию"
+msgstr "Тургутууга барыта биир ыыт"
+
+#: apps/catalog/templates/catalog/confirm_submission.html:19
+msgid "Вернуться к редактированию"
+msgstr "Уларытыыга төнүн"
+
+#: apps/catalog/templates/catalog/confirm_submission.html:3
+msgid "Похожие инициативы · Голос Якутии"
+msgstr "Маарынныыр этиилэр · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/confirm_submission.html:5
+msgid "К моей инициативе"
+msgstr "Бэйэм этиитигэр"
+
+#: apps/catalog/templates/catalog/confirm_submission.html:6
+msgid "Похожие инициативы"
+msgstr "Маарынныыр этиилэр"
+
+#: apps/catalog/templates/catalog/confirm_submission.html:7
+msgid "В каталоге уже есть похожие предложения. Посмотрите их перед отправкой на модерацию."
+msgstr "Каталогка маарынныыр этиилэр бааллар. Тургутууга ыытыах иннинэ олору көр."
+
+#: apps/catalog/templates/catalog/correction_review.html:13
+msgid "До исправления"
+msgstr "Көннөрүөх иннинээҕи"
+
+#: apps/catalog/templates/catalog/correction_review.html:13 apps/catalog/templates/catalog/correction_review.html:14
+msgid "Пусто"
+msgstr "Кураанах"
+
+#: apps/catalog/templates/catalog/correction_review.html:14
+msgid "Предложенный текст"
+msgstr "Этиллибит тиэкис"
+
+#: apps/catalog/templates/catalog/correction_review.html:18
+msgid "Решение модератора"
+msgstr "Модератор быһаарыыта"
+
+#: apps/catalog/templates/catalog/correction_review.html:22
+msgid "Проверка исправления"
+msgstr "Көннөрүүнү тургутуу"
+
+#: apps/catalog/templates/catalog/correction_review.html:3
+msgid "Исправление инициативы · Голос Якутии"
+msgstr "Этиини көннөрүү · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/correction_review.html:5
+msgid "К истории исправлений"
+msgstr "Көннөрүүлэр историяларыгар"
+
+#: apps/catalog/templates/catalog/correction_review.html:6
+msgid "Исправление инициативы"
+msgstr "Этиини көннөрүү"
+
+#: apps/catalog/templates/catalog/corrections.html:10
+msgid "Можно предложить правку названия, описания проблемы или решения. После одобрения модератором исправление появится в карточке. Если назначен или идёт тур голосования, публикация исправления возможна после его окончания."
+msgstr "Ааты, кыһалҕа ойууланыытын эбэтэр быһаарыыны көннөрөрү этиэххэ сөп. Модератор сөбүлээтэҕинэ көннөрүү карточкаҕа көстүө. Куоластааһын туру бэлиэтэммит эбэтэр бара турар буоллаҕына, көннөрүү ол бүттэҕинэ бэчээттэниэн сөп."
+
+#: apps/catalog/templates/catalog/corrections.html:14
+msgid "Отправить исправление на проверку"
+msgstr "Көннөрүүнү тургутууга ыыт"
+
+#: apps/catalog/templates/catalog/corrections.html:17
+msgid "Одно исправление уже на проверке."
+msgstr "Биир көннөрүү тургутууга сытар."
+
+#: apps/catalog/templates/catalog/corrections.html:19
+msgid "История исправлений"
+msgstr "Көннөрүүлэр историялара"
+
+#: apps/catalog/templates/catalog/corrections.html:23
+#, python-format
+msgid "Исправление от %(date)s"
+msgstr "%(date)s күннээҕи көннөрүү"
+
+#: apps/catalog/templates/catalog/corrections.html:27
+msgid "Исправлений пока нет."
+msgstr "Көннөрүү билигин суох."
+
+#: apps/catalog/templates/catalog/corrections.html:3
+msgid "Исправления инициативы · Голос Якутии"
+msgstr "Этии көннөрүүлэрэ · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/corrections.html:5
+msgid "К инициативе"
+msgstr "Этиигэ"
+
+#: apps/catalog/templates/catalog/corrections.html:6
+msgid "Исправления инициативы"
+msgstr "Этии көннөрүүлэрэ"
+
+#: apps/catalog/templates/catalog/corrections.html:9
+msgid "Предложить исправление"
+msgstr "Көннөрүүнү эт"
+
+#: apps/catalog/templates/catalog/detail.html:103
+msgid "Анкеты"
+msgstr "Анкеталар"
+
+#: apps/catalog/templates/catalog/detail.html:106
+msgid "Создать анкету"
+msgstr "Анкета оҥор"
+
+#: apps/catalog/templates/catalog/detail.html:106
+msgid "Создать голосование"
+msgstr "Куоластааһын оҥор"
+
+#: apps/catalog/templates/catalog/detail.html:12 apps/catalog/templates/catalog/index.html:48 templates/base.html:17
+msgid "Якутск"
+msgstr "Дьокуускай"
+
+#: apps/catalog/templates/catalog/detail.html:19
+msgid "Добавить в избранное"
+msgstr "Талыллыбыттарга эбии"
+
+#: apps/catalog/templates/catalog/detail.html:26
+msgid "Фото объекта"
+msgstr "Объект хаартыската"
+
+#: apps/catalog/templates/catalog/detail.html:28
+msgid "Городское пространство из демонстрационной инициативы"
+msgstr "Демонстрационнай этиигэ көстөр куорат сирэ"
+
+#: apps/catalog/templates/catalog/detail.html:28
+msgid "До · Исходное фото"
+msgstr "Иннинэ · Төрүт хаартыска"
+
+#: apps/catalog/templates/catalog/detail.html:29
+msgid "После · Демонстрационный концепт"
+msgstr "Кэннэ · Демонстрационнай холобур"
+
+#: apps/catalog/templates/catalog/detail.html:29
+msgid "Тот же двор с освещённой пешеходной дорожкой"
+msgstr "Сырдатыллыбыт сатыы суоллаах ол хаһаа"
+
+#: apps/catalog/templates/catalog/detail.html:35
+msgid "Демонстрационный концепт. По вашему фото ничего не генерировалось. Этот вариант благоустройства пока не утверждён."
+msgstr "Демонстрационнай холобур. Хаартыскаҕыттан туох да оҥоһуллубата. Бу тупсарыы барылын билигин бигэргэтэ иликтэр."
+
+#: apps/catalog/templates/catalog/detail.html:43
+msgid "Место инициативы"
+msgstr "Этии сирэ"
+
+#: apps/catalog/templates/catalog/detail.html:47
+msgid "Показать карту"
+msgstr "Картаны көрдөр"
+
+#: apps/catalog/templates/catalog/detail.html:48
+msgid "При открытии карты Яндекс получит IP-адрес и сведения о просматриваемой области, а unpkg получит IP-адрес."
+msgstr "Картаны арыйдаххына, Яндекс IP-аадырыһы уонна көрүллэр сир туһунан билэри ылыа, unpkg IP-аадырыһы ылыа."
+
+#: apps/catalog/templates/catalog/detail.html:49
+msgid "Карта с точкой инициативы"
+msgstr "Этии бэлиэлээх картата"
+
+#: apps/catalog/templates/catalog/detail.html:5 apps/catalog/templates/catalog/form.html:3 apps/catalog/templates/catalog/worklist.html:3 templates/error.html:7
+msgid "· Голос Якутии"
+msgstr "· Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/detail.html:52
+msgid "Не удалось загрузить карту. Точку можно открыть в Яндекс Картах по ссылке ниже."
+msgstr "Картаны киллэрэр табыллыбата. Аллараа сигэнэн Яндекс Карталарыгар бэлиэни арыйыахха сөп."
+
+#: apps/catalog/templates/catalog/detail.html:55
+msgid "Открыть точку в Яндекс Картах"
+msgstr "Бэлиэни Яндекс Карталарыгар арый"
+
+#: apps/catalog/templates/catalog/detail.html:56
+msgid "Координаты объекта"
+msgstr "Объект координаталара"
+
+#: apps/catalog/templates/catalog/detail.html:58
+msgid "Точка на карте не указана."
+msgstr "Картаҕа бэлиэ ыйыллыбатах."
+
+#: apps/catalog/templates/catalog/detail.html:59
+msgid "Найти адрес в Яндекс Картах"
+msgstr "Аадырыһы Яндекс Карталарыгар бул"
+
+#: apps/catalog/templates/catalog/detail.html:63
+msgid "Перед отправкой на модерацию"
+msgstr "Тургутууга ыытыах иннинэ"
+
+#: apps/catalog/templates/catalog/detail.html:65
+msgid "Это не официальное обращение"
+msgstr "Бу официалнай сайабылыанньа буолбат"
+
+#: apps/catalog/templates/catalog/detail.html:66 apps/catalog/views/authoring.py:105
+msgid "Исправить идею"
+msgstr "Этиини көннөр"
+
+#: apps/catalog/templates/catalog/detail.html:69 apps/catalog/templates/catalog/form.html:65
+msgid "Отправить на модерацию"
+msgstr "Тургутууга ыыт"
+
+#: apps/catalog/templates/catalog/detail.html:69 apps/catalog/templates/catalog/form.html:65
+msgid "Отправить на модерацию повторно"
+msgstr "Тургутууга хатылаан ыыт"
+
+#: apps/catalog/templates/catalog/detail.html:73
+msgid "Исправления опубликованной инициативы"
+msgstr "Бэчээттэммит этии көннөрүүлэрэ"
+
+#: apps/catalog/templates/catalog/detail.html:76 templates/base.html:55
+msgid "Модерация"
+msgstr "Тургутуу"
+
+#: apps/catalog/templates/catalog/detail.html:76
+msgid "Проверьте текст и все фото. Публикация одобрит приложенные снимки. Если видны лица, номера или документы, верните заявку автору."
+msgstr "Тиэкиһи уонна бары хаартыскалары тургут. Бэчээттээһин сыһыарыллыбыт хаартыскалары сөбүлүүр. Сирэйдэр, нүөмэрдэр эбэтэр докумуоннар көстөллөр буоллаҕына, сайаапканы авторга төннөр."
+
+#: apps/catalog/templates/catalog/detail.html:91
+msgid "История модерации"
+msgstr "Тургутуу историята"
+
+#: apps/catalog/templates/catalog/detail.html:91
+msgid "История статусов"
+msgstr "Туруктар историялара"
+
+#: apps/catalog/templates/catalog/detail.html:96
+msgid "· Модератор"
+msgstr "· Модератор"
+
+#: apps/catalog/templates/catalog/form.html:15
+msgid "Укажите местоположение объекта на карте."
+msgstr "Объект баар сирин картаҕа ый."
+
+#: apps/catalog/templates/catalog/form.html:18
+msgid "Открыть карту"
+msgstr "Картаны арый"
+
+#: apps/catalog/templates/catalog/form.html:19
+msgid "При открытии карты unpkg и Яндекс получат IP-адрес, а Яндекс также получит сведения о просматриваемой области."
+msgstr "Картаны арыйдаххына, unpkg уонна Яндекс IP-аадырыһы ылыахтара, Яндекс эмиэ көрүллэр сир туһунан билэри ылыа."
+
+#: apps/catalog/templates/catalog/form.html:20
+msgid "Для выбора точки на карте включите JavaScript."
+msgstr "Картаҕа бэлиэни таларга JavaScript холбуу."
+
+#: apps/catalog/templates/catalog/form.html:21
+msgid "Карта для выбора местоположения объекта"
+msgstr "Объект баар сирин талар карта"
+
+#: apps/catalog/templates/catalog/form.html:24
+msgid "Нажмите на карту или переместите её стрелками и выберите точку в центре."
+msgstr "Картаны баттаа эбэтэр ыаларынан көһөр уонна ортотугар баар бэлиэни тал."
+
+#: apps/catalog/templates/catalog/form.html:25
+msgid "Выбрать точку в центре карты"
+msgstr "Карта ортотугар баар бэлиэни тал"
+
+#: apps/catalog/templates/catalog/form.html:26
+msgid "Точка выбрана."
+msgstr "Бэлиэ талылынна."
+
+#: apps/catalog/templates/catalog/form.html:27
+msgid "Не удалось загрузить карту. Проверьте подключение и попробуйте снова."
+msgstr "Картаны киллэрэр табыллыбата. Ситими тургут уонна хат холон."
+
+#: apps/catalog/templates/catalog/form.html:29
+msgid "Карта недоступна. Для выбора нового места обратитесь к администратору стенда."
+msgstr "Карта сатаммат. Саҥа сири таларга стенд администраторыгар эт."
+
+#: apps/catalog/templates/catalog/form.html:42
+msgid "Можно выбрать до четырёх фотографий по 4 МБ."
+msgstr "Хас биирдиитэ 4 МБ-тан улахана суох түөрт хаартыскаҕа диэри талыахха сөп."
+
+#: apps/catalog/templates/catalog/form.html:43
+msgid "Не загружайте фото с узнаваемыми людьми, номерами машин, документами или личными сведениями. Используйте свои фото или материалы, на публикацию которых у вас есть разрешение."
+msgstr "Билинэр дьонноох, массыына нүөмэрдээх, докумуоннаах эбэтэр тус дааннайдаах хаартысканы киллэримэ. Бэйэҥ хаартыскаҕын эбэтэр бэчээттииргэ көҥүллээх матырыйаалы тутун."
+
+#: apps/catalog/templates/catalog/form.html:53
+msgid "Сначала выберите категорию."
+msgstr "Бастатан салааны тал."
+
+#: apps/catalog/templates/catalog/form.html:54
+msgid "Готовим подсказку…"
+msgstr "Сүбэни бэлэмнии сытабыт…"
+
+#: apps/catalog/templates/catalog/form.html:55 apps/catalog/views/authoring.py:64
+msgid "Подсказка недоступна. Можно продолжить вручную."
+msgstr "Сүбэ көрдөрүллүбэт. Бэйэҥ суруйан салгыаххын сөп."
+
+#: apps/catalog/templates/catalog/form.html:55
+msgid "Помочь составить заявку"
+msgstr "Сайаапканы суруйарга көмөлөс"
+
+#: apps/catalog/templates/catalog/form.html:56
+msgid "Для подсказки локальная модель прочитает название, описание проблемы и предложенное решение. Уберите из текста личные данные."
+msgstr "Сүбэни биэрэргэ локальнай модель ааты, кыһалҕа ойууланыытын уонна быһаарыыны ааҕыа. Тус дааннайы тиэкистэн сот."
+
+#: apps/catalog/templates/catalog/form.html:58
+msgid "Демонстрационный пример — ИИ не вызывается"
+msgstr "Демонстрационнай холобур — ИИ ыҥырыллыбат"
+
+#: apps/catalog/templates/catalog/form.html:58
+msgid "Подсказка локальной модели"
+msgstr "Локальнай модель сүбэтэ"
+
+#: apps/catalog/templates/catalog/form.html:59
+msgid "Выберите категорию, чтобы увидеть пример."
+msgstr "Холобуру көрөргө салааны тал."
+
+#: apps/catalog/templates/catalog/form.html:59
+msgid "Опишите проблему и выберите категорию. Модель предложит, какими деталями дополнить заявку."
+msgstr "Кыһалҕаны суруй уонна салааны тал. Модель сайаапкаҕа тугу эбэргэ сүбэлиэ."
+
+#: apps/catalog/templates/catalog/form.html:6
+msgid "Расскажите, что хочется улучшить и как это сделать."
+msgstr "Тугу уонна хайдах тупсарарга баҕараргын кэпсээ."
+
+#: apps/catalog/templates/catalog/form.html:60
+msgid "Добавить в решение"
+msgstr "Быһаарыыга эбии"
+
+#: apps/catalog/templates/catalog/form.html:66
+msgid "Сохранить изменения"
+msgstr "Уларыйыылары харай"
+
+#: apps/catalog/templates/catalog/form.html:66 apps/polls/templates/polls/manage.html:15
+msgid "Сохранить черновик"
+msgstr "Черновигы харай"
+
+#: apps/catalog/templates/catalog/index.html:10 apps/catalog/templates/catalog/personal.html:8
+msgid "Предложить инициативу"
+msgstr "Этии киллэр"
+
+#: apps/catalog/templates/catalog/index.html:11
+msgid "Как предложить инициативу"
+msgstr "Этиини хайдах киллэрэллэр"
+
+#: apps/catalog/templates/catalog/index.html:17
+msgid "Актуальные инициативы"
+msgstr "Билиҥҥи этиилэр"
+
+#: apps/catalog/templates/catalog/index.html:19
+msgid "Фильтры каталога"
+msgstr "Каталог фильтрдара"
+
+#: apps/catalog/templates/catalog/index.html:28
+msgid "Применить"
+msgstr "Тутун"
+
+#: apps/catalog/templates/catalog/index.html:3
+msgid "Лента инициатив · Голос Якутии"
+msgstr "Этиилэр тиһиктэрэ · Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/index.html:32
+msgid "Категории инициатив"
+msgstr "Этиилэр салаалара"
+
+#: apps/catalog/templates/catalog/index.html:33
+msgctxt "Категории инициатив"
+msgid "Все"
+msgstr "Барыта"
+
+#: apps/catalog/templates/catalog/index.html:37
+#, python-format
+msgid "Поиск «%(query)s»"
+msgstr "«%(query)s» көрдөөһүн"
+
+#: apps/catalog/templates/catalog/index.html:37 apps/catalog/templates/catalog/worklist.html:13
+msgid "Сбросить фильтры"
+msgstr "Фильтрдары ырааста"
+
+#: apps/catalog/templates/catalog/index.html:42
+#, python-format
+msgid "Открыть инициативу «%(title)s»"
+msgstr "«%(title)s» этиитин арый"
+
+#: apps/catalog/templates/catalog/index.html:53
+#, python-format
+msgid "Комментариев: %(count)s"
+msgstr "Хос ырытыы: %(count)s"
+
+#: apps/catalog/templates/catalog/index.html:54
+msgid "Подробнее"
+msgstr "Сиһилии"
+
+#: apps/catalog/templates/catalog/index.html:58
+msgid "По этим фильтрам ничего не найдено"
+msgstr "Бу фильтрдарга сөп түбэһэр этии булуллубата"
+
+#: apps/catalog/templates/catalog/index.html:58
+msgid "Пока нет опубликованных инициатив"
+msgstr "Бэчээттэммит этии билигин суох"
+
+#: apps/catalog/templates/catalog/index.html:59
+msgid "Показать все инициативы"
+msgstr "Бары этиилэри көрдөр"
+
+#: apps/catalog/templates/catalog/index.html:62
+msgid "Страницы каталога"
+msgstr "Каталог сирэйдэрэ"
+
+#: apps/catalog/templates/catalog/index.html:69
+msgid "Открытый тур"
+msgstr "Аһаҕас тур"
+
+#: apps/catalog/templates/catalog/index.html:71
+#, python-format
+msgid "До %(deadline)s"
+msgstr "%(deadline)s диэри"
+
+#: apps/catalog/templates/catalog/index.html:72
+msgid "К голосованию"
+msgstr "Куоластааһыҥҥа"
+
+#: apps/catalog/templates/catalog/index.html:74 templates/about.html:17 templates/base.html:52 templates/guide.html:6
+msgid "Как это работает"
+msgstr "Бу хайдах үлэлиирий"
+
+#: apps/catalog/templates/catalog/index.html:8
+msgid "Ваш голос помогает менять город"
+msgstr "Куолаһыҥ куораты уларытарга көмөлөһөр"
+
+#: apps/catalog/templates/catalog/index.html:9
+msgid "Предлагайте идеи, обсуждайте инициативы и участвуйте в благоустройстве Якутска."
+msgstr "Этиилэри киллэр, олору ырыт уонна Дьокуускайы тупсарыыга кытын."
+
+#: apps/catalog/templates/catalog/personal.html:18
+msgid "У вас пока нет инициатив."
+msgstr "Этииҥ билигин суох."
+
+#: apps/catalog/templates/catalog/personal.html:3
+msgid "· Личный кабинет"
+msgstr "· Бэйэҕин кабинета"
+
+#: apps/catalog/templates/catalog/personal.html:5 templates/base.html:31
+msgid "Личный кабинет"
+msgstr "Бэйэҕин кабинета"
+
+#: apps/catalog/templates/catalog/statistics.html:10
+msgid "Всего инициатив"
+msgstr "Барыта этиилэр"
+
+#: apps/catalog/templates/catalog/statistics.html:11
+msgid "Инициатив пока нет."
+msgstr "Этии билигин суох."
+
+#: apps/catalog/templates/catalog/statistics.html:13 apps/catalog/templates/catalog/statistics.html:46 templates/base.html:50
+msgid "Инициативы"
+msgstr "Этиилэр"
+
+#: apps/catalog/templates/catalog/statistics.html:26
+msgid "Участие в голосованиях"
+msgstr "Куоластааһыҥҥа кыттыы"
+
+#: apps/catalog/templates/catalog/statistics.html:28
+msgid "Туры, доступные для просмотра"
+msgstr "Көрөргө аһаҕас турдар"
+
+#: apps/catalog/templates/catalog/statistics.html:29
+msgid "Сейчас идёт голосование"
+msgstr "Билигин куоластааһын бара турар"
+
+#: apps/catalog/templates/catalog/statistics.html:3
+msgid "Статистика — Голос Якутии"
+msgstr "Статистика — Саха сирин куолаһа"
+
+#: apps/catalog/templates/catalog/statistics.html:31
+msgid "Голосов пока нет."
+msgstr "Куолас билигин суох."
+
+#: apps/catalog/templates/catalog/statistics.html:33
+msgid "Количество"
+msgstr "Ахсаан"
+
+#: apps/catalog/templates/catalog/statistics.html:33
+msgid "Показатель"
+msgstr "Көрдөрүү"
+
+#: apps/catalog/templates/catalog/statistics.html:35
+msgid "Принятые голоса"
+msgstr "Ылыллыбыт куоластар"
+
+#: apps/catalog/templates/catalog/statistics.html:36
+msgid "Уникальные аккаунты, подавшие голос"
+msgstr "Куоластаабыт тус туспа аккауннар"
+
+#: apps/catalog/templates/catalog/statistics.html:42
+msgid "Активность по территориям"
+msgstr "Сирдэринэн кыттыы"
+
+#: apps/catalog/templates/catalog/statistics.html:44
+msgid "Голоса отнесены к территории инициативы. Полосы сравнивают значения внутри каждого столбца."
+msgstr "Куоластар этии сиригэр ааҕыллаллар. Холобуостар хас биирдии колонка иһигэр сыыппаралары тэҥнииллэр."
+
+#: apps/catalog/templates/catalog/statistics.html:46
+msgid "Голоса"
+msgstr "Куоластар"
+
+#: apps/catalog/templates/catalog/statistics.html:46
+msgid "Идеи"
+msgstr "Санаалар"
+
+#: apps/catalog/templates/catalog/statistics.html:58
+msgid "Активности по территориям пока нет."
+msgstr "Сирдэринэн кыттыы билигин суох."
+
+#: apps/catalog/templates/catalog/statistics.html:9
+msgid "Инициативы по статусам"
+msgstr "Этиилэр туруктара"
+
+#: apps/catalog/templates/catalog/worklist.html:12 templates/base.html:28
+msgid "Найти"
+msgstr "Бул"
+
+#: apps/catalog/templates/catalog/worklist.html:24
+msgid "Дата отправки неизвестна"
+msgstr "Ыытыллыбыт күнэ биллибэт"
+
+#: apps/catalog/templates/catalog/worklist.html:33
+msgid "Исправления на проверке"
+msgstr "Тургутуута барар көннөрүүлэр"
+
+#: apps/catalog/templates/catalog/worklist.html:41
+msgid "Комментарии на проверке"
+msgstr "Тургутуута барар хос ырытыылар"
+
+#: apps/catalog/templates/catalog/worklist.html:6
+msgid "Каталог инициатив"
+msgstr "Этиилэр каталога"
+
+#: apps/catalog/views/authoring.py:141
+msgid "Идея отправлена на модерацию. Она пока не видна в каталоге. Статус можно проверить в личном кабинете."
+msgstr "Этии тургутууга ыытылынна. Каталогка билигин көстүбэт. Туругун бэйэҕин кабинетыгар көрүөххэ сөп."
+
+#: apps/catalog/views/authoring.py:34 apps/catalog/views/authoring.py:70
+msgid "Новая инициатива"
+msgstr "Саҥа этии"
+
+#: apps/catalog/views/authoring.py:54
+msgid "Выберите категорию для подсказки."
+msgstr "Сүбэни ыларга салааны тал."
+
+#: apps/catalog/views/authoring.py:57
+msgid "Опишите проблему своими словами, чтобы получить подсказку."
+msgstr "Сүбэни ыларга кыһалҕаны бэйэҥ тылгынан суруй."
+
+#: apps/catalog/views/cabinet.py:57
+msgid "Откройте инициативу и повторите действие с избранным."
+msgstr "Этиини арый уонна талыллыбыттарга дьайыыны хат оҥор."
+
+#: apps/catalog/views/corrections.py:40
+msgid "Исправление отправлено на проверку."
+msgstr "Көннөрүү тургутууга ыытылынна."
+
+#: apps/catalog/views/corrections.py:70
+msgid "Решение по исправлению сохранено."
+msgstr "Көннөрүү туһунан быһаарыы хараллан хаалла."
+
+#: apps/catalog/views/discussion.py:112
+msgid "Жалоба отправлена модератору."
+msgstr "Үҥсүү модераторга ыытылынна."
+
+#: apps/catalog/views/discussion.py:114
+msgid "Вы уже отправили жалобу на этот комментарий."
+msgstr "Бу хос ырытыыга үҥсүүнү ыыппыккын."
+
+#: apps/catalog/views/discussion.py:147
+msgid "Обновите список жалоб и выберите решение по жалобе."
+msgstr "Үҥсүүлэр тиһиктэрин саҥарт уонна үҥсүү туһунан быһаарыыны тал."
+
+#: apps/catalog/views/discussion.py:149
+msgid "Решение по жалобе сохранено."
+msgstr "Үҥсүү туһунан быһаарыы хараллан хаалла."
+
+#: apps/catalog/views/discussion.py:151
+msgid "Эта жалоба уже рассмотрена."
+msgstr "Бу үҥсүү көрүллүбүт."
+
+#: apps/catalog/views/discussion.py:44
+msgid "Комментарий отправлен на модерацию."
+msgstr "Хос ырытыы тургутууга ыытылынна."
+
+#: apps/catalog/views/discussion.py:62
+msgid "Комментарий уже изменён. Проверьте текущий текст перед редактированием."
+msgstr "Хос ырытыы уларытыллыбыт. Уларытыах иннинэ билиҥҥи тиэкиһи көр."
+
+#: apps/catalog/views/discussion.py:65
+msgid "Изменённый комментарий отправлен на модерацию."
+msgstr "Уларытыллыбыт хос ырытыы тургутууга ыытылынна."
+
+#: apps/catalog/views/discussion.py:93
+msgid "Обновите очередь модерации и выберите решение по комментарию."
+msgstr "Тургутуу очуоратын саҥарт уонна хос ырытыы туһунан быһаарыыны тал."
+
+#: apps/catalog/views/discussion.py:96
+msgid "Решение по комментарию сохранено."
+msgstr "Хос ырытыы туһунан быһаарыы хараллан хаалла."
+
+#: apps/catalog/views/moderation.py:29
+msgid "Нет заявок по выбранным фильтрам"
+msgstr "Талыллыбыт фильтрдарга сөп түбэһэр сайаапка суох"
+
+#: apps/catalog/views/moderation.py:42
+msgid "Новых инициатив нет"
+msgstr "Саҥа этии суох"
+
+#: apps/catalog/views/moderation.py:75
+msgid "Инициатива опубликована"
+msgstr "Этии бэчээттэннэ"
+
+#: apps/polls/forms.py:12
+msgid "Выберите один вариант"
+msgstr "Биир барылы тал"
+
+#: apps/polls/forms.py:15
+msgid "Выберите один вариант."
+msgstr "Биир барылы тал."
+
+#: apps/polls/forms.py:15 apps/polls/votes.py:26
+msgid "Недействительный вариант."
+msgstr "Барыл алҕастаах."
+
+#: apps/polls/forms.py:27
+msgid "Вопрос"
+msgstr "Ыйытыы"
+
+#: apps/polls/forms.py:28 apps/polls/templates/polls/_round.html:13
+msgid "Зачем проводится"
+msgstr "Тоҕо ыытылларый"
+
+#: apps/polls/forms.py:29 apps/polls/templates/polls/_round.html:15
+msgid "Как используют итоги"
+msgstr "Түмүктэри хайдах тутталлар"
+
+#: apps/polls/forms.py:31
+msgid "Начало (время Якутска)"
+msgstr "Саҕаланыыта (Дьокуускай бириэмэтэ)"
+
+#: apps/polls/forms.py:35
+msgid "Окончание (время Якутска)"
+msgstr "Бүтүүтэ (Дьокуускай бириэмэтэ)"
+
+#: apps/polls/forms.py:44
+msgid "Укажите время начала в будущем."
+msgstr "Саҕаланыы бириэмэтин кэлэр кэмтэн тал."
+
+#: apps/polls/forms.py:46
+msgid "Окончание должно быть позже начала."
+msgstr "Бүтүү саҕаланыыттан кэлин буолуохтаах."
+
+#: apps/polls/forms.py:54
+msgid "Инициатива"
+msgstr "Этии"
+
+#: apps/polls/forms.py:57
+msgid "Подтверждаю, что тестовая проверка инициативы проведена"
+msgstr "Этии тургутуута ыытыллыбытын бигэргэтэбин"
+
+#: apps/polls/models.py:16
+msgid "Запланировано"
+msgstr "Былааннаммыт"
+
+#: apps/polls/models.py:17
+msgid "Открыто"
+msgstr "Аһаҕас"
+
+#: apps/polls/models.py:18 apps/polls/templates/polls/_live_results.html:4 apps/polls/votes.py:24
+msgid "Голосование завершено"
+msgstr "Куоластааһын түмүктэннэ"
+
+#: apps/polls/models.py:19
+msgid "Итоги опубликованы"
+msgstr "Түмүктэр бэчээттэннилэр"
+
+#: apps/polls/models.py:56
+msgid "Поддерживаю"
+msgstr "Өйүүбүн"
+
+#: apps/polls/models.py:57
+msgid "Не поддерживаю"
+msgstr "Өйөөбөтүм"
+
+#: apps/polls/models.py:58
+msgid "Воздержался"
+msgstr "Куоластаабатым"
+
+#: apps/polls/templates/polls/_live_results.html:13
+#, python-format
+msgid "Участников: %(count)s"
+msgstr "Кыттааччы: %(count)s"
+
+#: apps/polls/templates/polls/_live_results.html:14
+msgid "Итоги ещё не опубликованы"
+msgstr "Түмүктэр бэчээттэнэ иликтэр"
+
+#: apps/polls/templates/polls/_live_results.html:8
+msgid "Голосование ещё не открыто"
+msgstr "Куоластааһын аһылла илик"
+
+#: apps/polls/templates/polls/_results.html:10
+msgid "Большинства среди голосов за и против нет."
+msgstr "Өйүүр уонна утары куоластарга ордук суох."
+
+#: apps/polls/templates/polls/_results.html:14
+msgid "Вариант"
+msgstr "Барыл"
+
+#: apps/polls/templates/polls/_results.html:14
+msgid "Голосов"
+msgstr "Куолас"
+
+#: apps/polls/templates/polls/_results.html:14
+msgid "Доля"
+msgstr "Үлүү"
+
+#: apps/polls/templates/polls/_results.html:3
+msgid "Итоги голосования"
+msgstr "Куоластааһын түмүктэрэ"
+
+#: apps/polls/templates/polls/_results.html:4
+msgid "Голосов не было"
+msgstr "Куолас суоҕа"
+
+#: apps/polls/templates/polls/_results.html:5
+#, python-format
+msgid "Участников: %(count)s. Доли рассчитаны от всех голосов и округлены до одной десятой процента."
+msgstr "Кыттааччы: %(count)s. Үлүүлэр бары куоластартан ааҕылыннылар уонна бырыһыан уонус чааһыгар тиийэ төгүрүтүлүннүлэр."
+
+#: apps/polls/templates/polls/_results.html:8
+#, python-format
+msgid "Большинство среди голосов за и против: «%(majority)s»."
+msgstr "Өйүүр уонна утары куоластартан «%(majority)s» элбэх куолаһы ылла."
+
+#: apps/polls/templates/polls/_round.html:10
+msgid "Условия участия и организатор"
+msgstr "Кыттыы усулуобуйалара уонна тэрийээччи"
+
+#: apps/polls/templates/polls/_round.html:14
+msgid "Аккаунты с подключённой заглушкой «Госуслуг» (демо)."
+msgstr "«Госуслуги» демонстрационнай бэлиэлээх аккауннар."
+
+#: apps/polls/templates/polls/_round.html:14
+msgid "Кто может участвовать"
+msgstr "Ким кыттыан сөбүй"
+
+#: apps/polls/templates/polls/_round.html:17
+#, python-format
+msgid "Версия правил %(version)s. Один аккаунт — один голос в туре. Выбор после отправки изменить нельзя."
+msgstr "Бырабылыа барыллара %(version)s. Биир аккаунт — турга биир куолас. Ыыппыт кэннэ талбыккын уларытыахха сатаммат."
+
+#: apps/polls/templates/polls/_round.html:18
+msgid "Как считают и публикуют итоги"
+msgstr "Түмүктэри хайдах ааҕаллар уонна бэчээттииллэр"
+
+#: apps/polls/templates/polls/_round.html:19
+msgid "Большинство считают по голосам «Поддерживаю» и «Не поддерживаю». Воздержавшихся показывают отдельно. При равенстве большинства нет. Итоги публикует организатор после завершения тура."
+msgstr "Куолас ордугун «Өйүүбүн» уонна «Өйөөбөтүм» куоластартан ааҕаллар. Куоластааҕа суохтары туспа көрдөрөллөр. Куоластар тэҥ буоллахтарына ордук суох. Тур бүттэҕинэ тэрийээччи түмүктэри бэчээттиир."
+
+#: apps/polls/templates/polls/_round.html:2
+msgid "Демонстрационное голосование. Проверка инициативы тестовая."
+msgstr "Демонстрационнай куоластааһын. Этии тургутуута холобур."
+
+#: apps/polls/templates/polls/_round.html:21
+msgid "Голосование не гарантирует выполнение работ и не заменяет официальное обращение."
+msgstr "Куоластааһын үлэ ыытылларын мэктиэлээбэт уонна официалнай сайабылыанньаны солбуйбат."
+
+#: apps/polls/templates/polls/_round.html:27 apps/polls/votes.py:23
+msgid "Вы уже голосовали"
+msgstr "Эн куоластаабытыҥ"
+
+#: apps/polls/templates/polls/_round.html:28
+msgid "Ваш предыдущий голос учтён. Повторный голос не добавлен"
+msgstr "Урукку куолаһыҥ ааҕылынна. Хатылаан биэрбит куолаһыҥ эбилибэтэ"
+
+#: apps/polls/templates/polls/_round.html:34
+msgid "Голосовать"
+msgstr "Куоластаан биэр"
+
+#: apps/polls/templates/polls/_round.html:37
+msgid "Проверяем доступ..."
+msgstr "Кыттар кыаҕы тургутан эрэбит..."
+
+#: apps/polls/templates/polls/_round.html:38
+msgid "На сервере пока нет вашего голоса. Можно отправить его ещё раз."
+msgstr "Куолаһыҥ сервергэ билигин суох. Хатылаан ыытыаххын сөп."
+
+#: apps/polls/templates/polls/_round.html:39
+msgid "Не удалось проверить статус голосования."
+msgstr "Куоластааһын туругун тургутар табыллыбата."
+
+#: apps/polls/templates/polls/_round.html:40
+#, python-brace-format
+msgid "Подтвердить голос «{option}»? Изменить выбор после отправки нельзя."
+msgstr "«{option}» куолаһы бигэргэтэҕин дуо? Ыыппыт кэннэ талбыккын уларытыахха сатаммат."
+
+#: apps/polls/templates/polls/_round.html:41
+msgid "Отправляем голос..."
+msgstr "Куолаһы ыытабыт..."
+
+#: apps/polls/templates/polls/_round.html:48
+msgid "Проголосовать"
+msgstr "Куоластаан биэр"
+
+#: apps/polls/templates/polls/_round.html:50
+msgid "Обновить статус голосования"
+msgstr "Куоластааһын туругун саҥарт"
+
+#: apps/polls/templates/polls/_round.html:53
+msgid "В публичном демо доступен просмотр голосования."
+msgstr "Аһаҕас демонстрацияҕа куоластааһыны көрүөххэ сөп."
+
+#: apps/polls/templates/polls/_round.html:56
+msgid "(демо)."
+msgstr "(демо)."
+
+#: apps/polls/templates/polls/_round.html:56 apps/polls/votes.py:25
+msgid "Подключите Госуслуги в профиле, чтобы голосовать"
+msgstr "Куоластаан биэрэргэ профильга «Госуслуги» холбоо"
+
+#: apps/polls/templates/polls/_round.html:58
+msgid "Войти, чтобы голосовать"
+msgstr "Куоластаан биэрэргэ киир"
+
+#: apps/polls/templates/polls/_round.html:6
+msgid "Начало"
+msgstr "Саҕаланыыта"
+
+#: apps/polls/templates/polls/_round.html:7
+msgid "Окончание"
+msgstr "Бүтүүтэ"
+
+#: apps/polls/templates/polls/_round.html:8
+msgid "Время Якутска"
+msgstr "Дьокуускай бириэмэтэ"
+
+#: apps/polls/templates/polls/detail.html:4
+msgid "Голосование · Голос Якутии"
+msgstr "Куоластааһын · Саха сирин куолаһа"
+
+#: apps/polls/templates/polls/detail.html:9 apps/surveys/templates/surveys/detail.html:5
+msgid "Вернуться к инициативе"
+msgstr "Этиигэ төнүн"
+
+#: apps/polls/templates/polls/index.html:11
+msgid "Показать голосования"
+msgstr "Куоластааһыннары көрдөр"
+
+#: apps/polls/templates/polls/index.html:16
+#, python-format
+msgid "· До %(deadline)s"
+msgstr "· %(deadline)s диэри"
+
+#: apps/polls/templates/polls/index.html:18
+msgid "По выбранным условиям голосований пока нет."
+msgstr "Талыллыбыт усулуобуйаларга сөп түбэһэр куоластааһын билигин суох."
+
+#: apps/polls/templates/polls/index.html:22
+msgid "Страницы голосований"
+msgstr "Куоластааһын сирэйдэрэ"
+
+#: apps/polls/templates/polls/index.html:3
+msgid "Голосования · Голос Якутии"
+msgstr "Куоластааһыннар · Саха сирин куолаһа"
+
+#: apps/polls/templates/polls/index.html:5 templates/base.html:51
+msgid "Голосования"
+msgstr "Куоластааһыннар"
+
+#: apps/polls/templates/polls/manage.html:11
+msgid "Правила тура"
+msgstr "Тур бырабылыалара"
+
+#: apps/polls/templates/polls/manage.html:17
+msgid "Варианты: «Поддерживаю», «Не поддерживаю», «Воздержался»."
+msgstr "Барыллар: «Өйүүбүн», «Өйөөбөтүм», «Куоластаабатым»."
+
+#: apps/polls/templates/polls/manage.html:20
+msgid "Страница голосования"
+msgstr "Куоластааһын сирэйэ"
+
+#: apps/polls/templates/polls/manage.html:25
+msgid "Опубликовать правила тура"
+msgstr "Тур бырабылыаларын бэчээттээ"
+
+#: apps/polls/templates/polls/manage.html:26
+msgid "Обновить состояние по расписанию"
+msgstr "Туругу болдьоҕунан саҥарт"
+
+#: apps/polls/templates/polls/manage.html:27
+msgid "Опубликовать итоги"
+msgstr "Түмүктэри бэчээттээ"
+
+#: apps/polls/templates/polls/manage.html:3
+msgid "Управление туром · Голос Якутии"
+msgstr "Туру салайыы · Саха сирин куолаһа"
+
+#: apps/polls/templates/polls/manage.html:8
+#, python-format
+msgid "Срок (время Якутска) с %(start)s по %(end)s."
+msgstr "Болдьох (Дьокуускай бириэмэтэ) %(start)s — %(end)s."
+
+#: apps/polls/templates/polls/organize.html:12
+msgid "Создать демонстрационный тур"
+msgstr "Демонстрационнай тур оҥор"
+
+#: apps/polls/templates/polls/organize.html:16
+msgid "Создать черновик"
+msgstr "Черновик оҥор"
+
+#: apps/polls/templates/polls/organize.html:3
+msgid "Управление голосованиями · Голос Якутии"
+msgstr "Куоластааһыннары салайыы · Саха сирин куолаһа"
+
+#: apps/polls/views.py:105 apps/polls/views.py:109
+msgid "Ваш голос учтён"
+msgstr "Куолаһыҥ ааҕылынна"
+
+#: apps/polls/views.py:189
+msgid "Переход недоступен для этого тура. Проверьте статус инициативы и сроки."
+msgstr "Бу турга көһөрүү сатаммат. Этии туругун уонна болдьоҕун тургут."
+
+#: apps/polls/views.py:28
+msgid "Правила этого тура уже нельзя изменить. Обновите страницу, чтобы увидеть его состояние."
+msgstr "Бу тур бырабылыаларын уларытыахха сатаммат. Билиҥҥи туругун көрөргө сирэйи саҥарт."
+
+#: apps/surveys/forms.py:25
+msgid "Окончание должно быть в будущем и позже начала."
+msgstr "Бүтүү кэлэр кэмҥэ уонна саҕаланыыттан кэлин буолуохтаах."
+
+#: apps/surveys/forms.py:32
+msgid "Выберите один ответ."
+msgstr "Биир хоруйу тал."
+
+#: apps/surveys/forms.py:32
+msgid "Выберите ответ из списка."
+msgstr "Тиһиктэн хоруйу тал."
+
+#: apps/surveys/models.py:12
+msgid "Цель анкеты"
+msgstr "Анкета сыала"
+
+#: apps/surveys/models.py:13
+msgid "Как будут использованы ответы"
+msgstr "Хоруйдар хайдах туттуллуохтарай"
+
+#: apps/surveys/models.py:14
+msgid "Начало по Якутску"
+msgstr "Саҕаланыыта Дьокуускай бириэмэтинэн"
+
+#: apps/surveys/models.py:15
+msgid "Окончание по Якутску"
+msgstr "Бүтүүтэ Дьокуускай бириэмэтинэн"
+
+#: apps/surveys/models.py:25
+msgid "Каждый день"
+msgstr "Күн аайы"
+
+#: apps/surveys/models.py:26
+msgid "Несколько раз в неделю"
+msgstr "Нэдиэлэҕэ хаста да"
+
+#: apps/surveys/models.py:27
+msgid "Реже раза в неделю"
+msgstr "Нэдиэлэҕэ бииртэн аҕыйах"
+
+#: apps/surveys/models.py:28
+msgid "Не пользуюсь"
+msgstr "Туһаммаппын"
+
+#: apps/surveys/models.py:8
+msgid "Как часто вы пользуетесь этим местом?"
+msgstr "Бу сири хас төгүл туһанаҕыт?"
+
+#: apps/surveys/templates/surveys/create.html:3
+msgid "Новая анкета · Голос Якутии"
+msgstr "Саҥа анкета · Саха сирин куолаһа"
+
+#: apps/surveys/templates/surveys/create.html:5
+#, python-format
+msgid "Анкета к инициативе «%(title)s»"
+msgstr "«%(title)s» этиитин анкетата"
+
+#: apps/surveys/templates/surveys/create.html:6
+#, python-format
+msgid "Вопрос для жителей — «%(question)s»"
+msgstr "Олохтоохторго ыйытыы — «%(question)s»"
+
+#: apps/surveys/templates/surveys/create.html:8
+msgid "Опубликовать анкету"
+msgstr "Анкетаны бэчээттээ"
+
+#: apps/surveys/templates/surveys/detail.html:10
+msgid "Срок по Якутску"
+msgstr "Болдьох (Дьокуускай бириэмэтэ)"
+
+#: apps/surveys/templates/surveys/detail.html:11
+msgid "Как используют ответы"
+msgstr "Хоруйдары хайдах тутталлар"
+
+#: apps/surveys/templates/surveys/detail.html:12 apps/surveys/views.py:62
+msgid "Ваш ответ уже сохранён."
+msgstr "Хоруйуҥ хараллан хаалла."
+
+#: apps/surveys/templates/surveys/detail.html:13
+msgid "Анкета ещё не открыта"
+msgstr "Анкета аһылла илик"
+
+#: apps/surveys/templates/surveys/detail.html:14
+msgid "Анкета закрыта"
+msgstr "Анкета сабылынна"
+
+#: apps/surveys/templates/surveys/detail.html:15
+msgid "В публичном демо доступен просмотр анкеты."
+msgstr "Аһаҕас демонстрацияҕа анкетаны көрүөххэ сөп."
+
+#: apps/surveys/templates/surveys/detail.html:16
+msgid "Войти, чтобы ответить"
+msgstr "Хоруйдуурга киир"
+
+#: apps/surveys/templates/surveys/detail.html:21
+msgid "Отправить ответ"
+msgstr "Хоруйу ыыт"
+
+#: apps/surveys/templates/surveys/detail.html:24
+msgid "Сводка для организатора"
+msgstr "Тэрийээччигэ түмүк"
+
+#: apps/surveys/templates/surveys/detail.html:3
+msgid "Анкета · Голос Якутии"
+msgstr "Анкета · Саха сирин куолаһа"
+
+#: apps/surveys/templates/surveys/detail.html:6
+msgid "Анкета об использовании места"
+msgstr "Сири туһаныы туһунан анкета"
+
+#: apps/surveys/templates/surveys/detail.html:9
+msgid "Жители, вошедшие в аккаунт"
+msgstr "Аккауннарыгар киирбит олохтоохтор"
+
+#: apps/surveys/templates/surveys/detail.html:9
+msgid "Кто может ответить"
+msgstr "Ким хоруйдуон сөбүй"
+
+#: apps/surveys/views.py:55
+msgid "Приём ответов закрыт."
+msgstr "Хоруй ылыыта сабылынна."
+
+#: apps/surveys/views.py:61
+msgid "Ответ сохранён. Он не считается голосом"
+msgstr "Хоруй хараллан хаалла. Ол куолаһынан ааҕыллыбат"
+
+#: config/errors.py:14
+msgid "Не удалось обработать запрос"
+msgstr "Ыйытыыны толорор табыллыбата"
+
+#: config/errors.py:14
+msgid "Проверьте данные и повторите действие."
+msgstr "Дааннайы тургут уонна хат холон."
+
+#: config/errors.py:15 config/errors.py:22
+msgid "Действие недоступно"
+msgstr "Бу дьайыыны оҥоруохха сатаммат"
+
+#: config/errors.py:15
+msgid "Проверьте, под каким аккаунтом вы вошли."
+msgstr "Ханнык аккауҥҥа киирбиккин тургут."
+
+#: config/errors.py:16
+msgid "Проверьте адрес или вернитесь к списку инициатив."
+msgstr "Аадырыһы тургут эбэтэр этиилэр тиһиктэригэр төнүн."
+
+#: config/errors.py:16
+msgid "Страница не найдена"
+msgstr "Сирэй булуллубата"
+
+#: config/errors.py:19
+msgid "Этот способ запроса не поддерживается"
+msgstr "Бу ыйытыы ньымата өйөнүллүбэт"
+
+#: config/errors.py:20
+msgid "Повторите действие со страницы приложения."
+msgstr "Дьайыыны приложение сирэйиттэн хат оҥор."
+
+#: config/errors.py:22
+msgid "Обновите страницу и проверьте текущее состояние."
+msgstr "Сирэйи саҥарт уонна билиҥҥи туругун тургут."
+
+#: config/errors.py:23
+msgid "Слишком большой запрос"
+msgstr "Ыйытыы наһаа улахан"
+
+#: config/errors.py:23
+msgid "Уменьшите размер данных и отправьте их ещё раз."
+msgstr "Дааннай кээмэйин кыччат уонна хат ыыт."
+
+#: config/errors.py:24
+msgid "Слишком много запросов"
+msgstr "Ыйытыы наһаа элбэх"
+
+#: config/errors.py:24
+msgid "Слишком много запросов. Повторите через минуту."
+msgstr "Ыйытыы наһаа элбэх. Биир мүнүүтэннэн хат холон."
+
+#: config/errors.py:25
+msgid "Попробуйте ещё раз позже."
+msgstr "Кэлин хат холон."
+
+#: config/errors.py:25
+msgid "Произошла ошибка"
+msgstr "Алҕас таҕыста"
+
+#: config/errors.py:26
+msgid "Повторите действие через несколько секунд."
+msgstr "Хас сөкүүндэннэн хат холон."
+
+#: config/errors.py:26
+msgid "Сервис временно недоступен"
+msgstr "Сервис быстыах кэмҥэ үлэлээбэт"
+
+#: config/errors.py:58
+msgid "Обновите страницу и отправьте форму ещё раз."
+msgstr "Сирэйи саҥарт уонна форманы хат ыыт."
+
+#: config/form_fields.py:17
+msgid "Укажите дату и время в допустимом диапазоне."
+msgstr "Күнү уонна бириэмэни көҥүллэммит кэм иһигэр ый."
+
+#: config/localization.py:6
+msgctxt "Основной язык страницы (код языка для HTML)"
+msgid "ru"
+msgstr "sah"
+
+#: config/security.py:47
+msgid "Для доступа к тестовому стенду нужен пароль."
+msgstr "Тургутуу стендигэр киирэргэ пароль наада."
+
+#: data/source/data_Yakutsk.json
+msgid "Автодорожный округ"
+msgstr "Автосуол уокуруга"
+
+#: data/source/data_Yakutsk.json
+msgid "Гагаринский округ"
+msgstr "Гагарин уокуруга"
+
+#: data/source/data_Yakutsk.json
+msgid "Губинский округ"
+msgstr "Губин уокуруга"
+
+#: data/source/data_Yakutsk.json
+msgid "Микрорайон Кангалассы"
+msgstr "Хаҥалас микрооройуона"
+
+#: data/source/data_Yakutsk.json
+msgid "Микрорайон Марха"
+msgstr "Марха микрооройуона"
+
+#: data/source/data_Yakutsk.json
+msgid "Октябрьский округ"
+msgstr "Октябрьскай уокурук"
+
+#: data/source/data_Yakutsk.json
+msgid "Промышленный округ"
+msgstr "Промышленнай уокурук"
+
+#: data/source/data_Yakutsk.json
+msgid "Сайсарский округ"
+msgstr "Сайсары уокуруга"
+
+#: data/source/data_Yakutsk.json
+msgid "Село Маган"
+msgstr "Маҕан бөһүөлэгэ"
+
+#: data/source/data_Yakutsk.json
+msgid "Село Пригородный"
+msgstr "Пригороднай бөһүөлэк"
+
+#: data/source/data_Yakutsk.json
+msgid "Село Табага"
+msgstr "Табаҕа бөһүөлэгэ"
+
+#: data/source/data_Yakutsk.json
+msgid "Строительный округ"
+msgstr "Строительнай уокурук"
+
+#: data/source/data_Yakutsk.json
+msgid "Тулагино-Кильдямский наслег"
+msgstr "Тулаҕы–Килдьиэм нэһилиэгэ"
+
+#: data/source/data_Yakutsk.json
+msgid "Хатасский наслег"
+msgstr "Хатас нэһилиэгэ"
+
+#: data/source/data_Yakutsk.json
+msgid "Центральный округ"
+msgstr "Киин уокурук"
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "Email"
+msgstr "Электроннай почта"
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "New password"
+msgstr "Саҥа пароль"
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "New password confirmation"
+msgstr "Саҥа паролу хатылаан киллэр"
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "Password"
+msgstr "Пароль"
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Пароль «%(verbose_name)s» дааннайы кытта наһаа маарыннаһар."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "The two password fields didn’t match."
+msgstr "Пароллар бииргэ сөп түбэспэттэр."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "This password is entirely numeric."
+msgstr "Бу пароль сыыппара эрэ."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "This password is too common."
+msgstr "Бу пароль элбэхтик туттуллар."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+#, python-format
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Бу пароль наһаа кылгас. %d бэлиэттэн кылгас буолуо суохтаах."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "Your password can’t be a commonly used password."
+msgstr "Элбэхтик туттуллар паролу тутума."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "Your password can’t be entirely numeric."
+msgstr "Пароль сыыппара эрэ буолуо суохтаах."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "Пароль тус дааннайы кытта наһаа маарыннаһыа суохтаах."
+
+#: django/contrib/auth/forms.py django/contrib/auth/password_validation.py
+#, python-format
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] "Пароль %(min_length)d бэлиэттэн кылгас буолуо суохтаах."
+
+#: django/core/validators.py django/forms/fields.py
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "Дробнай чааска %(max)s бэлиэттэн ордук киллэримэ."
+
+#: django/core/validators.py django/forms/fields.py
+#, python-format
+msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
+msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
+msgstr[0] "%(limit_value)d бэлиэттэн ордук киллэримэ (билигин %(show_value)d)."
+
+#: django/core/validators.py django/forms/fields.py
+#, python-format
+msgid "Ensure this value is greater than or equal to %(limit_value)s."
+msgstr "%(limit_value)s-ттан кырата суох сыыппараны киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+#, python-format
+msgid "Ensure this value is less than or equal to %(limit_value)s."
+msgstr "%(limit_value)s-ттан улахана суох сыыппараны киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Enter a number."
+msgstr "Чыыһыланы киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Enter a valid date."
+msgstr "Сөптөөх күнү киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Enter a valid date/time."
+msgstr "Сөптөөх күнү уонна бириэмэни киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Enter a valid email address."
+msgstr "Сөптөөх электроннай почта аадырыһын киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Enter a valid time."
+msgstr "Сөптөөх бириэмэни киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Enter a whole number."
+msgstr "Бүтүн чыыһыланы киллэр."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "No file was submitted."
+msgstr "Файл ыытыллыбатах."
+
+#: django/core/validators.py django/forms/fields.py
+#, python-format
+msgid "Select a valid choice. %(value)s is not one of the available choices."
+msgstr "Тиһиктэн көҥүллэммит барылы тал. %(value)s тиһиккэ суох."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "Select a valid choice. That choice is not one of the available choices."
+msgstr "Тиһиктэн көҥүллэммит барылы тал."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "The submitted file is empty."
+msgstr "Ыытыллыбыт файл кураанах."
+
+#: django/core/validators.py django/forms/fields.py
+msgid "This field is required."
+msgstr "Бу хонууну толоруохха наада."
+
+#: django/forms/widgets.py
+msgid "Change"
+msgstr "Уларыт"
+
+#: django/forms/widgets.py
+msgid "Clear"
+msgstr "Ырааста"
+
+#: django/forms/widgets.py
+msgid "Currently"
+msgstr "Билигин"
+
+#: django/template/defaultfilters.py
+msgid "yes,no,maybe"
+msgstr "сөп,суох,биллибэт"
+
+#: django/utils/dates.py
+msgid "April"
+msgstr "муус устар"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "April"
+msgstr "муус устар"
+
+#: django/utils/dates.py
+msgid "August"
+msgstr "атырдьах ыйа"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "August"
+msgstr "атырдьах ыйа"
+
+#: django/utils/dates.py
+msgid "December"
+msgstr "ахсынньы"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "December"
+msgstr "ахсынньы"
+
+#: django/utils/dates.py
+msgid "February"
+msgstr "олунньу"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "February"
+msgstr "олунньу"
+
+#: django/utils/dates.py
+msgid "January"
+msgstr "тохсунньу"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "January"
+msgstr "тохсунньу"
+
+#: django/utils/dates.py
+msgid "July"
+msgstr "от ыйа"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "July"
+msgstr "от ыйа"
+
+#: django/utils/dates.py
+msgid "June"
+msgstr "бэс ыйа"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "June"
+msgstr "бэс ыйа"
+
+#: django/utils/dates.py
+msgid "March"
+msgstr "кулун тутар"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "March"
+msgstr "кулун тутар"
+
+#: django/utils/dates.py
+msgid "May"
+msgstr "ыам ыйа"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "May"
+msgstr "ыам ыйа"
+
+#: django/utils/dates.py
+msgid "November"
+msgstr "сэтинньи"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "November"
+msgstr "сэтинньи"
+
+#: django/utils/dates.py
+msgid "October"
+msgstr "алтынньы"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "October"
+msgstr "алтынньы"
+
+#: django/utils/dates.py
+msgid "September"
+msgstr "балаҕан ыйа"
+
+#: django/utils/dates.py
+msgctxt "alt. month"
+msgid "September"
+msgstr "балаҕан ыйа"
+
+#: templates/about.html:10
+msgid "Изображения двора на Лермонтова, орнамент и маскот взяты из предоставленных макетов. Тематические иллюстрации инициатив подготовлены для демонстрации."
+msgstr "Лермонтов уулуссатынааҕы хаһаа хаартыскалара, ойуу уонна маскот бэриллибит макеттартан ылыллыбыттар. Этиилэр ойуулара демонстрацияҕа бэлэмнэммиттэр."
+
+#: templates/about.html:12
+msgid "Телефон нужен для входа и скрыт от других жителей. Для проверки пароля сохраняется его цифровой отпечаток (хеш). Если к аккаунту привязана почта для восстановления, на неё можно запросить ссылку для сброса пароля."
+msgstr "Телефон киириигэ наада, атын олохтоохторго көстүбэт. Паролу тургутарга кини цифровой суола (хеш) хараллар. Аккауҥҥа хатылаан ылыы почтата холбоно сылдьар буоллаҕына, паролу уларытар сигэни ол почтаҕа көрдөтүөххэ сөп."
+
+#: templates/about.html:13
+msgid "Вы можете указать имя для публикаций и выбрать округ для каталога и голосований. Округ в профиле служит личной настройкой."
+msgstr "Бэчээттээһиҥҥэ көстөр ааккын суруйуоххун уонна каталогка, куоластааһыҥҥа уокуруккун талыаххын сөп. Профильга уокурук тус туруоруу буолар."
+
+#: templates/about.html:14
+msgid "Заявка связана с аккаунтом автора, чтобы он мог проверить её статус. Черновик доступен автору, а отправленную заявку проверяют модераторы. В опубликованной карточке видны отображаемое имя, текст, место объекта и одобренные фото. При обработке фото удаляются метаданные, в том числе координаты съёмки."
+msgstr "Автор туругу көрөрүгэр сайаапка кини аккаунун кытта ситимнэммит. Черновигы автор көрөр, ыытыллыбыт сайаапканы модератордар тургуталлар. Бэчээттэммит карточкаҕа автор көрдөрөр аата, тиэкис, объект сирэ уонна сөбүлэммит хаартыскалар көстөллөр. Хаартысканы оҥорууга метадааннайдар, уонна уһуллубут сирин координаталара сотуллаллар."
+
+#: templates/about.html:15
+msgid "Отметка «Госуслуги» нужна для допуска к голосованию на стенде. Система связывает голос с аккаунтом, чтобы учесть его один раз за тур. Ответы на анкеты используются для итоговых сводок. В профиле можно скачать свои контактные данные и настройки после подтверждения паролем."
+msgstr "Стендка куоластаан биэрэргэ «Госуслуги» бэлиэтэ ирдэнэр. Ситим биир турга куолаһы биирдэ ааҕарга аккауну кытта ситимниир. Анкета хоруйдара түмүктэри оҥорорго туттуллаллар. Паролгун бигэргэттэххинэ, профильтан бэйэҥ ситимнээһин дааннайдарын уонна туруорууларгын хачайдыаххын сөп."
+
+#: templates/about.html:16
+msgid "Местоположение объекта выбирается на карте. Когда вы открываете карту, браузер запрашивает файлы у unpkg и изображения просматриваемой области у Яндекс Карт."
+msgstr "Объект сирэ картаҕа талыллар. Картаны арыйдаххына, браузер unpkg-тан файллары, Яндекс Карталарыттан көрүллэр сир ойууларын көрдүүр."
+
+#: templates/about.html:3
+msgid "О проекте · Голос Якутии"
+msgstr "Быроайак туһунан · Саха сирин куолаһа"
+
+#: templates/about.html:6
+msgid "«Голос Якутии» — прототип городской платформы для жителей Якутска."
+msgstr "«Саха сирин куолаһа» — Дьокуускай олохтоохторугар аналлаах куорат платформатын холобура."
+
+#: templates/about.html:6 templates/base.html:53
+msgid "О проекте"
+msgstr "Быроайак туһунан"
+
+#: templates/about.html:7
+msgid "Демонстрационная панорама зимнего Якутска"
+msgstr "Дьокуускай кыһыҥҥы көстүүтүн демонстрационнай хаартыската"
+
+#: templates/about.html:8
+msgid "Идеи из своего округа"
+msgstr "Бэйэҕин уокуруккуттан санаалар"
+
+#: templates/about.html:8
+msgid "Свет во дворе, безопасная дорога до школы, удобная скамейка у озера. Здесь жители предлагают конкретные улучшения, обсуждают их с соседями и участвуют в голосованиях."
+msgstr "Хаһааҕа сырдык, оскуолаҕа куттала суох суол, күөл кытыытыгар табыгастаах олоппос. Манна олохтоохтор тугу тупсарарга этэллэр, ыалларын кытта ырыталлар уонна куоластаан биэрэллэр."
+
+#: templates/about.html:9
+msgid "О демонстрации"
+msgstr "Демонстрация туһунан"
+
+#: templates/about.html:9
+msgid "Проект подготовлен для хакатона «Накатана». Инициативы, участники и проверки на стенде вымышлены. Команда показывает, как провести идею от заявки до публикации результатов."
+msgstr "Быроайак «Накатана» хакатоҥҥа бэлэмнэммит. Стенд этиилэрэ, кыттааччылара уонна тургутуулара толкуйдан оҥоһуллубуттар. Команда санааны сайаапкаттан түмүктэри бэчээттээһиҥҥэ тиийэ хайдах ыытарга көрдөрөр."
+
+#: templates/base.html:13
+msgid "Перейти к содержанию"
+msgstr "Иһинээҕигэ көс"
+
+#: templates/base.html:17 templates/base.html:72
+msgid "Голос Якутии"
+msgstr "Саха сирин куолаһа"
+
+#: templates/base.html:20 templates/base.html:22 templates/base.html:23
+msgid "Поиск по инициативам"
+msgstr "Этиилэри көрдөөһүн"
+
+#: templates/base.html:32
+msgid "Меню"
+msgstr "Меню"
+
+#: templates/base.html:35
+msgid "Язык интерфейса"
+msgstr "Интерфейс тыла"
+
+#: templates/base.html:37 templates/base.html:40
+msgid "Русский"
+msgstr "Русский"
+
+#: templates/base.html:38 templates/base.html:41
+msgid "Саха тыла"
+msgstr "Саха тыла"
+
+#: templates/base.html:44
+msgid "версия для слабовидящих"
+msgstr "Хараҕа мөлтөхтөргө"
+
+#: templates/base.html:49
+msgid "Основная навигация"
+msgstr "Сүрүн навигация"
+
+#: templates/base.html:56
+msgid "Управление турами"
+msgstr "Турдары салайыы"
+
+#: templates/base.html:6
+msgid "Голос Якутии · Якутск"
+msgstr "Саха сирин куолаһа · Дьокуускай"
+
+#: templates/base.html:60
+msgid "Языковая версия откроется в новой вкладке. Введённые данные останутся здесь."
+msgstr "Тыл барылын саҥа кыбытыкка арыйыа. Киллэрбит дааннайыҥ манна хаалыахтара."
+
+#: templates/base.html:73
+msgid "Хакатонный прототип. Не официальный сайт. Все данные вымышленные."
+msgstr "Хакатон холобура. Официалнай сайт буолбат. Бары дааннай толкуйдан оҥоһуллубут."
+
+#: templates/error.html:15
+msgid "Вернуться к инициативам"
+msgstr "Этиилэргэ төнүн"
+
+#: templates/guide.html:10
+msgid "Обсудите идею"
+msgstr "Санааны ырыт"
+
+#: templates/guide.html:10
+msgid "После публикации соседи смогут оставить комментарии. Одобренные комментарии появятся в обсуждении."
+msgstr "Бэчээттээһин кэнниттэн ыаллар хос ырытыыны хаалларыахтарын сөп. Сөбүлэммит хос ырытыылар ырытыыга көстүөхтэрэ."
+
+#: templates/guide.html:11
+msgid "Организатор открывает отдельный тур. Подключите демонстрационные «Госуслуги» в профиле, выберите вариант и подтвердите голос. Один аккаунт — один голос в туре."
+msgstr "Тэрийээччи туспа туру арыйар. Профильга «Госуслуги» демонстрационнай бэлиэтин холбоо, барылы тал уонна куолаһыҥ бигэргэт. Биир аккаунт — турга биир куолас."
+
+#: templates/guide.html:11
+msgid "Примите участие в голосовании"
+msgstr "Куоластааһыҥҥа кытын"
+
+#: templates/guide.html:12
+msgid "После окончания тура организатор публикует результаты в той же карточке. Решение о выполнении работ принимается отдельно."
+msgstr "Тур бүттэҕинэ тэрийээччи ол карточкаҕа түмүктэри бэчээттиир. Үлэ ыытыллар туһунан туспа быһаарыы ылыллар."
+
+#: templates/guide.html:12
+msgid "Посмотрите итоги"
+msgstr "Түмүктэри көр"
+
+#: templates/guide.html:14
+msgid "К инициативам"
+msgstr "Этиилэргэ"
+
+#: templates/guide.html:3
+msgid "Как это работает · Голос Якутии"
+msgstr "Бу хайдах үлэлиирий · Саха сирин куолаһа"
+
+#: templates/guide.html:6
+msgid "От идеи соседей до голосования в вашем округе."
+msgstr "Ыаллар санааларыттан уокуруккугар куоластааһыҥҥа тиийэ."
+
+#: templates/guide.html:8
+msgid "Войдите в аккаунт, укажите место, опишите проблему и своё решение. Добавьте фотографии и нажмите «На модерацию»."
+msgstr "Аккауҥҥар киир, сири ый, кыһалҕаны уонна бэйэҥ быһаарыыгын суруй. Хаартыскалары эбэн баран «Тургутууга ыыт» диэни баттаа."
+
+#: templates/guide.html:8
+msgid "Предложите улучшение"
+msgstr "Тугу тупсарарга эт"
+
+#: templates/guide.html:9
+msgid "Дождитесь проверки"
+msgstr "Тургутууну кэтэс"
+
+#: templates/guide.html:9
+msgid "Статус заявки виден в личном кабинете. Модератор проверит текст и снимки. Если потребуется уточнение, в карточке появится причина возврата."
+msgstr "Сайаапка туруктаахтара бэйэҕин кабинетыгар көстөр. Модератор тиэкиһи уонна хаартыскалары тургутуо. Чопчулаан этэр наада буоллаҕына, карточкаҕа төннөрүү төрүөтэ көстүө."

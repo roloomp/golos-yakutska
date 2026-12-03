@@ -1,27 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Голосования · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Голосования · Голос Якутии" %}{% endblock %}
 {% block content %}
-  <h1>Голосования</h1>
+  <h1>{% translate "Голосования" %}</h1>
   {% if can_organize %}
-    <p><a href="{% url 'polls:organize' %}">Управление голосованиями</a></p>
+    <p><a href="{% url 'polls:organize' %}">{% translate "Управление голосованиями" %}</a></p>
   {% endif %}
   <form method="get" class="catalog-form">
     {{ form.as_p }}
-    <button type="submit">Показать голосования</button>
+    <button type="submit">{% translate "Показать голосования" %}</button>
   </form>
   <ul class="initiative-list">
     {% for round in rounds %}
       <li><a href="{% url 'polls:detail' round.id %}">{{ round.ballot__question }}</a>
-      <span>{{ round.ballot__initiative__territory__name|default:"" }} · До {{ round.ends_at|date:"d.m.Y H:i" }}</span></li>
+      <span>{% if round.ballot__initiative__territory__name %}{% translate round.ballot__initiative__territory__name %} {% endif %}{% blocktranslate with deadline=round.ends_at|date:"d.m.Y H:i" %}· До {{ deadline }}{% endblocktranslate %}</span></li>
     {% empty %}
-      <li>По выбранным условиям голосований пока нет.</li>
+      <li>{% translate "По выбранным условиям голосований пока нет." %}</li>
     {% endfor %}
   </ul>
   {% if rounds.has_other_pages %}
-    <nav class="pagination" aria-label="Страницы голосований">
-      {% if rounds.has_previous %}<a href="{% querystring page=rounds.previous_page_number %}">Предыдущая</a>{% endif %}
-      {{ rounds.number }} из {{ rounds.paginator.num_pages }}
-      {% if rounds.has_next %}<a href="{% querystring page=rounds.next_page_number %}">Следующая</a>{% endif %}
+    <nav class="pagination" aria-label="{% translate 'Страницы голосований' %}">
+      {% if rounds.has_previous %}<a href="{% querystring page=rounds.previous_page_number %}">{% translate "Предыдущая" %}</a>{% endif %}
+      {{ rounds.number }} {% translate "из" %} {{ rounds.paginator.num_pages }}
+      {% if rounds.has_next %}<a href="{% querystring page=rounds.next_page_number %}">{% translate "Следующая" %}</a>{% endif %}
     </nav>
   {% endif %}
 {% endblock %}

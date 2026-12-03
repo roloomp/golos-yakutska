@@ -1,18 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Регистрация — Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Регистрация — Голос Якутии" %}{% endblock %}
 {% block content %}
-  <h1>Регистрация</h1>
-  {% if test_data_only %}<p class="notice">Это тестовый стенд. Используйте вымышленные данные и отдельный тестовый пароль.</p>{% endif %}
+<section class="auth-form">
+  <h1>{% translate "Регистрация" %}</h1>
+  <p class="lead">{% translate "Создайте аккаунт, чтобы предлагать идеи и голосовать." %}</p>
+  {% if test_data_only %}<p class="notice">{% translate "Это тестовый стенд. Используйте вымышленные данные и отдельный тестовый пароль." %}</p>{% endif %}
   <form method="post" data-once novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
-    <p class="notice">Номер телефона и пароль нужны для входа. Номер скрыт от других жителей. Если укажете имя, оно будет видно рядом с вашими опубликованными инициативами и комментариями. <a href="{% url 'about' %}#personal-data">Как используются данные</a></p>
+    <p class="notice">{% translate "Номер телефона и пароль нужны для входа. Номер скрыт от других жителей. Если укажете имя, оно будет видно рядом с вашими опубликованными инициативами и комментариями." %} <a href="{% url 'about' %}#personal-data">{% translate "Как используются данные" %}</a></p>
     {% if form.non_field_errors %}<div class="errorlist" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% include "accounts/_field.html" with field=form.phone %}
     {% include "accounts/_field.html" with field=form.display_name %}
     {% include "accounts/_field.html" with field=form.password1 %}
     {% include "accounts/_field.html" with field=form.password2 %}
-    <button type="submit">Зарегистрироваться</button>
+    <button type="submit">{% translate "Зарегистрироваться" %}</button>
   </form>
-  <p>Уже есть аккаунт? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
+  <p>{% translate "Уже есть аккаунт?" %} <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Войти" %}</a></p>
+</section>
 {% endblock %}

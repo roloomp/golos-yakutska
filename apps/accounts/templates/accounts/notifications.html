@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Уведомления · Личный кабинет{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Уведомления · Личный кабинет" %}{% endblock %}
 {% block content %}
-  <h1>Уведомления</h1>
+  <h1>{% translate "Уведомления" %}</h1>
   {% include "accounts/_cabinet_nav.html" %}
-  <p>Непрочитанных уведомлений: {{ unread_notifications }}</p>
+  <p>{% blocktranslate with count=unread_notifications %}Непрочитанные уведомления: {{ count }}{% endblocktranslate %}</p>
   {% for entry in page %}
     <article class="review">
       <h2>{{ entry.get_kind_display }}</h2>
       <p><time datetime="{{ entry.available_at|date:'c' }}">{{ entry.available_at|date:"j E Y, H:i" }}</time>
-        {% if not entry.read_at %} · Не прочитано{% endif %}
+        {% if not entry.read_at %} {% translate "· Не прочитано" %}{% endif %}
       </p>
       {% if entry.status_event %}
         <p>{{ entry.status_event.get_next_status_display }}</p>
@@ -19,18 +20,18 @@
       {% if not entry.read_at %}
         <form method="post" action="{% url 'accounts:read_notification' entry.pk %}" data-once>
           {% csrf_token %}
-          <button type="submit" class="button--secondary">Отметить прочитанным</button>
+          <button type="submit" class="button--secondary">{% translate "Отметить прочитанным" %}</button>
         </form>
       {% endif %}
     </article>
   {% empty %}
-    <p>Уведомлений пока нет.</p>
+    <p>{% translate "Уведомлений пока нет." %}</p>
   {% endfor %}
   {% if page.has_other_pages %}
-    <nav class="pagination" aria-label="Страницы уведомлений">
-      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Предыдущая</a>{% endif %}
-      {{ page.number }} из {{ page.paginator.num_pages }}
-      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Следующая</a>{% endif %}
+    <nav class="pagination" aria-label="{% translate 'Страницы уведомлений' %}">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Предыдущая" %}</a>{% endif %}
+      {% blocktranslate with current=page.number total=page.paginator.num_pages %}{{ current }} из {{ total }}{% endblocktranslate %}
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Следующая" %}</a>{% endif %}
     </nav>
   {% endif %}
 {% endblock %}

@@ -5,12 +5,14 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.utils.cache import add_never_cache_headers
 from django.utils.deprecation import MiddlewareMixin
+from django.utils.translation import gettext
 
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
     "script-src 'self' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; "
     "style-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; "
-    "img-src 'self' data: blob: https://tile.openstreetmap.org https://unpkg.com/leaflet@1.9.4/dist/images/; "
+    "img-src 'self' data: blob: https://tiles.api-maps.yandex.ru/v1/tiles/ "
+    "https://unpkg.com/leaflet@1.9.4/dist/images/; "
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 
@@ -42,7 +44,7 @@ class TunnelAccess(MiddlewareMixin):
             return None
 
         return HttpResponse(
-            "Для доступа к тестовому стенду нужен пароль.",
+            gettext("Для доступа к тестовому стенду нужен пароль."),
             status=401,
             headers={"WWW-Authenticate": 'Basic realm="Golos demo", charset="UTF-8"'},
         )

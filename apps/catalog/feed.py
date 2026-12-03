@@ -14,11 +14,12 @@ from django.db.models import (
 from django.db.models.functions import Cast, Coalesce
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from apps.polls.models import VotingOption, VotingRound
 from apps.polls.services import open_rounds
 
-from .models import Comment, Photo
+from .models import Comment, Initiative, Photo, StatusEvent
 
 # Editorial illustrations belong only to the corresponding fictional examples.
 DEMO_PHOTOS = {
@@ -65,9 +66,9 @@ def catalog_query(request):
 
 
 def order_catalog(rows, sort):
-    newest = F("created_at").desc(nulls_last=True)
+    newest = F("catalog_date").desc(nulls_last=True)
     if sort == "oldest":
-        return rows.order_by(F("created_at").asc(nulls_last=True), "pk")
+        return rows.order_by(F("catalog_date").asc(nulls_last=True), "pk")
     if sort == "votes":
         # Read the same frozen tally as the public results, independently of comments.
         option_count = Cast(
@@ -82,24 +83,31 @@ def order_catalog(rows, sort):
 
 
 def card_rows(items):
+    publication = StatusEvent.objects.filter(
+        initiative_id=OuterRef("pk"), next_status=Initiative.Status.PUBLISHED,
+    ).order_by("created_at", "pk")
     photo = Photo.objects.filter(initiative_id=OuterRef("pk"), approved=True).order_by("pk")
     approved_comments = Comment.objects.filter(
         initiative_id=OuterRef("pk"), state=Comment.State.APPROVED,
     ).values("initiative_id").annotate(total=Count("pk"))
     return items.annotate(
+        catalog_date=Coalesce(Subquery(publication.values("created_at")[:1]), "created_at"),
         cover_id=Subquery(photo.values("pk")[:1]),
         comment_count=Coalesce(Subquery(approved_comments.values("total")), 0),
         voting=Exists(open_rounds().filter(ballot__initiative_id=OuterRef("pk"))),
-    ).values("id", "title", "description", "address", "territory__name", "created_at",
+    ).values("id", "title", "description", "address", "territory__name", "catalog_date",
              "author__display_name", "author_id", "category__name", "demo_slug", "cover_id", "comment_count", "voting")
 
 
 def decorate_card(item):
     slug = item.pop("demo_slug")
     author_id = item.pop("author_id")
-    item["author"] = item.pop("author__display_name") or f"Житель №{author_id}"
+    item["author"] = item.pop("author__display_name") or gettext("Житель №%(id)s") % {"id": author_id}
+    if item["territory__name"]:
+        item["territory__name"] = gettext(item["territory__name"])
     item["author_url"] = reverse("accounts:public_profile", args=[author_id])
-    item["category"] = item.pop("category__name") or "Без категории"
+    category = item.pop("category__name")
+    item["category"] = gettext(category) if category else gettext("Без категории")
     item["cover"] = ""
     if item["cover_id"]:
         item["cover"] = reverse("catalog:photo", args=[item["cover_id"]])

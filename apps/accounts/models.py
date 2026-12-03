@@ -4,14 +4,16 @@ from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 from django.db.models.functions import Upper
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from .phone import normalize_phone, validate_phone
 
 
 class Role(models.TextChoices):
-    RESIDENT = "RESIDENT", "Житель"
-    MODERATOR = "MODERATOR", "Модератор"
-    ORGANIZER = "ORGANIZER", "Организатор"
+    RESIDENT = "RESIDENT", _("Житель")
+    MODERATOR = "MODERATOR", _("Модератор")
+    ORGANIZER = "ORGANIZER", _("Организатор")
 
 
 class UserManager(BaseUserManager):
@@ -45,18 +47,18 @@ class User(AbstractBaseUser, PermissionsMixin):
     """
 
     phone = models.CharField(
-        "номер телефона",
+        _("номер телефона"),
         max_length=12,
         unique=True,
         validators=[validate_phone],
-        error_messages={"unique": "Этот номер уже зарегистрирован."},
+        error_messages={"unique": _("Этот номер уже зарегистрирован.")},
     )
     territory = models.ForeignKey(
         "catalog.Territory", on_delete=models.SET_NULL, null=True, blank=True,
-        verbose_name="Мой округ",
+        verbose_name=_("Мой округ"),
     )
-    display_name = models.CharField("имя для комментариев", max_length=60, blank=True)
-    email = models.EmailField("почта для восстановления", blank=True)
+    display_name = models.CharField(_("имя для комментариев"), max_length=60, blank=True)
+    email = models.EmailField(_("почта для восстановления"), blank=True)
     recovery_code_hash = models.CharField(max_length=64, blank=True, editable=False)
     role = models.CharField("роль", max_length=16, choices=Role.choices, default=Role.RESIDENT)
     gosuslugi_linked_at = models.DateTimeField(
@@ -87,7 +89,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def public_name(self):
         """Имя, которое можно показывать другим людям. Телефон сюда не попадает."""
-        return self.display_name or f"Житель №{self.pk}"
+        return self.display_name or gettext("Житель №%(id)s") % {"id": self.pk}
 
     @property
     def has_gosuslugi(self):
@@ -101,9 +103,9 @@ class PasswordResetRequest(models.Model):
 
 class Notification(models.Model):
     class Kind(models.TextChoices):
-        INITIATIVE_STATUS = "initiative_status", "Статус инициативы изменился"
-        ROUND_STARTED = "round_started", "Голосование началось"
-        ROUND_ENDED = "round_ended", "Голосование завершилось"
+        INITIATIVE_STATUS = "initiative_status", _("Статус инициативы изменился")
+        ROUND_STARTED = "round_started", _("Голосование началось")
+        ROUND_ENDED = "round_ended", _("Голосование завершилось")
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     kind = models.CharField(max_length=17, choices=Kind.choices)

@@ -1,14 +1,16 @@
 {% extends "base.html" %}
-{% block title %}{{ heading }} · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{{ heading }} {% translate "· Голос Якутии" %}{% endblock %}
+{% block main_class %}inner-page moderation-page{% endblock %}
 {% block content %}
-  <p><a class="page-action" href="{% url 'catalog:index' %}">Каталог инициатив</a></p>
+  <p><a class="page-action" href="{% url 'catalog:index' %}">{% translate "Каталог инициатив" %}</a></p>
   <h1>{{ heading }}</h1>
-  <p><a class="page-action" href="{% url 'catalog:comment_reports' %}">Жалобы на комментарии</a></p>
+  <p><a class="page-action" href="{% url 'catalog:comment_reports' %}">{% translate "Жалобы на комментарии" %}</a></p>
   <form method="get" action="{% url 'catalog:queue' %}" class="catalog-form">
     {{ filter_form.as_div }}
     <div class="form-actions">
-      <button type="submit">Найти</button>
-      <a href="{% url 'catalog:queue' %}">Сбросить фильтры</a>
+      <button type="submit">{% translate "Найти" %}</button>
+      <a href="{% url 'catalog:queue' %}">{% translate "Сбросить фильтры" %}</a>
     </div>
   </form>
   {% if items %}
@@ -19,7 +21,7 @@
           {% if item.submitted_at %}
             <time datetime="{{ item.submitted_at|date:'c' }}">{{ item.submitted_at|date:"d.m.Y H:i" }}</time>
           {% else %}
-            <span>Дата отправки неизвестна</span>
+            <span>{% translate "Дата отправки неизвестна" %}</span>
           {% endif %}
         </li>
       {% endfor %}
@@ -28,7 +30,7 @@
     <p>{{ empty }}</p>
   {% endif %}
   {% if pending_corrections %}
-    <h2>Исправления на проверке</h2>
+    <h2>{% translate "Исправления на проверке" %}</h2>
     <ul class="initiative-list">
       {% for item in pending_corrections %}
         <li><a href="{% url 'catalog:correction_review' item.initiative_id item.id %}">{{ item.initiative__title }}</a>
@@ -36,13 +38,13 @@
       {% endfor %}
     </ul>
   {% endif %}
-  {% if pending_comments %}<h2>Комментарии на проверке</h2>
+  {% if pending_comments %}<h2>{% translate "Комментарии на проверке" %}</h2>
     {% for comment in pending_comments %}<article class="review">
       <h3>{{ comment.initiative__title }}</h3><p>{{ comment.text }}</p>
       <form method="post" action="{% url 'catalog:review_comment' comment.id %}" class="moderation-actions">{% csrf_token %}
         <input type="hidden" name="revision" value="{{ comment.edited_at|date:'c' }}">
-        <button name="action" value="publish">Одобрить</button>
-        <button name="action" value="reject" class="button--secondary">Отклонить</button>
+        <button name="action" value="publish">{% translate "Одобрить" %}</button>
+        <button name="action" value="reject" class="button--secondary">{% translate "Отклонить" %}</button>
       </form></article>{% endfor %}
   {% endif %}
 {% endblock %}

@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from .models import User
 from .phone import PHONE_EXAMPLE, normalize_phone
@@ -11,7 +13,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("display_name", "territory")
-        labels = {"display_name": "Имя для комментариев"}
+        labels = {"display_name": _("Имя для комментариев")}
 
     def __init__(self, *args, allow_name, **kwargs):
         super().__init__(*args, **kwargs)
@@ -26,20 +28,20 @@ class ProfileForm(forms.ModelForm):
 
 class CurrentPasswordForm(forms.Form):
     password = forms.CharField(
-        label="Текущий пароль", strip=False,
+        label=_("Текущий пароль"), strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
 
 class RecoveryCredentialsForm(forms.Form):
     phone = forms.CharField(
-        label="Номер телефона", max_length=32,
+        label=_("Номер телефона"), max_length=32,
         widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": PHONE_EXAMPLE}),
     )
     recovery_code = forms.RegexField(
-        r"\A[A-Za-z0-9_-]{43}\Z", label="Резервный код", max_length=43,
+        r"\A[A-Za-z0-9_-]{43}\Z", label=_("Резервный код"), max_length=43,
         widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
-        error_messages={"invalid": "Введите резервный код целиком."},
+        error_messages={"invalid": _("Введите резервный код целиком.")},
     )
 
     def clean_phone(self):
@@ -50,8 +52,8 @@ class PhoneLoginMixin:
     """Вход по телефону: номер приводится к одному виду до проверки пароля."""
 
     error_messages = {
-        "invalid_login": "Неверный номер телефона или пароль.",
-        "inactive": "Эта учётная запись отключена.",
+        "invalid_login": _("Неверный номер телефона или пароль."),
+        "inactive": _("Эта учётная запись отключена."),
     }
 
     def __init__(self, *args, **kwargs):
@@ -83,21 +85,20 @@ class PhoneAuthenticationForm(PhoneLoginMixin, AuthenticationForm):
 
 class RegistrationForm(forms.ModelForm):
     phone = forms.CharField(
-        label="Номер телефона",
+        label=_("Номер телефона"),
         max_length=32,
-        help_text=f"Российский мобильный номер, например {PHONE_EXAMPLE}.",
         widget=forms.TextInput(
             attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": PHONE_EXAMPLE}
         ),
     )
     password1 = forms.CharField(
-        label="Пароль",
+        label=_("Пароль"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
-        help_text="Не короче 8 символов, не только цифры, не из списка частых паролей.",
+        help_text=_("Не короче 8 символов, не только цифры, не из списка частых паролей."),
     )
     password2 = forms.CharField(
-        label="Повторите пароль",
+        label=_("Повторите пароль"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
@@ -105,22 +106,28 @@ class RegistrationForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("phone", "display_name")
-        labels = {"display_name": "Имя для комментариев (необязательно)"}
+        labels = {"display_name": _("Имя для комментариев (необязательно)")}
         help_texts = {
-            "display_name": "Если оставить пустым, будет «Житель №…»."
+            "display_name": _("Если оставить пустым, будет «Житель №…».")
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["phone"].help_text = gettext("Российский мобильный номер, например %(PHONE_EXAMPLE)s.") % {
+            "PHONE_EXAMPLE": PHONE_EXAMPLE,
         }
 
     def clean_phone(self):
         phone = normalize_phone(self.cleaned_data["phone"])
         if User.objects.filter(phone=phone).exists():
-            raise ValidationError("Этот номер уже зарегистрирован.", code="unique")
+            raise ValidationError(gettext("Этот номер уже зарегистрирован."), code="unique")
         return phone
 
     def clean_password2(self):
         password1 = self.cleaned_data.get("password1")
         password2 = self.cleaned_data.get("password2")
         if password1 and password2 and password1 != password2:
-            raise ValidationError("Пароли не совпадают.", code="password_mismatch")
+            raise ValidationError(gettext("Пароли не совпадают."), code="password_mismatch")
         return password2
 
     def _post_clean(self):

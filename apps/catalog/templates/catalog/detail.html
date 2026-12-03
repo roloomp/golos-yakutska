@@ -1,50 +1,79 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
-{% block title %}{{ title }} · Голос Якутска{% endblock %}
+{% load l10n %}
+{% block title %}{{ title }} {% translate "· Голос Якутии" %}{% endblock %}
 {% block content %}
-  <a class="back" href="{{ back_url }}">Лента инициатив</a>
-  {% if moderator_view %}<p><a href="{% url 'catalog:queue' %}">Очередь модерации</a></p>{% endif %}
+  <a class="back" href="{{ back_url }}">{% translate "Лента инициатив" %}</a>
+  {% if moderator_view %}<p><a href="{% url 'catalog:queue' %}">{% translate "Очередь модерации" %}</a></p>{% endif %}
   <article class="initiative-detail" data-state="{{ state }}">
-    <div class="detail-labels"><span class="category">{{ category|default:"Без категории" }}</span><span class="state-chip">{{ state_label }}</span></div>
     <h1>{{ title }}</h1>
-    <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:"Якутск" }}{% if territory %} · {{ territory }}{% endif %}</p>
+    <div class="detail-labels"><span class="state-chip">{{ state_label }}</span><span class="category">{% if category %}{% translate category %}{% else %}{% translate "Без категории" %}{% endif %}</span></div>
+    <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:_("Якутск") }}{% if territory %} · {% translate territory %}{% endif %}</p>
     <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{% if author_url %}<a href="{{ author_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}<small>{{ created|date:"j E Y" }}</small></div></div>
-    {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} Обсуждение</a>{% endif %}</div>
+    {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} {% translate "Обсуждение" %}</a>{% endif %}</div>
     {% if can_favorite %}
       <form method="post" action="{% url 'catalog:favorite' id %}{% if favorite_query %}?{{ favorite_query }}{% endif %}">
         {% csrf_token %}
         <button type="submit" class="button--secondary" name="action" value="{{ favorite_saved|yesno:'remove,add' }}">
-          {% if favorite_saved %}Убрать из избранного{% else %}Добавить в избранное{% endif %}
+          {% if favorite_saved %}{% translate "Убрать из избранного" %}{% else %}{% translate "Добавить в избранное" %}{% endif %}
         </button>
       </form>
     {% endif %}
+    <div class="initiative-overview{% if demo_photo or photos %} initiative-overview--illustrated{% endif %}">
     {% if demo_photo or photos %}
+      <section class="initiative-photos" aria-labelledby="initiative-photos-heading">
+      <h2 id="initiative-photos-heading">{% translate "Фото объекта" %}</h2>
       <div class="detail-gallery {% if concept %}paired{% endif %}">
-        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="Городское пространство из демонстрационной инициативы"><figcaption>До · Исходное фото</figcaption></figure>{% endif %}
-        {% if concept %}<figure><img src="{% static 'city/courtyard-after.webp' %}" alt="Тот же двор с освещённой пешеходной дорожкой"><figcaption>После · Демонстрационный концепт</figcaption></figure>{% endif %}
-        {% for pk in photos %}<figure><img src="{% url 'catalog:photo' pk %}" alt="Фотография объекта {{ forloop.counter }}"><figcaption>До · Исходное фото</figcaption></figure>{% endfor %}
+        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="{% translate 'Городское пространство из демонстрационной инициативы' %}"><figcaption>{% translate "До · Исходное фото" %}</figcaption></figure>{% endif %}
+        {% if concept %}<figure><img src="{% static 'city/courtyard-after.webp' %}" alt="{% translate 'Тот же двор с освещённой пешеходной дорожкой' %}"><figcaption>{% translate "После · Демонстрационный концепт" %}</figcaption></figure>{% endif %}
+        {% for pk in photos %}
+          {% url 'catalog:photo' pk as photo_url %}
+          <figure><a href="{{ photo_url }}"><img src="{{ photo_url }}" alt="Открыть фотографию объекта {{ forloop.counter }}" decoding="async"></a></figure>
+        {% endfor %}
       </div>
-      {% if concept %}<p class="field__help">Демонстрационный концепт. По вашему фото ничего не генерировалось.</p>{% endif %}
+      {% if concept %}<p class="field__help">{% translate "Демонстрационный концепт. По вашему фото ничего не генерировалось. Этот вариант благоустройства пока не утверждён." %}</p>{% endif %}
+      </section>
     {% endif %}
-    <section class="story-section"><h2>Описание проблемы</h2><p>{{ description|linebreaksbr }}</p>
-    {% if solution %}<h2>Предлагаемое решение</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
-    {% if citywide %}<p>Общегородская инициатива</p>{% endif %}
-    {% if latitude != None %}<details><summary>Координаты объекта</summary>{{ latitude }}, {{ longitude }}</details>{% endif %}</section>
+    <section class="story-section"><h2>{% translate "Описание проблемы" %}</h2><p>{{ description|linebreaksbr }}</p>
+    {% if solution %}<h2>{% translate "Предлагаемое решение" %}</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
+    {% if citywide %}<p>{% translate "Общегородская инициатива" %}</p>{% endif %}</section>
+    </div>
+    <section class="story-section" aria-labelledby="initiative-location-heading">
+      <h2 id="initiative-location-heading">{% translate "Место инициативы" %}</h2>
+      {% if address %}<p>{{ address }}</p>{% endif %}
+      {% if map_point %}
+        {% if yandex_tiles_api_key %}
+          <button type="button" class="button--secondary" id="open-detail-map" aria-controls="detail-map" aria-describedby="detail-map-privacy" hidden>{% translate "Показать карту" %}</button>
+          <p class="field__help" id="detail-map-privacy" hidden>{% translate "При открытии карты Яндекс получит IP-адрес и сведения о просматриваемой области, а unpkg получит IP-адрес." %}</p>
+          <div class="initiative-map" id="detail-map" data-latitude="{{ latitude|unlocalize }}" data-longitude="{{ longitude|unlocalize }}" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта с точкой инициативы' %}" hidden>
+            {% include "catalog/_map_attribution.html" %}
+          </div>
+          <p id="detail-map-error" role="status" hidden>{% translate "Не удалось загрузить карту. Точку можно открыть в Яндекс Картах по ссылке ниже." %}</p>
+          <script type="module" src="{% static 'initiative-detail-map.js' %}"></script>
+        {% endif %}
+        <p><a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Открыть точку в Яндекс Картах" %}</a></p>
+        <details><summary>{% translate "Координаты объекта" %}</summary>{{ latitude }}, {{ longitude }}</details>
+      {% else %}
+        <p>{% translate "Точка на карте не указана." %}</p>
+        {% if map_url %}<p><a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Найти адрес в Яндекс Картах" %}</a></p>{% endif %}
+      {% endif %}
+    </section>
     {% if can_edit %}
-      <h2>Перед отправкой на модерацию</h2>
+      <h2>{% translate "Перед отправкой на модерацию" %}</h2>
       {% include "catalog/_initiative_data_notice.html" %}
-      <p>Это не официальное обращение</p>
-      <p><a href="{% url 'catalog:edit' id %}">Исправить идею</a></p>
+      <p>{% translate "Это не официальное обращение" %}</p>
+      <p><a href="{% url 'catalog:edit' id %}">{% translate "Исправить идею" %}</a></p>
       <form method="post" action="{% url 'catalog:submit' id %}" data-once>
         {% csrf_token %}
-        <button type="submit">{% if state == "NEEDS_REVISION" %}Отправить на модерацию повторно{% else %}Отправить на модерацию{% endif %}</button>
+        <button type="submit">{% if state == "NEEDS_REVISION" %}{% translate "Отправить на модерацию повторно" %}{% else %}{% translate "Отправить на модерацию" %}{% endif %}</button>
       </form>
     {% endif %}
     {% if can_view_corrections %}
-      <p><a href="{% url 'catalog:corrections' id %}">Исправления опубликованной инициативы</a></p>
+      <p><a href="{% url 'catalog:corrections' id %}">{% translate "Исправления опубликованной инициативы" %}</a></p>
     {% endif %}
     {% if moderation_form %}
-      <h2>Модерация</h2><p>Проверьте текст и все фото. Публикация одобрит приложенные снимки. Если видны лица, номера или документы, верните заявку автору.</p>
+      <h2>{% translate "Модерация" %}</h2><p>{% translate "Проверьте текст и все фото. Публикация одобрит приложенные снимки. Если видны лица, номера или документы, верните заявку автору." %}</p>
       <form method="post" action="{% url 'catalog:moderate' id %}" class="catalog-form">
         {% csrf_token %}
         {{ moderation_form.action.errors }}
@@ -53,28 +82,28 @@
         {{ moderation_form.non_field_errors }}
         {{ moderation_form.reason.as_field_group }}
         <p class="moderation-actions">
-          <button type="submit" name="action" value="publish">Опубликовать</button>
-          <button class="button--secondary" type="submit" name="action" value="return">Вернуть на доработку</button>
+          <button type="submit" name="action" value="publish">{% translate "Опубликовать" %}</button>
+          <button class="button--secondary" type="submit" name="action" value="return">{% translate "Вернуть на доработку" %}</button>
         </p>
       </form>
     {% endif %}
     {% if events %}
-      <h2>{% if moderator_view %}История модерации{% else %}История статусов{% endif %}</h2>
+      <h2>{% if moderator_view %}{% translate "История модерации" %}{% else %}{% translate "История статусов" %}{% endif %}</h2>
       <ul>
         {% for event in events %}
           <li>
             <time datetime="{{ event.date|date:'c' }}">{{ event.date|date:"d.m.Y H:i" }}</time> · {{ event.action }}
-            {% if event.moderator %} · Модератор {{ event.moderator }}{% endif %}
+            {% if event.moderator %} {% translate "· Модератор" %} {{ event.moderator }}{% endif %}
             {% if event.reason %}<p>{{ event.reason|linebreaksbr }}</p>{% endif %}
           </li>
         {% endfor %}
       </ul>
     {% endif %}
     {% if state == "PUBLISHED" %}
-      {% if surveys %}<h2>Анкеты</h2><ul class="initiative-list">
+      {% if surveys %}<h2>{% translate "Анкеты" %}</h2><ul class="initiative-list">
         {% for survey in surveys %}<li><a href="{% url 'surveys:detail' survey.id %}">{{ survey.purpose }}</a></li>{% endfor %}
       </ul>{% endif %}
-      {% if can_create_survey %}<p><a href="{% url 'polls:organize' %}?initiative={{ id }}">Создать голосование</a></p><a href="{% url 'surveys:create' id %}">Создать анкету</a>{% endif %}
+      {% if can_create_survey %}<p><a href="{% url 'polls:organize' %}?initiative={{ id }}">{% translate "Создать голосование" %}</a></p><a href="{% url 'surveys:create' id %}">{% translate "Создать анкету" %}</a>{% endif %}
       {% if rounds %}
         {% for round in rounds %}
           {% include "polls/_round.html" with round=round csrf_token=csrf_token only %}

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Редактировать комментарий · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Редактировать комментарий · Голос Якутии" %}{% endblock %}
 {% block content %}
-  <a class="back" href="{{ back_url }}">К обсуждению</a>
-  <h1>Редактировать комментарий</h1>
+  <a class="back" href="{{ back_url }}">{% translate "К обсуждению" %}</a>
+  <h1>{% translate "Редактировать комментарий" %}</h1>
   <form method="post" class="catalog-form" data-once>
     {% csrf_token %}
     {{ form.as_p }}
-    <p class="muted">После изменения текста комментарий снова пройдёт модерацию.</p>
-    <button type="submit">Сохранить</button>
+    <p class="muted">{% translate "После изменения текста комментарий снова пройдёт модерацию." %}</p>
+    <button type="submit">{% translate "Сохранить" %}</button>
   </form>
 {% endblock %}

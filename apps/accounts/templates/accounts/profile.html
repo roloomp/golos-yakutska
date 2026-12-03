@@ -1,45 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Профиль — Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Профиль — Голос Якутии" %}{% endblock %}
 {% block content %}
-  <h1>Профиль</h1>
+  <h1>{% translate "Профиль" %}</h1>
   {% include "accounts/_cabinet_nav.html" %}
-  {% if has_public_profile %}<p><a href="{% url 'accounts:public_profile' user.pk %}">Открыть публичный профиль</a></p>{% endif %}
+  {% if has_public_profile %}<p><a href="{% url 'accounts:public_profile' user.pk %}">{% translate "Открыть публичный профиль" %}</a></p>{% endif %}
   <div class="profile-actions">
-  {% if catalog_writable and user.role == "MODERATOR" %}<a class="button button--secondary" href="{% url 'catalog:queue' %}">Интерфейс модератора</a>{% endif %}
-  {% if polls_writable and user.role == "ORGANIZER" %}<a class="button button--secondary" href="{% url 'polls:organize' %}">Управление голосованиями</a>{% endif %}
-  {% if perms.catalog.view_statistics %}<a class="button button--secondary" href="{% url 'catalog:statistics' %}">Статистика</a>{% endif %}
+  {% if catalog_writable and user.role == "MODERATOR" %}<a class="button button--secondary" href="{% url 'catalog:queue' %}">{% translate "Интерфейс модератора" %}</a>{% endif %}
+  {% if polls_writable and user.role == "ORGANIZER" %}<a class="button button--secondary" href="{% url 'polls:organize' %}">{% translate "Управление голосованиями" %}</a>{% endif %}
+  {% if perms.catalog.view_statistics %}<a class="button button--secondary" href="{% url 'catalog:statistics' %}">{% translate "Статистика" %}</a>{% endif %}
   </div>
   <dl class="profile">
-    <dt>Номер телефона</dt><dd>{{ user.phone }}</dd>
-    {% if not form.display_name %}<dt>Имя для комментариев</dt><dd>{{ user.public_name }}</dd>{% endif %}
-    <dt>Роль</dt><dd>{{ user.get_role_display }}</dd>
+    <dt>{% translate "Номер телефона" %}</dt><dd>{{ user.phone }}</dd>
+    {% if not form.display_name %}<dt>{% translate "Имя для комментариев" %}</dt><dd>{{ user.public_name }}</dd>{% endif %}
+    <dt>{% translate "Роль" %}</dt><dd>{{ user.get_role_display }}</dd>
   </dl>
 
   <form method="post" class="catalog-form" data-once>
     {% csrf_token %}
-    <p class="notice">Номер телефона нужен для входа и скрыт от других жителей. Имя видно рядом с вашими опубликованными инициативами и комментариями. Выбранный округ сохраняется, чтобы сразу открывать каталог и голосования по этой территории. <a href="{% url 'about' %}#personal-data">Как используются данные</a></p>
+    <p class="notice">{% translate "Номер телефона нужен для входа и скрыт от других жителей. Имя видно рядом с вашими опубликованными инициативами и комментариями. Выбранный округ сохраняется, чтобы сразу открывать каталог и голосования по этой территории." %} <a href="{% url 'about' %}#personal-data">{% translate "Как используются данные" %}</a></p>
     {{ form.as_p }}
-    <button type="submit">Сохранить профиль</button>
+    <button type="submit">{% translate "Сохранить профиль" %}</button>
   </form>
-  <p><a href="{% url 'accounts:data_export' %}">Скачать данные профиля</a></p>
+  <p><a href="{% url 'accounts:data_export' %}">{% translate "Скачать данные профиля" %}</a></p>
   {% if password_management_open %}
-    <h2>Пароль и восстановление</h2>
+    <h2>{% translate "Пароль и восстановление" %}</h2>
     <ul class="initiative-list">
-      <li><a href="{% url 'accounts:password_change' %}">Сменить пароль</a></li>
-      <li><a href="{% url 'accounts:recovery_code' %}">Создать резервный код</a></li>
+      <li><a href="{% url 'accounts:password_change' %}">{% translate "Сменить пароль" %}</a></li>
+      <li><a href="{% url 'accounts:recovery_code' %}">{% translate "Создать резервный код" %}</a></li>
     </ul>
   {% endif %}
-  <h2>Госуслуги</h2>
+  <h2>{% translate "Госуслуги" %}</h2>
   {% if user.has_gosuslugi %}
-    <p class="notice">Госуслуги подключены (демонстрационная заглушка). Вы можете голосовать.</p>
+    <p class="notice">{% translate "Госуслуги подключены (демонстрационная заглушка). Вы можете голосовать." %}</p>
   {% else %}
-    <p class="notice">Чтобы голосовать, подключите Госуслуги. Без этого голос не принимается.</p>
+    <p class="notice">{% translate "Чтобы голосовать, подключите Госуслуги. Без этого голос не принимается." %}</p>
     <form method="post" action="{% url 'accounts:gosuslugi' %}" data-once>
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit">Подключить Госуслуги (демо)</button>
+      <button type="submit">{% translate "Подключить Госуслуги (демо)" %}</button>
     </form>
   {% endif %}
-  <p class="field__help">Это демонстрационная заглушка: реальный вход через Госуслуги не подключён и личность не проверяется.</p>
-  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="button--secondary">Выйти и сменить аккаунт</button></form>
+  <p class="field__help">{% translate "Это демонстрационная заглушка: реальный вход через Госуслуги не подключён и личность не проверяется." %}</p>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="button--secondary">{% translate "Выйти и сменить аккаунт" %}</button></form>
 {% endblock %}

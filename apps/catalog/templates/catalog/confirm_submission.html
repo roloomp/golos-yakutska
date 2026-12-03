@@ -1,21 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Похожие инициативы · Голос Якутска{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Похожие инициативы · Голос Якутии" %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'catalog:detail' id %}">К моей инициативе</a>
-<h1>Похожие инициативы</h1>
-<p>В каталоге уже есть похожие предложения. Посмотрите их перед отправкой на модерацию.</p>
+<a class="back" href="{% url 'catalog:detail' id %}">{% translate "К моей инициативе" %}</a>
+<h1>{% translate "Похожие инициативы" %}</h1>
+<p>{% translate "В каталоге уже есть похожие предложения. Посмотрите их перед отправкой на модерацию." %}</p>
 <ul class="initiative-list">
   {% for match in warning.matches %}
     <li><a href="{% url 'catalog:detail' match.pk %}">{{ match.title }}</a></li>
   {% endfor %}
 </ul>
-<p>Ваша инициатива сохранена. Если хотите отправить её на модерацию, подтвердите отправку.</p>
+<p>{% translate "Ваша инициатива сохранена. Если хотите отправить её на модерацию, подтвердите отправку." %}</p>
 <form method="post" action="{% url 'catalog:submit' id %}" data-once>
   {% csrf_token %}
   <input type="hidden" name="confirmation" value="{{ warning.confirmation }}">
   <div class="form-actions">
-    <button type="submit">Всё равно отправить на модерацию</button>
-    <a href="{% url 'catalog:edit' id %}">Вернуться к редактированию</a>
+    <button type="submit">{% translate "Всё равно отправить на модерацию" %}</button>
+    <a href="{% url 'catalog:edit' id %}">{% translate "Вернуться к редактированию" %}</a>
   </div>
 </form>
 {% endblock %}

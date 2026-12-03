@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -63,10 +64,10 @@ def register(request):
             except IntegrityError as exc:
                 if getattr(exc.__cause__, "sqlstate", None) != "23505":
                     raise
-                form.add_error("phone", "Этот номер уже зарегистрирован.")
+                form.add_error("phone", gettext("Этот номер уже зарегистрирован."))
             else:
                 login(request, user)
-                messages.success(request, "Аккаунт создан.")
+                messages.success(request, gettext("Аккаунт создан."))
                 return redirect(_next_url(request) or "accounts:profile")
     else:
         form = RegistrationForm()
@@ -86,7 +87,7 @@ def profile(request):
     if request.method == "POST" and form.is_valid():
         changed = [field for field in form.changed_data if field == "territory" or field in request.POST]
         form.save(commit=False).save(update_fields=changed)
-        messages.success(request, "Профиль сохранён.")
+        messages.success(request, gettext("Профиль сохранён."))
         return redirect(_next_url(request) or "accounts:profile")
     initiatives, comments = public_contributions(request.user.pk)
     return render(request, "accounts/profile.html", {
@@ -136,10 +137,10 @@ def password_change(request):
             if form.is_valid():
                 _save_new_password(form)
                 update_session_auth_hash(request, user)
-                messages.success(request, "Пароль изменён.")
+                messages.success(request, gettext("Пароль изменён."))
                 return redirect("accounts:profile")
     return render(request, "accounts/password_form.html", {
-        "form": form, "heading": "Сменить пароль", "submit_label": "Сменить пароль",
+        "form": form, "heading": gettext("Сменить пароль"), "submit_label": gettext("Сменить пароль"),
     })
 
 
@@ -163,7 +164,7 @@ def data_export(request):
             }
             log_committed("account.data_exported", user_id=account.pk, object_type="account", object_id=account.pk)
             return JsonResponse(profile_data, headers={"Content-Disposition": 'attachment; filename="profile.json"'})
-        form.add_error("password", "Неверный текущий пароль.")
+        form.add_error("password", gettext("Неверный текущий пароль."))
     return render(request, "accounts/data_export.html", {"form": form})
 
 
@@ -185,9 +186,9 @@ def recovery_code(request):
                 user.recovery_code_hash = recovery_code_digest(user, code)
                 user.save(update_fields=["recovery_code_hash"])
             else:
-                form.add_error("password", "Неверный текущий пароль.")
+                form.add_error("password", gettext("Неверный текущий пароль."))
     return render(request, "accounts/password_form.html", {
-        "form": form, "heading": "Резервный код", "submit_label": "Создать код",
+        "form": form, "heading": gettext("Резервный код"), "submit_label": gettext("Создать код"),
         "recovery_setup": True, "issued_code": code,
     })
 
@@ -215,13 +216,13 @@ def password_recover(request):
                 password_form = SetPasswordForm(user, data)
                 if password_form.is_valid():
                     _save_new_password(password_form)
-                    messages.success(request, "Пароль восстановлен. Войдите с новым паролем.")
+                    messages.success(request, gettext("Пароль восстановлен. Войдите с новым паролем."))
                     return redirect("accounts:login")
             else:
-                form.add_error(None, "Номер телефона или резервный код неверен.")
+                form.add_error(None, gettext("Номер телефона или резервный код неверен."))
     return render(request, "accounts/password_form.html", {
         "form": form, "password_form": password_form,
-        "heading": "Восстановление пароля", "submit_label": "Установить новый пароль",
+        "heading": gettext("Восстановление пароля"), "submit_label": gettext("Установить новый пароль"),
     })
 
 
@@ -230,7 +231,7 @@ def password_recover(request):
 def link_gosuslugi(request):
     link_gosuslugi_stub(request.user)
     messages.success(
-        request, "Госуслуги подключены в демонстрационном режиме. Теперь можно голосовать."
+        request, gettext("Госуслуги подключены в демонстрационном режиме. Теперь можно голосовать.")
     )
     return redirect(_next_url(request) or "accounts:profile")
 

@@ -112,6 +112,10 @@ python manage.py runserver
 
 Если список моделей открывается, а генерация возвращает `HTTP 500` с `ggml_vulkan: Failed to allocate pinned memory`, модель не смогла выделить память. На этой машине такая ошибка наблюдалась у YandexGPT. Подсказка приложения с `qwen2.5-coder:7b` прошла проверку на отдельном экземпляре Ollama с отключённым Vulkan. Для этого варианта задайте `$env:OLLAMA_VULKAN = '0'` и `$env:OLLAMA_CONTEXT_LENGTH = '2048'` перед ручным запуском Windows Ollama и укажите `AI_MODEL=qwen2.5-coder:7b` для Django. [Поддержка Vulkan в Ollama](https://docs.ollama.com/gpu#vulkan-gpu-support).
 
+### Карта в форме инициативы
+
+Подключите пакет [Tiles API](https://yandex.ru/maps-api/docs/tiles-api/quickstart.html) в кабинете Яндекса. Задайте его браузерный ключ в `YANDEX_TILES_API_KEY` в `.env` и перезапустите Django. [Ограничьте ключ доменом](https://yandex.ru/maps-api/docs/tiles-api/limit.html) текущего стенда. При смене адреса Cloudflare Quick Tunnel обновите список доменов ключа. Для выбора новой точки нужен действующий ключ и доступ браузера к карте. При редактировании сохранённая точка остаётся в форме даже при недоступности карты.
+
 ### HTTPS и прокси
 
 При `DJANGO_DEBUG=0` задайте явные имена хостов в `DJANGO_ALLOWED_HOSTS`. Настройте TLS на входном прокси. Включайте `DJANGO_TRUST_PROXY_HTTPS=1`, только если прямые подключения к Django закрыты, а доверенный прокси перезаписывает `X-Forwarded-Proto` по схеме исходного соединения. Тогда Django определит HTTPS по заголовку. Проверьте редирект HTTP и выдачу защищённых cookie снаружи.

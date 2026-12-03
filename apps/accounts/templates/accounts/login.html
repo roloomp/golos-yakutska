@@ -1,18 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Вход — Голос Якутска{% endblock %}
+{% load i18n static %}
+{% block title %}{% translate "Вход — Голос Якутии" %}{% endblock %}
 {% block content %}
-  <h1>Вход</h1>
+<div class="auth-layout">
+  <section class="auth-form">
+  <h1>{% translate "Вход" %}</h1>
+  <p class="lead">{% translate "Войдите, чтобы продолжить." %}</p>
   <form method="post" data-once novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     {% if form.non_field_errors %}<div class="errorlist" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% include "accounts/_field.html" with field=form.username %}
     {% include "accounts/_field.html" with field=form.password %}
-    <button type="submit">Войти</button>
+    <button type="submit">{% translate "Войти" %}</button>
   </form>
   {% if password_management_open %}
-    <p><a href="{% if password_reset_open %}{% url 'accounts:password_reset' %}{% else %}{% url 'accounts:password_recover' %}{% endif %}">Забыли пароль?</a></p>
-    {% if password_reset_open %}<p><a href="{% url 'accounts:password_recover' %}">Восстановить по резервному коду</a></p>{% endif %}
+    <p><a href="{% if password_reset_open %}{% url 'accounts:password_reset' %}{% else %}{% url 'accounts:password_recover' %}{% endif %}">{% translate "Забыли пароль?" %}</a></p>
+    {% if password_reset_open %}<p><a href="{% url 'accounts:password_recover' %}">{% translate "Восстановить по резервному коду" %}</a></p>{% endif %}
   {% endif %}
-  {% if registration_open %}<p>Нет аккаунта? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p>{% endif %}
+  {% if registration_open %}<p>{% translate "Нет аккаунта?" %} <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Зарегистрироваться" %}</a></p>{% endif %}
+  </section>
+  <div class="auth-mascot" aria-hidden="true"><img src="{% static 'brand/mascot.webp' %}" width="350" height="440" alt=""></div>
+</div>
 {% endblock %}
