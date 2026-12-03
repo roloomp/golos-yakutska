@@ -1,0 +1,6 @@
+{% load i18n %}
+{% url 'catalog:create' as propose_url %}
+<div class="initiative-proposal-actions" role="group" aria-label="{% translate 'Предложить инициативу' %}">
+  <a class="button" href="{{ propose_url }}?kind=local">{% translate "Предложить локальную инициативу" %}</a>
+  <a class="button button--secondary" href="{{ propose_url }}?kind=contest">{% translate "Предложить масштабную инициативу" %}</a>
+</div>

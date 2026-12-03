@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Создать конкурс" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'polls:contests' %}">{% translate "Конкурсы инициатив" %}</a>
+<h1>{% translate "Создать конкурс" %}</h1>
+<form method="post" class="catalog-form">
+  {% csrf_token %}{{ form.as_p }}
+  <button type="submit">{% translate "Создать конкурс" %}</button>
+</form>
+{% endblock %}

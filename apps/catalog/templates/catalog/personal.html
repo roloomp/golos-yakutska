@@ -5,7 +5,7 @@
   <h1>{% translate "Личный кабинет" %}</h1>
   {% include "accounts/_cabinet_nav.html" %}
   <h2>{{ heading }}</h2>
-  {% if can_create %}<p><a class="button" href="{% url 'catalog:create' %}">{% translate "Предложить инициативу" %}</a></p>{% endif %}
+  {% if can_create %}{% include "catalog/_proposal_links.html" %}{% endif %}
   {% if favorite_list %}
     {% include "catalog/_personal_list.html" with show_status=True %}
   {% else %}

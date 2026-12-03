@@ -13,7 +13,8 @@ from django.views.decorators.debug import sensitive_variables
 from apps.accounts.services import NOT_ELIGIBLE, is_eligible_to_vote
 from config.audit import log_committed
 
-from .models import Vote, VotingOption, VotingRound
+from .local import group_votes
+from .models import Ballot, ContestCycle, Vote, VotingOption, VotingRound
 from .services import public_rounds
 
 ALREADY_VOTED = "ALREADY_VOTED"
@@ -36,12 +37,16 @@ def with_participation(rounds, account):
 
 def participation(round_, account):
     has_voted = round_.viewer_has_voted
+    if not has_voted and account.is_authenticated and round_.ballot.kind == Ballot.Kind.LOCAL:
+        has_voted = group_votes(round_.ballot.initiative_id).filter(account_id=account.pk).exists()
     can_vote = (
         settings.POLLS_WRITE_ENABLED
         and not has_voted
         and round_.is_open(timezone.now())
         and is_eligible_to_vote(account)
     )
+    if can_vote and round_.ballot.kind == Ballot.Kind.CONTEST:
+        can_vote = round_.options.exists()
     return {
         "hasVoted": has_voted,
         "canVote": can_vote,
@@ -56,7 +61,7 @@ def cast_vote(*, round_id, account_id, option_id):
         # The view is outside any transaction. A successful return follows commit.
         with transaction.atomic(durable=True):
             try:
-                round_ = VotingRound.objects.select_for_update().get(pk=round_id)
+                round_ = VotingRound.objects.select_related("ballot").select_for_update(of=("self",)).get(pk=round_id)
             except VotingRound.DoesNotExist as exc:
                 raise Http404 from exc
             if not public_rounds().filter(pk=round_id).exists():
@@ -68,6 +73,10 @@ def cast_vote(*, round_id, account_id, option_id):
                 return NOT_ELIGIBLE
             if not round_.options.filter(pk=option_id).exists():
                 return INVALID_OPTION
+            if round_.ballot.kind == Ballot.Kind.LOCAL and group_votes(
+                round_.ballot.initiative_id,
+            ).filter(account_id=account.pk).exists():
+                return ALREADY_VOTED
             Vote.objects.create(round=round_, account_id=account_id, option_id=option_id)
             log_committed("vote.cast", user_id=account.pk, object_type="voting_round", object_id=round_.pk)
     except IntegrityError as exc:
@@ -89,12 +98,20 @@ def summarize(round_, counts):
     total = sum(counts.values())
     rows = []
     by_choice = {}
-    for option in round_.options.all():
+    options = round_.options.all()
+    if round_.ballot.kind == Ballot.Kind.CONTEST:
+        tie_break = round_.ballot.contest.tie_break
+        tie_order = "candidate_id" if tie_break == ContestCycle.TieBreak.EARLIER else "-candidate_id"
+        options = sorted(
+            options.select_related("candidate").order_by(tie_order),
+            key=lambda option: -counts.get(str(option.pk), 0),
+        )
+    for option in options:
         count = counts.get(str(option.pk), 0)
         by_choice[option.choice] = count
         share = Decimal(100 * count) / total if total else Decimal(0)
         rows.append({
-            "label": option.get_choice_display(),
+            "label": option.label,
             "count": count,
             "percent": share.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP),
         })

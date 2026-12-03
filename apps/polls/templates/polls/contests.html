@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Конкурсы инициатив" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Конкурсы инициатив" %}</h1>
+{% if can_create %}<p><a class="button" href="{% url 'polls:contest_create' %}">{% translate "Создать конкурс" %}</a></p>{% endif %}
+<p><a href="{% url 'polls:winners' %}">{% translate "Победители инициатив" %}</a></p>
+<ul class="initiative-list">
+{% for cycle in cycles %}
+  <li><a href="{% url 'polls:contest' cycle.pk %}">{{ cycle.ballot.question }}</a>
+      {% if cycle.finished_at %} · {% translate "Конкурс завершён" %}{% endif %}</li>
+{% empty %}
+  <li>{% translate "Конкурсов пока нет." %}</li>
+{% endfor %}
+</ul>
+{% endblock %}

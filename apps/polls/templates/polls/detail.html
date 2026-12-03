@@ -6,7 +6,11 @@
   <article class="card">
     <h1>{{ initiative_title }}</h1>
     <p>{{ initiative_description|linebreaksbr }}</p>
-    <p><a href="{% url 'catalog:detail' round.initiative_id %}">{% translate "Вернуться к инициативе" %}</a></p>
+    {% if contest_id %}
+      <p><a href="{% url 'polls:contest' contest_id %}">{% translate "Вернуться к конкурсу" %}</a></p>
+    {% else %}
+      <p><a href="{% url 'catalog:detail' round.initiative_id %}">{% translate "Вернуться к инициативе" %}</a></p>
+    {% endif %}
     {% include "polls/_round.html" %}
     <script src="{% static 'polls/vote.js' %}" defer></script>
   </article>

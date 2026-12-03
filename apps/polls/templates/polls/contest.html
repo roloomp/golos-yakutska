@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ cycle.ballot.question }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'polls:contests' %}">{% translate "Конкурсы инициатив" %}</a>
+<h1>{{ cycle.ballot.question }}</h1>
+<p>{{ cycle.qualifying_round.purpose|linebreaksbr }}</p>
+<dl>
+  <dt>{% translate "Приём заявок до" %}</dt><dd>{{ cycle.qualifying_round.starts_at|date:"j E Y, H:i" }}</dd>
+  <dt>{% translate "Финалистов" %}</dt><dd>{{ cycle.finalist_limit }}</dd>
+  <dt>{% translate "При равенстве голосов" %}</dt><dd>{{ cycle.get_tie_break_display }}</dd>
+</dl>
+<p><a href="{% url 'polls:detail' cycle.qualifying_round_id %}">{% translate "Отборочный тур" %}</a>
+{% if final_available %} · <a href="{% url 'polls:detail' cycle.final_round_id %}">{% translate "Финальный тур" %}</a>{% endif %}</p>
+{% if cycle.finished_at %}
+  {% if cycle.winner %}<p>{% translate "Победитель" %} · <a href="{% url 'polls:winners' %}#winner-{{ cycle.winner.pk }}">{{ cycle.winner.entry.title }}</a></p>
+  {% else %}<p>{% translate "Конкурс завершён без победителя." %}</p>{% endif %}
+{% endif %}
+{% if eligible %}
+<h2>{% translate "Подать свою инициативу" %}</h2>
+{% for initiative in eligible %}
+<form method="post" action="{% url 'polls:contest_apply' cycle.pk initiative.id %}">
+  {% csrf_token %} <span>{{ initiative.title }}</span>
+  <button type="submit">{% translate "Подать на конкурс" %}</button>
+</form>
+{% endfor %}
+{% endif %}
+<h2>{% translate "Участники конкурса" %}</h2>
+<ul class="initiative-list">
+{% for entry in entries %}
+  <li><a href="{% url 'catalog:detail' entry.initiative_id %}">{{ entry.title }}</a>
+  {% if not entry.admitted %} · {% if accepting %}{% translate "Ожидает допуска" %}{% else %}{% translate "Не допущена" %}{% endif %}
+  {% elif cycle.winner.entry_id == entry.id %} · {% translate "Победила" %}
+  {% elif cycle.finished_at or qualifying_finished and not entry.finalist %} · {% translate "Завершила участие" %}
+  {% elif entry.finalist %} · {% translate "В финале" %}{% endif %}
+  {% if manages and accepting %}
+    <form method="post" action="{% url 'polls:contest_admit' cycle.pk entry.id %}">
+      {% csrf_token %}
+      {% if entry.admitted %}<button name="action" value="withdraw">{% translate "Отменить допуск" %}</button>
+      {% else %}<button name="action" value="admit">{% translate "Допустить" %}</button>{% endif %}
+    </form>
+  {% endif %}
+  </li>
+{% empty %}<li>{% translate "Кандидатов пока нет." %}</li>{% endfor %}
+</ul>
+{% endblock %}

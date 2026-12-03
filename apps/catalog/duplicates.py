@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from dataclasses import dataclass
+from decimal import Decimal
 from heapq import nlargest
 
 from .models import Initiative
@@ -24,10 +25,27 @@ def _overlap(first, second):
     return len(first & second) / len(union) if union else 0
 
 
+def nearby_local(initiative):
+    if not initiative.category_id or not initiative.territory_id or initiative.latitude is None:
+        return Initiative.objects.none()
+    distance = Decimal("0.002")
+    return Initiative.objects.filter(
+        status=Initiative.Status.PUBLISHED, kind=Initiative.Kind.LOCAL, merged_into__isnull=True,
+        category_id=initiative.category_id, territory_id=initiative.territory_id,
+        latitude__range=(initiative.latitude - distance, initiative.latitude + distance),
+        longitude__range=(initiative.longitude - distance, initiative.longitude + distance),
+    ).exclude(pk=initiative.pk)
+
+
 def _ranked_matches(initiative):
     title = _words(initiative.title)
     description = _words(initiative.description)
-    candidates = Initiative.objects.filter(status=Initiative.Status.PUBLISHED).exclude(pk=initiative.pk)
+    if initiative.kind == Initiative.Kind.LOCAL:
+        candidates = nearby_local(initiative)
+    else:
+        candidates = Initiative.objects.filter(status=Initiative.Status.PUBLISHED).exclude(pk=initiative.pk)
+        if initiative.kind:
+            candidates = candidates.filter(kind__in=("", initiative.kind))
     for pk, candidate_title, candidate_description in candidates.order_by().values_list(
         "pk", "title", "description",
     ).iterator():

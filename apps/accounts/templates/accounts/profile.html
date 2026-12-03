@@ -12,6 +12,7 @@
   </div>
   <dl class="profile">
     <dt>{% translate "Номер телефона" %}</dt><dd>{{ user.phone }}</dd>
+    <dt>{% translate "Почта для восстановления" %}</dt><dd>{{ user.email|default:_("не указана") }}</dd>
     {% if not form.display_name %}<dt>{% translate "Имя для комментариев" %}</dt><dd>{{ user.public_name }}</dd>{% endif %}
     <dt>{% translate "Роль" %}</dt><dd>{{ user.get_role_display }}</dd>
   </dl>
@@ -27,6 +28,7 @@
     <h2>{% translate "Пароль и восстановление" %}</h2>
     <ul class="initiative-list">
       <li><a href="{% url 'accounts:password_change' %}">{% translate "Сменить пароль" %}</a></li>
+      <li><a href="{% url 'accounts:recovery_email' %}">{% if user.email %}{% translate "Изменить почту для восстановления" %}{% else %}{% translate "Указать почту для восстановления" %}{% endif %}</a></li>
       <li><a href="{% url 'accounts:recovery_code' %}">{% translate "Создать резервный код" %}</a></li>
     </ul>
   {% endif %}

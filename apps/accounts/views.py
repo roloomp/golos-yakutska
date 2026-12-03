@@ -22,11 +22,24 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from config.audit import log_committed
 
-from .forms import CurrentPasswordForm, PhoneAuthenticationForm, ProfileForm, RecoveryCredentialsForm, RegistrationForm
+from .forms import (
+    CurrentPasswordForm,
+    PhoneAuthenticationForm,
+    ProfileForm,
+    RecoveryCredentialsForm,
+    RecoveryEmailForm,
+    RegistrationForm,
+)
 from .models import User
 from .notifications import inbox
 from .public_profiles import public_activity, public_contributions
 from .services import link_gosuslugi_stub, recovery_code_digest
+
+EMAIL_CONSTRAINT = "accounts_user_email_unique"
+
+
+def _violated_constraint(exc):
+    return getattr(getattr(exc.__cause__, "diag", None), "constraint_name", None)
 
 
 def _next_url(request):
@@ -64,7 +77,10 @@ def register(request):
             except IntegrityError as exc:
                 if getattr(exc.__cause__, "sqlstate", None) != "23505":
                     raise
-                form.add_error("phone", gettext("Этот номер уже зарегистрирован."))
+                if _violated_constraint(exc) == EMAIL_CONSTRAINT:
+                    form.add_error("email", gettext("Эта почта уже привязана к другому аккаунту."))
+                else:
+                    form.add_error("phone", gettext("Этот номер уже зарегистрирован."))
             else:
                 login(request, user)
                 messages.success(request, gettext("Аккаунт создан."))
@@ -166,6 +182,45 @@ def data_export(request):
             return JsonResponse(profile_data, headers={"Content-Disposition": 'attachment; filename="profile.json"'})
         form.add_error("password", gettext("Неверный текущий пароль."))
     return render(request, "accounts/data_export.html", {"form": form})
+
+
+@login_required
+@sensitive_post_parameters()
+@sensitive_variables()
+@never_cache
+@require_http_methods(["GET", "POST"])
+def recovery_email(request):
+    if settings.PUBLIC_DEMO:
+        raise PermissionDenied
+    form = RecoveryEmailForm(
+        request.POST if request.method == "POST" else None,
+        user=request.user, initial={"email": request.user.email},
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                user = get_object_or_404(User.objects.select_for_update(), pk=request.user.pk, is_active=True)
+                if user.check_password(form.cleaned_data["password"]):
+                    user.email = form.cleaned_data["email"]
+                    user.save(update_fields=["email"])
+                    log_committed(
+                        "account.recovery_email_changed", user_id=user.pk, object_type="account", object_id=user.pk,
+                    )
+                    messages.success(
+                        request,
+                        gettext("Почта для восстановления сохранена.") if user.email
+                        else gettext("Почта для восстановления удалена."),
+                    )
+                    return redirect("accounts:profile")
+                form.add_error("password", gettext("Неверный текущий пароль."))
+        except IntegrityError as exc:
+            if getattr(exc.__cause__, "sqlstate", None) != "23505" or _violated_constraint(exc) != EMAIL_CONSTRAINT:
+                raise
+            form.add_error("email", gettext("Эта почта уже привязана к другому аккаунту."))
+    return render(request, "accounts/password_form.html", {
+        "form": form, "heading": gettext("Почта для восстановления"), "submit_label": gettext("Сохранить почту"),
+        "email_setup": True,
+    })
 
 
 @login_required

@@ -17,7 +17,7 @@ def public_activity(initiatives, comments):
         initiative_id=OuterRef("pk"), next_status=Initiative.Status.PUBLISHED,
     ).order_by("-created_at", "-pk")
     fields = ("date", "kind", "id", "target_id", "title")
-    publications = initiatives.annotate(
+    publications = initiatives.values("id", "title").annotate(
         date=Coalesce(Subquery(publication.values("created_at")[:1]), "created_at"),
         kind=Value("initiative"), target_id=F("pk"),
     ).values(*fields)

@@ -33,6 +33,36 @@ class CurrentPasswordForm(forms.Form):
     )
 
 
+def unique_email(value, *, exclude_pk=None):
+    """Почта без пробелов. Один адрес (без учёта регистра) может быть привязан только к одному аккаунту."""
+    email = (value or "").strip()
+    if email:
+        taken = User.objects.filter(email__iexact=email)
+        if exclude_pk is not None:
+            taken = taken.exclude(pk=exclude_pk)
+        if taken.exists():
+            raise ValidationError(gettext("Эта почта уже привязана к другому аккаунту."), code="unique")
+    return email
+
+
+class RecoveryEmailForm(forms.Form):
+    email = forms.EmailField(
+        label=_("Почта для восстановления"), required=False, max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    password = forms.CharField(
+        label=_("Текущий пароль"), strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_email(self):
+        return unique_email(self.cleaned_data["email"], exclude_pk=self.user.pk)
+
+
 class RecoveryCredentialsForm(forms.Form):
     phone = forms.CharField(
         label=_("Номер телефона"), max_length=32,
@@ -110,10 +140,14 @@ class RegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("phone", "display_name")
-        labels = {"display_name": _("Имя для комментариев (необязательно)")}
+        fields = ("phone", "display_name", "email")
+        labels = {
+            "display_name": _("Имя для комментариев (необязательно)"),
+            "email": _("Почта для восстановления пароля (необязательно)"),
+        }
         help_texts = {
-            "display_name": _("Если оставить пустым, будет «Житель №…».")
+            "display_name": _("Если оставить пустым, будет «Житель №…»."),
+            "email": _("На неё придёт ссылка для сброса пароля. Почта не видна другим жителям."),
         }
 
     def __init__(self, *args, **kwargs):
@@ -127,6 +161,9 @@ class RegistrationForm(forms.ModelForm):
         if User.objects.filter(phone=phone).exists():
             raise ValidationError(gettext("Этот номер уже зарегистрирован."), code="unique")
         return phone
+
+    def clean_email(self):
+        return unique_email(self.cleaned_data["email"])
 
     def clean_password2(self):
         password1 = self.cleaned_data.get("password1")

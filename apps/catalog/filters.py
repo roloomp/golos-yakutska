@@ -29,6 +29,9 @@ class TerritoryFilter(forms.Form):
 
 
 class CatalogFilter(TerritoryFilter):
+    kind = forms.ChoiceField(
+        label=_("Тип инициативы"), required=False, choices=[("", _("Все типы")), *Initiative.Kind.choices],
+    )
     sort = forms.ChoiceField(
         label=_("Сортировка"), required=False,
         choices=[

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Победители инициатив" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Победители инициатив" %}</h1>
+{% for winner in winners %}
+<article class="story-section" id="winner-{{ winner.id }}">
+  <h2><a href="{% url 'catalog:detail' winner.entry.initiative_id %}">{{ winner.entry.title }}</a></h2>
+  {% if winner.entry.photo_id %}<img src="{% url 'catalog:photo' winner.entry.photo_id %}" alt="{% translate 'Фото объекта' %}" loading="lazy">{% endif %}
+  <p>{{ winner.entry.description|linebreaksbr }}</p>
+  {% if winner.entry.address %}<p>{% include "icon.html" with name="pin" %} {{ winner.entry.address }}</p>{% endif %}
+  {% if winner.entry.latitude != None %}<p>{% translate "Координаты объекта" %} · {{ winner.entry.latitude }}, {{ winner.entry.longitude }}</p>{% endif %}
+  <p><a href="{% url 'polls:contest' winner.cycle_id %}">{{ winner.competition }}</a> · <time datetime="{{ winner.finished_at|date:'c' }}">{{ winner.finished_at|date:"j E Y" }}</time></p>
+  <p>{% blocktranslate with count=winner.votes %}Голоса в финале: {{ count }}{% endblocktranslate %} · <strong>{{ winner.status_label }}</strong></p>
+  {% if winner.can_update %}
+    <form method="post" action="{% url 'polls:winner_status' winner.id %}">
+      {% csrf_token %}
+      <label for="winner-status-{{ winner.id }}">{% translate "Статус реализации" %}</label>
+      <select id="winner-status-{{ winner.id }}" name="status">
+        {% for value, label in statuses %}<option value="{{ value }}"{% if value == winner.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit">{% translate "Сохранить статус" %}</button>
+    </form>
+  {% endif %}
+</article>
+{% empty %}<p>{% translate "Победители пока не определены." %}</p>{% endfor %}
+{% endblock %}

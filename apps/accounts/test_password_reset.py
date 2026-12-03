@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from smtplib import SMTPRecipientsRefused
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
@@ -55,8 +56,28 @@ class PasswordResetTests(TestCase):
         self.assertEqual(mail.outbox, [])
         self.assertContains(self.client.get(self.done), "Если для этого адреса доступно восстановление")
 
-        call_command("send_password_reset_emails")
+        with self.assertLogs("golos.audit") as events, self.captureOnCommitCallbacks(execute=True):
+            call_command("send_password_reset_emails")
         self.assertEqual([message.to for message in mail.outbox], [[EMAIL]])
+        self.assertFalse(PasswordResetRequest.objects.exists())
+        statuses = [event.event_fields["status"] for event in events.records]
+        self.assertEqual(statuses, ["accepted_by_mail_backend"] + ["no_eligible_account"] * 3)
+
+    def test_smtp_rejection_is_logged_without_the_address(self):
+        PasswordResetRequest.objects.create(email=EMAIL)
+        error = SMTPRecipientsRefused({EMAIL: (550, f"Rejected recipient {EMAIL}".encode())})
+        with (
+            patch("apps.accounts.management.commands.send_password_reset_emails.send_mail", side_effect=error),
+            self.assertLogs("golos.security", "WARNING") as events,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            call_command("send_password_reset_emails")
+
+        event, = events.records
+        self.assertEqual(event.event_fields["status"], "send_failed")
+        self.assertEqual(event.event_fields["status_code"], 550)
+        self.assertIsNone(event.exc_info)
+        self.assertNotIn(EMAIL, str(event.event_fields))
         self.assertFalse(PasswordResetRequest.objects.exists())
 
     def test_success_invalidates_link_and_other_sessions_and_clears_recovery_code(self):

@@ -18,6 +18,20 @@ Status = Initiative.Status
 
 
 class CatalogAuthoringTests(CatalogCase):
+    def test_proposal_type_is_preselected_but_post_uses_the_radio_choice(self):
+        self.client.force_login(self.author)
+        create = self.url("create")
+        for kind in Initiative.Kind.values:
+            with self.subTest(kind=kind):
+                response = self.client.get(create, {"kind": kind})
+                self.assertEqual(response.context["form"]["kind"].value(), kind)
+                self.assertContains(response, "Масштабная инициатива (конкурсная)")
+        self.assertIsNone(self.client.get(create, {"kind": "other"}).context["form"]["kind"].value())
+        response = self.client.post(f"{create}?kind=contest", self.data(kind=Initiative.Kind.LOCAL))
+        idea = Initiative.objects.get()
+        self.assertRedirects(response, self.url("detail", idea.pk))
+        self.assertEqual(idea.kind, Initiative.Kind.LOCAL)
+
     @override_settings(YANDEX_TILES_API_KEY="browser-test-key", YANDEX_GEOCODER_API_KEY="server-test-key")
     def test_address_search_keeps_key_on_server_and_uses_only_exact_results(self):
         self.client.force_login(self.author)

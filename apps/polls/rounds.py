@@ -15,6 +15,7 @@ from .votes import count_votes
 
 INVALID_TRANSITION = "INVALID_TRANSITION"
 State = VotingRound.State
+LEGACY_CHOICES = (VotingOption.Choice.SUPPORT, VotingOption.Choice.OPPOSE, VotingOption.Choice.ABSTAIN)
 
 
 @transaction.atomic
@@ -25,7 +26,7 @@ def create_draft(
     if not is_organizer(organizer) or not demo_review:
         raise PermissionDenied
     initiative = locked_initiative(initiative.pk)
-    if initiative.status != Initiative.Status.PUBLISHED:
+    if initiative.status != Initiative.Status.PUBLISHED or initiative.kind:
         raise Http404
     review = ensure_demo_review(initiative, organizer)
     ballot = Ballot.objects.create(
@@ -36,7 +37,7 @@ def create_draft(
         starts_at=starts_at, ends_at=ends_at,
     )
     VotingOption.objects.bulk_create(
-        VotingOption(round=round_, choice=choice) for choice in VotingOption.Choice.values
+        VotingOption(round=round_, choice=choice) for choice in LEGACY_CHOICES
     )
     log_committed(
         "voting_round.created", user_id=organizer.pk, object_type="voting_round", object_id=round_.pk,
@@ -53,7 +54,7 @@ def _lock_owned_round(round_id, organizer):
         ).get(pk=round_id)
     except VotingRound.DoesNotExist as exc:
         raise Http404 from exc
-    if not owns_ballot(round_, organizer):
+    if not owns_ballot(round_, organizer) or round_.ballot.kind != Ballot.Kind.LEGACY:
         raise PermissionDenied
     return round_
 
@@ -93,7 +94,7 @@ def transition(*, round_id, organizer, action):
             or round_.review.reviewer_id != organizer.pk
             or not round_.review.is_demo
             or round_.starts_at < now
-            or set(round_.options.values_list("choice", flat=True)) != set(VotingOption.Choice.values)
+            or set(round_.options.values_list("choice", flat=True)) != set(LEGACY_CHOICES)
         ):
             return INVALID_TRANSITION
         round_.state = State.SCHEDULED

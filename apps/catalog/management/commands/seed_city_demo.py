@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Role, User
+from apps.catalog.demo_directions import seed_directions
 from apps.catalog.models import Category, Comment, Initiative, Territory
 from apps.polls import rounds
 from apps.polls.models import VotingRound
@@ -43,6 +44,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--accounts", action="store_true", help="Настроить вход в демоаккаунты без пароля.")
+        parser.add_argument(
+            "--expanded", action="store_true", help="Добавить локальные примеры и демонстрационный конкурс.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -102,4 +106,7 @@ class Command(BaseCommand):
             round_.save(update_fields=["state"])
             if finished:
                 rounds.transition(round_id=round_.pk, organizer=organizer, action="publish")
+        if options["expanded"]:
+            created = seed_directions(residents=users[:2], moderator=users[2], organizer=organizer)
+            self.stdout.write(self.style.SUCCESS(f"Добавлено инициатив по двум направлениям: {created}."))
         self.stdout.write(self.style.SUCCESS("Демонстрационная лента готова."))

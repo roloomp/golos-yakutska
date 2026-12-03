@@ -87,6 +87,7 @@ class ErrorResponseTests(TestCase):
         ):
             response = self.client.post(reverse("catalog:create"), {
                 "title": "Двор", "description": "Установить освещение", "territory": "gubinsky",
+                "kind": Initiative.Kind.CONTEST,
                 "latitude": 62, "longitude": 129,
             })
         self.assertContains(response, "Сервис временно недоступен", status_code=503)

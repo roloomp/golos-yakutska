@@ -14,7 +14,7 @@ from apps.accounts.notifications import notify_initiative_status
 from apps.polls.notifications import sync_favorite_notifications
 from config.audit import log_committed, log_event
 
-from .duplicates import SimilarInitiative, similar_initiatives
+from .duplicates import SimilarInitiative, nearby_local, similar_initiatives
 from .models import Favorite, Initiative, Photo, StatusEvent
 
 Status = Initiative.Status
@@ -90,7 +90,7 @@ def submit(pk, user, *, confirmation=""):
 
 
 @transaction.atomic
-def moderate(pk, moderator, action, reason, *, submission_id=...):
+def moderate(pk, moderator, action, reason, *, submission_id=..., kind=""):
     if not can_moderate(moderator):
         raise PermissionDenied
     initiative = locked_initiative(pk)
@@ -105,12 +105,62 @@ def moderate(pk, moderator, action, reason, *, submission_id=...):
                 "Данные о подаче изменились. Откройте инициативу из очереди, чтобы проверить актуальную версию."
             )
     if action == "publish":
+        if approved_kind := kind or initiative.kind:
+            _set_kind(initiative, moderator, approved_kind)
         initiative.photos.update(approved=True)
         _record_transition(initiative, moderator, Status.PUBLISHED, reason.strip())
     elif action == "return" and reason.strip():
         _record_transition(initiative, moderator, Status.NEEDS_REVISION, reason.strip())
     else:
         return gettext("Выберите действие и укажите причину возврата.")
+    return None
+
+
+def _set_kind(initiative, moderator, kind):
+    from apps.polls.local import ensure_support_round
+
+    if kind not in Initiative.Kind.values:
+        raise PermissionDenied
+    initiative.kind = kind
+    initiative.save(update_fields=["kind"])
+    if kind == Initiative.Kind.LOCAL:
+        ensure_support_round(initiative, moderator)
+
+
+@transaction.atomic
+def classify(pk, moderator, kind):
+    if not can_moderate(moderator):
+        raise PermissionDenied
+    initiative = locked_initiative(pk)
+    if is_author(initiative, moderator) or initiative.status != Status.PUBLISHED or initiative.kind:
+        raise PermissionDenied
+    _set_kind(initiative, moderator, kind)
+
+
+@transaction.atomic
+def merge_local(pk, target_id, moderator):
+    from apps.polls.models import Ballot, VotingRound
+
+    if not can_moderate(moderator) or pk == target_id:
+        raise PermissionDenied
+    ideas = {
+        idea.pk: idea for idea in Initiative.objects.select_for_update().filter(pk__in=[pk, target_id]).order_by("pk")
+    }
+    source = ideas.get(pk)
+    if not source or (
+        source.kind != Initiative.Kind.LOCAL or source.status != Status.PUBLISHED or source.merged_into_id
+        or is_author(source, moderator)
+    ):
+        raise PermissionDenied
+    if target_id not in ideas or not nearby_local(source).filter(pk=target_id).exists():
+        return gettext("Выберите опубликованную локальную инициативу рядом, в той же категории и территории.")
+    list(VotingRound.objects.select_for_update(of=("self",)).filter(
+        ballot__kind=Ballot.Kind.LOCAL, ballot__initiative_id__in=[pk, target_id],
+    ).order_by("pk").values_list("pk", flat=True))
+    Initiative.objects.filter(merged_into=source).update(merged_into_id=target_id)
+    source.merged_into_id = target_id
+    source.save(update_fields=["merged_into"])
+    log_committed("initiative.merged", user_id=moderator.pk, object_type="initiative", object_id=pk)
     return None
 
 

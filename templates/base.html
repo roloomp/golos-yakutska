@@ -16,18 +16,6 @@
   <header class="masthead">
     <div class="wrap mast-inner">
       <a class="wordmark" href="{% url 'catalog:index' %}"><img src="{% static 'brand/eagle.webp' %}" width="44" height="51" alt=""><span>{% translate "Голос Якутии" %}<small>{% translate "Якутск" %}</small></span></a>
-      <details class="header-search">
-        <summary aria-label="{% translate 'Поиск по инициативам' %}">{% include "icon.html" with name="search" %}</summary>
-        <form class="site-search" action="{% url 'catalog:index' %}" method="get" role="search">
-          <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
-          <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
-          {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
-          {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
-          {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
-          {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
-          <button type="submit" aria-label="{% translate 'Найти' %}">{% include "icon.html" with name="search" %}</button>
-        </form>
-      </details>
       <div class="header-actions">
         <a class="account-link" aria-labelledby="account-link-label" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span id="account-link-label">{% if user.is_authenticated %}{% translate "Личный кабинет" %}{% else %}{% translate "Войти" %}{% endif %}</span></a>
         <button class="menu-toggle" type="button" aria-controls="header-preferences navigation" aria-expanded="false" aria-label="{% translate 'Меню' %}" hidden>{% include "icon.html" with name="menu" %}</button>
@@ -50,6 +38,8 @@
     <nav id="navigation" class="wrap tabs" aria-label="{% translate 'Основная навигация' %}">
       <a {% if request.resolver_match.namespace == 'catalog' %}aria-current="page"{% endif %} href="{% url 'catalog:index' %}">{% translate "Инициативы" %}</a>
       <a {% if request.resolver_match.namespace == 'polls' %}aria-current="page"{% endif %} href="{% url 'polls:index' %}">{% translate "Голосования" %}</a>
+      <a href="{% url 'polls:contests' %}">{% translate "Конкурсы" %}</a>
+      <a href="{% url 'polls:winners' %}">{% translate "Победители инициатив" %}</a>
       <a {% if request.resolver_match.url_name == 'guide' %}aria-current="page"{% endif %} href="{% url 'guide' %}">{% translate "Как это работает" %}</a>
       <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'about' %}">{% translate "О проекте" %}</a>
       {% if user.is_authenticated and unread_notifications %}<a href="{% url 'accounts:notifications' %}" aria-label="{% blocktranslate with count=unread_notifications %}Непрочитанные уведомления: {{ count }}{% endblocktranslate %}">{% translate "Уведомления" %} <span class="count" aria-hidden="true">{{ unread_notifications }}</span></a>{% endif %}

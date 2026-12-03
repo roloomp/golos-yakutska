@@ -1,4 +1,7 @@
 {% load i18n %}
+{% if round.kind == "local" %}
+  {% include "polls/_local_support.html" %}
+{% else %}
 {% if round.is_demo %}<p>{% translate "Демонстрационное голосование. Проверка инициативы тестовая." %}</p>{% endif %}
 <section id="round-{{ round.round_id }}" aria-labelledby="ballot-title-{{ round.round_id }}" data-initiative-id="{{ round.initiative_id }}" data-round-id="{{ round.round_id }}" data-state="{{ round.state }}">
   <h2 id="ballot-title-{{ round.round_id }}">{{ round.question }}</h2>
@@ -16,7 +19,11 @@
   </dl></details>
   <p>{% blocktranslate with version=round.rules_version %}Версия правил {{ version }}. Один аккаунт — один голос в туре. Выбор после отправки изменить нельзя.{% endblocktranslate %}</p>
   <details class="count-rules"><summary>{% translate "Как считают и публикуют итоги" %}</summary>
+  {% if round.kind == "contest" %}
+  <p>{% translate "Выберите одного кандидата. Итоги публикуются после окончания тура." %}</p>
+  {% else %}
   <p>{% translate "Большинство считают по голосам «Поддерживаю» и «Не поддерживаю». Воздержавшихся показывают отдельно. При равенстве большинства нет. Итоги публикует организатор после завершения тура." %}</p>
+  {% endif %}
   </details>
   <p>{% translate "Голосование не гарантирует выполнение работ и не заменяет официальное обращение." %}</p>
   {% if vote_code and vote_code != "ALREADY_VOTED" %}
@@ -30,7 +37,9 @@
   {% endif %}
   {% include "polls/_live_results.html" %}
   {% if round.state == "OPEN" %}
-  {% if round.participation.canVote %}
+  {% if round.kind == "contest" and not round.has_options %}
+    <p>{% translate "В этом туре нет допущенных кандидатов." %}</p>
+  {% elif round.participation.canVote %}
     <details class="vote-picker"><summary class="button">{% translate "Голосовать" %}</summary>
     <form method="post" action="{% url 'polls:vote' round.round_id %}" class="vote-form"
           data-status-url="{% url 'polls:status' round.round_id %}" data-detail-url="{{ round.detail_url }}"
@@ -60,3 +69,4 @@
   {% endif %}
   {% endif %}
 </section>
+{% endif %}

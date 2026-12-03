@@ -218,6 +218,7 @@ class TunnelRequestTests(TestCase):
         form = browser.get(create, **authorized)
         idea = {
             "title": "Тестовое освещение", "description": "Установить фонари.",
+            "kind": Initiative.Kind.CONTEST,
             "latitude": "62.028100", "longitude": "129.732500", "territory": "avtodorozhny",
             "csrfmiddlewaretoken": str(form.context["csrf_token"]),
         }

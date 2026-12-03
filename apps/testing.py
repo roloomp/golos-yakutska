@@ -73,6 +73,7 @@ class CatalogCase(TestCase):
     def data(self, **kwargs):
         return {
             "title": "Освещение двора",
+            "kind": Initiative.Kind.CONTEST,
             "description": "Установить фонари во дворе.",
             "territory": self.territory.pk,
             "latitude": "62.028100",
@@ -82,6 +83,7 @@ class CatalogCase(TestCase):
 
     def initiative(self, *, status=Status.DRAFT, **kwargs):
         fields = self.data(**kwargs)
+        fields["kind"] = kwargs.get("kind", "")
         fields["territory_id"] = fields.pop("territory")
         return Initiative.objects.create(author=self.author, status=status, **fields)
 
@@ -112,6 +114,7 @@ class CityCase(TestCase):
         self.addCleanup(cache.clear)
         self.client.force_login(self.author)
         self.fields = {"title": "Свет на дорожке", "description": "На повороте темно.",
+                       "kind": Initiative.Kind.CONTEST,
                        "solution": "Установить фонарь.", "address": "ул. Лермонтова, двор",
                        "category": Category.objects.get(slug="light").pk,
                        "territory": "gubinsky", "latitude": 62, "longitude": 129,

@@ -27,12 +27,15 @@ set PUBLIC_DEMO=0
 set CATALOG_WRITE_ENABLED=1
 set POLLS_WRITE_ENABLED=1
 set AI_BACKEND=example
+set DJANGO_PASSWORD_RESET_ORIGIN=http://127.0.0.1:8000
 
 .venv\Scripts\python.exe manage.py migrate --noinput
 if errorlevel 1 goto error
 
 .venv\Scripts\python.exe manage.py seed_city_demo --accounts
 if errorlevel 1 goto error
+
+start "Письма для восстановления пароля" /min .venv\Scripts\python.exe manage.py send_password_reset_emails --loop
 
 echo Откройте в браузере http://127.0.0.1:8000/
 .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000

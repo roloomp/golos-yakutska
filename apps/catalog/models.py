@@ -32,6 +32,10 @@ class Category(models.Model):
 
 
 class Initiative(models.Model):
+    class Kind(models.TextChoices):
+        CONTEST = "contest", _("Конкурсная")
+        LOCAL = "local", _("Локальная")
+
     class Status(models.TextChoices):
         DRAFT = "DRAFT", _("Черновик")
         IN_MODERATION = "IN_MODERATION", _("На модерации")
@@ -42,6 +46,10 @@ class Initiative(models.Model):
     solution = models.TextField(_("Предлагаемое решение"), blank=True)
     demo_slug = models.SlugField(unique=True, null=True, editable=False)  # noqa: DJ001
     citywide = models.BooleanField(_("Общегородская инициатива"), default=False)
+    kind = models.CharField(_("Тип инициативы"), max_length=7, choices=Kind.choices, blank=True)
+    merged_into = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="merged_reports",
+    )
     category = models.ForeignKey(
         Category, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_("категория"),
     )

@@ -2,9 +2,25 @@
 {% load i18n %}
 {% block title %}{% translate "Статистика — Голос Якутии" %}{% endblock %}
 {% block content %}
-  <p><a class="page-action" href="{% url 'accounts:profile' %}">{% translate "Профиль" %}</a></p>
-  <h1>{% translate "Статистика" %}</h1>
-
+<p><a class="page-action" href="{% url 'accounts:profile' %}">{% translate "Профиль" %}</a></p>
+<h1>{% translate "Статистика" %}</h1>
+<section class="story-section">
+  <h2>{% translate "Локальные потребности" %}</h2>
+  {% if local.issues %}
+    <table>
+      <thead><tr><th>{% translate "Проблема" %}</th><th>{% translate "Категория" %}</th><th>{% translate "Территория" %}</th><th>{% translate "Поддержка" %}</th><th>{% translate "Заявки" %}</th></tr></thead>
+      <tbody>{% for item in local.issues %}
+        <tr><td><a href="{% url 'catalog:detail' item.id %}">{{ item.title }}</a></td><td>{{ item.category__name }}</td><td>{{ item.territory__name }}</td><td>{{ item.votes }}</td><td>{{ item.reports }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <h3>{% translate "Чаще всего встречаются" %}</h3>
+    <ul>{% for item in local.frequent %}<li><a href="{% url 'catalog:detail' item.id %}">{{ item.title }}</a> · {{ item.reports }}</li>{% endfor %}</ul>
+    <h3>{% translate "Поддержка по категориям" %}</h3>
+    <ul>{% for name, count in local.categories %}<li>{{ name }} · {{ count }}</li>{% endfor %}</ul>
+    <h3>{% translate "Число заявок по территориям" %}</h3>
+    <ul>{% for name, count in local.territories %}<li>{{ name }} · {{ count }}</li>{% endfor %}</ul>
+  {% else %}<p>{% translate "Локальных инициатив пока нет." %}</p>{% endif %}
+</section>
   <section class="poll-results-panel">
     <h2>{% translate "Инициативы по статусам" %}</h2>
     <p>{% translate "Всего инициатив" %} <strong>{{ initiative_total }}</strong></p>

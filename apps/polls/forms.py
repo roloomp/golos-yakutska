@@ -6,6 +6,8 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.models import Initiative
 from config.form_fields import SafeDateTimeField, SingleChoiceRadio
 
+from .models import ContestCycle
+
 
 class VoteForm(forms.Form):
     option = forms.TypedChoiceField(
@@ -18,7 +20,7 @@ class VoteForm(forms.Form):
     def __init__(self, *args, options, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["option"].choices = [
-            (option.pk, option.get_choice_display()) for option in options
+            (option.pk, option.label) for option in options
         ]
 
 
@@ -52,6 +54,25 @@ class DraftForm(RulesForm):
                    "starts_at", "ends_at", "demo_review"]
     initiative = forms.ModelChoiceField(
         label=_("Инициатива"),
-        queryset=Initiative.objects.filter(status=Initiative.Status.PUBLISHED).order_by("title", "pk"),
+        queryset=Initiative.objects.filter(status=Initiative.Status.PUBLISHED, kind="").order_by("title", "pk"),
     )
     demo_review = forms.BooleanField(label=_("Подтверждаю, что тестовая проверка инициативы проведена"))
+
+
+def _contest_time(label):
+    return SafeDateTimeField(
+        label=label, widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
+    )
+
+
+class ContestForm(forms.Form):
+    name = forms.CharField(label=_("Название конкурса"), max_length=250)
+    purpose = forms.CharField(label=_("О конкурсе"), max_length=2000, widget=forms.Textarea)
+    finalist_limit = forms.IntegerField(label=_("Количество финалистов"), min_value=1, max_value=32767, initial=5)
+    tie_break = forms.ChoiceField(
+        label=_("Правило при равенстве голосов"), choices=[("", _("Выберите правило")), *ContestCycle.TieBreak.choices],
+    )
+    starts_at = _contest_time(_("Начало отбора и окончание приёма заявок (время Якутска)"))
+    cutoff = _contest_time(_("Окончание отбора"))
+    final_starts_at = _contest_time(_("Начало финала"))
+    ends_at = _contest_time(_("Окончание финала"))

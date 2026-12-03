@@ -57,6 +57,33 @@ def queue(request):
 @sensitive_post_parameters()
 @never_cache
 @require_POST
+def classify(request, pk):
+    services.classify(pk, request.user, request.POST.get("kind"))
+    messages.success(request, gettext("Тип инициативы сохранён"))
+    return redirect("catalog:detail", pk=pk)
+
+
+@login_required
+@sensitive_post_parameters()
+@never_cache
+@require_POST
+def merge(request, pk):
+    try:
+        target = int(request.POST.get("target", ""))
+    except ValueError:
+        raise PermissionDenied from None
+    error = services.merge_local(pk, target, request.user)
+    if error:
+        messages.error(request, error)
+        return redirect("catalog:detail", pk=pk)
+    messages.success(request, gettext("Локальные инициативы объединены"))
+    return redirect("catalog:detail", pk=target)
+
+
+@login_required
+@sensitive_post_parameters()
+@never_cache
+@require_POST
 def moderate(request, pk):
     if not services.can_moderate(request.user):
         raise PermissionDenied

@@ -16,7 +16,7 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.translation import gettext
 
-from apps.polls.models import VotingOption, VotingRound
+from apps.polls.models import Ballot, VotingOption, VotingRound
 from apps.polls.services import open_rounds
 
 from .models import Comment, Initiative, Photo, StatusEvent
@@ -59,7 +59,7 @@ def catalog_query(request):
     return {
         key: request.GET[key]
         for key, limit in (
-            ("q", 200), ("territory", 48), ("topic", 48), ("voting", 12), ("sort", 12), ("page", 12),
+            ("q", 200), ("territory", 48), ("topic", 48), ("kind", 7), ("voting", 12), ("sort", 12), ("page", 12),
         )
         if key in request.GET and len(request.GET[key]) <= limit
     }
@@ -95,18 +95,20 @@ def card_rows(items):
         cover_id=Subquery(photo.values("pk")[:1]),
         comment_count=Coalesce(Subquery(approved_comments.values("total")), 0),
         voting=Exists(open_rounds().filter(ballot__initiative_id=OuterRef("pk"))),
-    ).values("id", "title", "description", "address", "territory__name", "catalog_date",
+    ).values("id", "title", "description", "address", "territory__name", "catalog_date", "kind",
              "author__display_name", "author_id", "category__name", "demo_slug", "cover_id", "comment_count", "voting")
 
 
 def decorate_card(item):
     slug = item.pop("demo_slug")
+    item["is_demo"] = bool(slug)
     author_id = item.pop("author_id")
     item["author"] = item.pop("author__display_name") or gettext("Житель №%(id)s") % {"id": author_id}
     if item["territory__name"]:
         item["territory__name"] = gettext(item["territory__name"])
     item["author_url"] = reverse("accounts:public_profile", args=[author_id])
     category = item.pop("category__name")
+    item["kind_label"] = Initiative.Kind(item["kind"]).label if item["kind"] else ""
     item["category"] = gettext(category) if category else gettext("Без категории")
     item["cover"] = ""
     if item["cover_id"]:
@@ -123,4 +125,6 @@ def personal_rows(items):
 
 
 def spotlight_round():
-    return open_rounds().order_by("ends_at").values("id", "ballot__question", "ends_at").first()
+    return open_rounds().exclude(ballot__kind=Ballot.Kind.LOCAL).order_by(
+        "ends_at",
+    ).values("id", "ballot__question", "ends_at").first()

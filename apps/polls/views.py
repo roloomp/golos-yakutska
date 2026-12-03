@@ -17,11 +17,11 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.catalog.filters import TerritoryFilter
 from config.errors import error_response
 
+from . import contests, services
 from . import rounds as round_service
-from . import services
 from . import votes as vote_service
 from .forms import DraftForm, RulesForm, VoteForm
-from .models import VotingRound
+from .models import Ballot, VotingRound
 from .presentation import results_context, round_context, with_participant_counts, with_round_activity
 
 State = VotingRound.State
@@ -31,7 +31,7 @@ RULES_CONFLICT = _("Правила этого тура уже нельзя из�
 @never_cache
 @require_GET
 def index(request):
-    rounds = services.public_rounds().order_by("-starts_at", "-pk")
+    rounds = services.public_rounds().exclude(ballot__kind=Ballot.Kind.LOCAL).order_by("-starts_at", "-pk")
     form = TerritoryFilter(request)
     rounds = form.apply(rounds, "ballot__initiative__").values(
         "id", "ballot__question", "ballot__initiative__territory__name", "ends_at",
@@ -46,11 +46,18 @@ def index(request):
 def _detail(request, pk, *, code=None):
     rounds = with_round_activity(services.public_rounds(), request.user).select_related("ballot__initiative", "review")
     round_ = get_object_or_404(rounds, pk=pk)
+    contest_id = None
+    if round_.ballot.kind == Ballot.Kind.CONTEST:
+        contest_id = round_.ballot.contest.pk
+        if round_.state != State.RESULTS_PUBLISHED and round_.ends_at <= timezone.now():
+            contests.settle(contest_id)
+            round_ = get_object_or_404(rounds, pk=pk)
     initiative = round_.ballot.initiative
     return render(request, "polls/detail.html", {
         "round": round_context(round_, request.user),
-        "initiative_title": initiative.title,
-        "initiative_description": initiative.description,
+        "initiative_title": initiative.title if initiative else round_.ballot.question,
+        "initiative_description": initiative.description if initiative else "",
+        "contest_id": contest_id,
         "vote_code": code,
         "vote_error": vote_service.VOTE_ERRORS[code][1] if code else "",
     }, status=vote_service.VOTE_ERRORS[code][0] if code else 200)
@@ -65,7 +72,9 @@ def detail(request, pk):
 @never_cache
 @require_GET
 def status(request, pk):
-    rounds = services.public_rounds().only("state", "starts_at", "ends_at")
+    rounds = services.public_rounds().select_related("ballot").only(
+        "state", "starts_at", "ends_at", "ballot__kind", "ballot__initiative_id",
+    )
     round_ = get_object_or_404(vote_service.with_participation(rounds, request.user), pk=pk)
     return JsonResponse(vote_service.participation(round_, request.user))
 
@@ -73,7 +82,12 @@ def status(request, pk):
 @never_cache
 @require_GET
 def results(request, pk):
-    round_ = get_object_or_404(with_participant_counts(services.public_rounds()), pk=pk)
+    rounds = with_participant_counts(services.public_rounds()).select_related("ballot")
+    round_ = get_object_or_404(rounds, pk=pk)
+    if round_.ballot.kind == Ballot.Kind.CONTEST and round_.state != State.RESULTS_PUBLISHED:
+        if round_.ends_at <= timezone.now():
+            contests.settle(round_.ballot.contest.pk)
+            round_ = get_object_or_404(rounds, pk=pk)
     return render(request, "polls/_live_results.html", {"round": results_context(round_)})
 
 
@@ -84,13 +98,13 @@ def vote(request, pk):
     rounds = services.public_rounds().select_related("ballot").only("ballot__initiative_id")
     round_ = get_object_or_404(rounds, pk=pk)
     return_url = reverse("polls:detail", args=[pk])
-    if request.POST.get("return_to") == "initiative":
+    if request.POST.get("return_to") == "initiative" and round_.ballot.initiative_id is not None:
         return_url = reverse("catalog:detail", args=[round_.ballot.initiative_id]) + f"#round-{pk}"
     if not request.user.is_authenticated:
         return redirect_to_login(return_url)
     if not settings.POLLS_WRITE_ENABLED:
         raise PermissionDenied
-    form = VoteForm(request.POST, options=round_.options.all())
+    form = VoteForm(request.POST, options=round_.options.select_related("candidate"))
     code = vote_service.cast_vote(
         round_id=pk,
         account_id=request.user.pk,
@@ -124,9 +138,9 @@ def organize(request):
     if request.method == "POST" and form.is_valid():
         round_ = round_service.create_draft(organizer=request.user, **form.cleaned_data)
         return redirect("polls:manage", pk=round_.pk)
-    rounds = VotingRound.objects.filter(ballot__organizer=request.user).order_by("-pk").values_list(
-        "pk", "ballot__question",
-    )
+    rounds = VotingRound.objects.filter(
+        ballot__organizer=request.user, ballot__kind=Ballot.Kind.LEGACY,
+    ).order_by("-pk").values_list("pk", "ballot__question")
     return render(request, "polls/organize.html", {
         "form": form,
         "rounds": [{"id": pk, "question": question} for pk, question in rounds],
@@ -139,7 +153,7 @@ def organize(request):
 @require_http_methods(["GET", "POST"])
 def manage(request, pk):
     round_ = get_object_or_404(VotingRound.objects.select_related("ballot"), pk=pk)
-    if not services.owns_ballot(round_, request.user):
+    if not services.owns_ballot(round_, request.user) or round_.ballot.kind != Ballot.Kind.LEGACY:
         raise PermissionDenied
     state = round_.state
     summary = None

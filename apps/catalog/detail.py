@@ -11,6 +11,7 @@ from apps.surveys.models import Survey
 
 from . import services
 from .comments import comment_page
+from .duplicates import nearby_local, similar_initiatives
 from .feed import DEMO_PHOTOS, catalog_query
 from .forms import ModerationForm, NewCommentForm
 from .models import Favorite, Initiative
@@ -91,11 +92,21 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         map_url = "https://yandex.ru/maps/?" + urlencode({"ll": coordinates, "pt": coordinates, "z": 16})
     elif initiative.address:
         map_url = "https://yandex.ru/maps/?" + urlencode({"text": f"Якутск, {initiative.address}"})
+    merge_candidates = ()
+    if moderator and published and initiative.kind == Initiative.Kind.LOCAL and not initiative.merged_into_id:
+        suggested = {match.pk for match in similar_initiatives(initiative)}
+        nearby = nearby_local(initiative).order_by("title").values("id", "title", "address")
+        merge_candidates = sorted(nearby, key=lambda item: item["id"] not in suggested)
+    contest_entries = ()
+    if initiative.kind == Initiative.Kind.CONTEST and published:
+        entries = initiative.contest_entries.select_related("cycle__ballot").order_by("-pk")
+        contest_entries = entries if owner or moderator else entries.filter(admitted=True)
     return {
         "id": initiative.pk, "title": initiative.title, "description": initiative.description,
         "address": initiative.address, "solution": initiative.solution, "author": initiative.author.public_name,
         "author_url": reverse("accounts:public_profile", args=[initiative.author_id]) if published else "",
         "created": initiative.created_at, "photos": photos.values_list("pk", flat=True),
+        "is_demo": bool(initiative.demo_slug),
         "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug), "concept": initiative.demo_slug == "lermontova",
         "comments": comments, "comment_form": comment_form or NewCommentForm(),
         "discussion_query": query,
@@ -103,6 +114,14 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         "discussion_url": discussion_url(initiative.pk, query),
         "can_comment": services.can_write(request.user), "write_enabled": settings.CATALOG_WRITE_ENABLED,
         "category": initiative.category.name if initiative.category_id else "", "citywide": initiative.citywide,
+        "initiative_kind": initiative.get_kind_display() if initiative.kind else "",
+        "merged_into": initiative.merged_into_id,
+        "can_classify": moderator and published and not initiative.kind,
+        "kind_choices": Initiative.Kind.choices,
+        "merge_candidates": merge_candidates,
+        "contest_entries": contest_entries,
+        "can_apply_to_contest": owner and published and initiative.kind == Initiative.Kind.CONTEST
+        and services.can_write(request.user),
         "territory": initiative.territory.name if initiative.territory_id else "",
         "latitude": initiative.latitude, "longitude": initiative.longitude,
         "map_point": map_point, "map_url": map_url, "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
@@ -113,7 +132,9 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         "can_edit": owner and services.can_write(request.user) and initiative.status in services.EDITABLE,
         "can_view_corrections": published and (owner or moderator),
         "moderation_form": (
-            moderation_form or ModerationForm(initial={"submission_id": initiative.submission_id})
+            moderation_form or ModerationForm(initial={
+                "submission_id": initiative.submission_id, "kind": initiative.kind,
+            })
             if can_review else None
         ),
         "moderator_view": moderator,
@@ -129,5 +150,6 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
 def detail_items():
     return Initiative.objects.select_related("author", "territory", "category").only(
         "author__display_name", "territory__name", "category__name", "title", "description",
-        "address", "solution", "created_at", "demo_slug", "citywide", "latitude", "longitude", "status",
+        "address", "solution", "created_at", "demo_slug", "citywide", "latitude", "longitude", "status", "kind",
+        "merged_into_id",
     )

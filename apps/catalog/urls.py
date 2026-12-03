@@ -28,6 +28,8 @@ urlpatterns = [
     path("<int:pk>/submit/", authoring.submit, name="submit"),
     path("<int:pk>/submit/preview/", authoring.submission_preview, name="submission_preview"),
     path("<int:pk>/moderate/", moderation.moderate, name="moderate"),
+    path("<int:pk>/classify/", moderation.classify, name="classify"),
+    path("<int:pk>/merge/", moderation.merge, name="merge"),
     path("<int:pk>/corrections/", corrections.history, name="corrections"),
     path("<int:pk>/corrections/<int:correction_id>/", corrections.review, name="correction_review"),
 ]

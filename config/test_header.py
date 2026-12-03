@@ -7,9 +7,14 @@ class HeaderTests(SimpleTestCase):
         response = self.client.get(reverse("guide"))
         self.assertEqual(response.status_code, 200)
         header = response.content.decode().split('<header class="masthead">', 1)[1].split("</header>", 1)[0]
-        controls = ("wordmark", "site-search", "account-link", "menu-toggle", "language-switcher", "display-size")
+        controls = ("wordmark", "account-link", "menu-toggle", "language-switcher", "display-size")
         positions = [header.index(f'class="{control}"') for control in controls]
         self.assertEqual(positions, sorted(positions))
+
+    def test_header_has_no_search(self):
+        response = self.client.get(reverse("guide"))
+        header = response.content.decode().split('<header class="masthead">', 1)[1].split("</header>", 1)[0]
+        self.assertNotIn('role="search"', header)
 
     def test_low_vision_button_is_off_by_default_and_mode_script_loads_before_body(self):
         html = self.client.get(reverse("guide")).content.decode()

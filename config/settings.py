@@ -234,6 +234,7 @@ if PASSWORD_RESET_ORIGIN:
 if PASSWORD_RESET_TIMEOUT <= 0:
     raise ImproperlyConfigured("DJANGO_PASSWORD_RESET_TIMEOUT должен быть больше нуля.")
 
+EMAIL_BACKEND = env("DJANGO_EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = env("DJANGO_EMAIL_HOST", "localhost")
 EMAIL_PORT = int(env("DJANGO_EMAIL_PORT", "25"))
 EMAIL_HOST_USER = env("DJANGO_EMAIL_HOST_USER", "")

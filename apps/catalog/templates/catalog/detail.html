@@ -8,7 +8,10 @@
   {% if moderator_view %}<p><a href="{% url 'catalog:queue' %}">{% translate "Очередь модерации" %}</a></p>{% endif %}
   <article class="initiative-detail" data-state="{{ state }}">
     <h1>{{ title }}</h1>
+    {% if is_demo %}<p class="field__help">{% translate "Демонстрационный пример" %}</p>{% endif %}
     <div class="detail-labels"><span class="state-chip">{{ state_label }}</span><span class="category">{% if category %}{% translate category %}{% else %}{% translate "Без категории" %}{% endif %}</span></div>
+    {% if initiative_kind %}<p>{{ initiative_kind }}</p>{% endif %}
+    {% if merged_into %}<p>{% translate "Эта заявка объединена с другой инициативой." %} <a href="{% url 'catalog:detail' merged_into %}">{% translate "Открыть общую инициативу" %}</a></p>{% endif %}
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:_("Якутск") }}{% if territory %} · {% translate territory %}{% endif %}</p>
     <div class="initiative-overview{% if demo_photo or photos %} initiative-overview--illustrated{% endif %}">
     {% if demo_photo or photos %}
@@ -79,12 +82,42 @@
         {{ moderation_form.submission_id.errors }}
         {{ moderation_form.submission_id }}
         {{ moderation_form.non_field_errors }}
+        {{ moderation_form.kind.as_field_group }}
         {{ moderation_form.reason.as_field_group }}
         <p class="moderation-actions">
           <button type="submit" name="action" value="publish">{% translate "Опубликовать" %}</button>
           <button class="button--secondary" type="submit" name="action" value="return">{% translate "Вернуть на доработку" %}</button>
         </p>
       </form>
+    {% endif %}
+    {% if can_classify %}
+      <form method="post" action="{% url 'catalog:classify' id %}" class="catalog-form">
+        {% csrf_token %}
+        <label for="classify-kind">{% translate "Назначить тип инициативы" %}</label>
+        <select id="classify-kind" name="kind" required>
+          <option value="">{% translate "Выберите тип" %}</option>
+          {% for value, label in kind_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit">{% translate "Сохранить тип" %}</button>
+      </form>
+    {% endif %}
+    {% if merge_candidates %}
+      <form method="post" action="{% url 'catalog:merge' id %}" class="catalog-form">
+        {% csrf_token %}
+        <label for="merge-target">{% translate "Объединить с локальной инициативой рядом" %}</label>
+        <select id="merge-target" name="target" required>
+          <option value="">{% translate "Выберите инициативу" %}</option>
+          {% for item in merge_candidates %}<option value="{{ item.id }}">{{ item.title }}{% if item.address %} · {{ item.address }}{% endif %}</option>{% endfor %}
+        </select>
+        <button type="submit">{% translate "Объединить" %}</button>
+      </form>
+    {% endif %}
+    {% if contest_entries %}
+      <h2>{% translate "Участие в конкурсах" %}</h2>
+      <ul>{% for entry in contest_entries %}<li><a href="{% url 'polls:contest' entry.cycle_id %}">{{ entry.cycle.ballot.question }}</a></li>{% endfor %}</ul>
+    {% endif %}
+    {% if initiative_kind and can_apply_to_contest %}
+      <p><a href="{% url 'polls:contests' %}">{% translate "Выбрать конкурс" %}</a></p>
     {% endif %}
     {% if events %}
       <h2>{% if moderator_view %}{% translate "История модерации" %}{% else %}{% translate "История статусов" %}{% endif %}</h2>

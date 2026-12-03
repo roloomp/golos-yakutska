@@ -6,23 +6,31 @@
 {% if not request.GET %}
   <section class="hero">
     <h1>{% translate "Голос Якутии" %}</h1>
-    <p>{% translate "Ваш голос помогает менять город" %}</p>
     <img class="hero-panorama" src="{% static 'brand/yakutsk-banner.webp' %}" width="998" height="387" alt="{% translate 'Панорама Якутска' %}">
-    <p>{% translate "Предлагайте идеи, обсуждайте инициативы и участвуйте в благоустройстве Якутска." %}</p>
+    <p class="hero-intro">{% translate "Расскажите, что можно улучшить во дворе, районе или во всём Якутске." %}</p>
     {% if write_enabled %}<a class="button hero-button" href="{% url 'catalog:create' %}">{% include "icon.html" with name="plus" %} {% translate "Предложить инициативу" %}</a>
     {% else %}<a class="button hero-button" href="{% url 'guide' %}">{% translate "Как предложить инициативу" %}</a>{% endif %}
-    <a class="button button--secondary catalog-link" href="?territory=">{% translate "Все инициативы" %}</a>
   </section>
 {% else %}
   <div class="catalog-heading">
     <h1>{% translate "Каталог инициатив" %}</h1>
-    {% if write_enabled %}<a class="button" href="{% url 'catalog:create' %}">{% translate "Предложить инициативу" %}</a>{% endif %}
+    {% if write_enabled %}{% include "catalog/_proposal_links.html" %}{% endif %}
   </div>
 {% endif %}
 <div class="feed-layout">
   <section class="feed">
     <div class="feed-heading">
       <div class="section-title"><h2>{% translate "Актуальные инициативы" %}</h2><span class="count">{{ page.paginator.count }}</span></div>
+      <form class="catalog-search" action="{% url 'catalog:index' %}" method="get" role="search">
+        <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
+        <input id="id_q" type="search" name="q" value="{{ form.q.value|default:'' }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
+        {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
+        {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
+        {% if request.GET.kind %}<input type="hidden" name="kind" value="{{ request.GET.kind }}">{% endif %}
+        {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+        {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
+        <button type="submit" aria-label="{% translate 'Найти' %}">{% include "icon.html" with name="search" %}</button>
+      </form>
       <details class="district-panel">
         <summary>{% include "icon.html" with name="layers" %} {% translate "Фильтры каталога" %}</summary>
         <div class="district-form">
@@ -31,6 +39,7 @@
             {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
             <div class="filter-controls">
               {{ form.territory.label_tag }}{{ form.territory }}
+              {{ form.kind.label_tag }}{{ form.kind }}
               {{ form.voting.label_tag }}{{ form.voting }}
               {{ form.sort.label_tag }}{{ form.sort }}
             </div>
@@ -42,7 +51,7 @@
     </div>
     {% if request.GET %}{% include "catalog/_categories.html" %}{% endif %}
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
-    {% if form.q.value or form.territory.value or form.topic.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}{% blocktranslate with query=form.q.value %}Поиск «{{ query }}»{% endblocktranslate %} · {% endif %}<a href="?territory=">{% translate "Сбросить фильтры" %}</a></p>{% endif %}
+    {% if form.q.value or form.territory.value or form.topic.value or form.kind.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}{% blocktranslate with query=form.q.value %}Поиск «{{ query }}»{% endblocktranslate %} · {% endif %}<a href="?territory=">{% translate "Сбросить фильтры" %}</a></p>{% endif %}
     <div class="cards{% if not request.GET %} home-cards{% endif %}">
     {% for item in page %}
       {% url 'catalog:detail' item.id as target %}
@@ -51,8 +60,9 @@
           {% if item.cover %}<img src="{{ item.cover }}" alt="" {% if forloop.counter > 2 %}loading="lazy"{% endif %}>{% else %}{% include "icon.html" with name="city" %}{% endif %}
         </a>
         <div class="card-copy">
-          <div class="card-status">{% if item.voting %}<span class="status voting">{% translate "Идёт голосование" %}</span>{% endif %}<div class="category">{{ item.category }}</div></div>
+          <div class="card-status">{% if item.kind_label %}<span class="category">{{ item.kind_label }}</span>{% endif %}{% if item.voting %}<span class="status voting">{% if item.kind == "local" %}{% translate "Сбор поддержки" %}{% else %}{% translate "Идёт голосование" %}{% endif %}</span>{% endif %}<div class="category">{{ item.category }}</div></div>
           <h3><a href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}">{{ item.title }}</a></h3>
+          {% if item.is_demo %}<small>{% translate "Демонстрационный пример" %}</small>{% endif %}
           <div class="location">{% include "icon.html" with name="pin" %} {{ item.address|default:item.territory__name|default:_("Якутск") }}</div>
           <p>{{ item.description|truncatechars:145 }}</p>
           <div class="byline"><span class="avatar tone-{{ forloop.counter0|divisibleby:2|yesno:'blue,sand' }}">{{ item.author|slice:":1" }}</span><div><a href="{{ item.author_url }}">{{ item.author }}</a>{% if item.catalog_date %}<small><time datetime="{{ item.catalog_date|date:'c' }}">{{ item.catalog_date|date:"j E Y" }}</time></small>{% endif %}</div></div>

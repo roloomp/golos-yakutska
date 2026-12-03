@@ -127,12 +127,13 @@ button:disabled {opacity: .6; cursor: not-allowed}
 [aria-busy=true] {cursor: progress}
 .masthead :is(.display-size, .menu-toggle):hover {background: #414fa0; border-color: transparent}
 
-.hero p {margin: 0; max-width: 70ch}
+.hero-intro {margin: .75rem 0 0; max-width: 60ch; line-height: 1.5}
 .hero-panorama {
   display: block; width: 100%; height: auto; margin: var(--space) 0 8px; border-radius: var(--radius);
 }
 .hero-button {display: flex; width: 100%; margin-top: var(--space)}
-.catalog-link {display: none}
+.initiative-proposal-actions {display: flex; flex-wrap: wrap; gap: 8px}
+.initiative-proposal-actions .button {flex: 1 1 14rem; justify-content: center; text-align: center}
 .catalog-heading {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px}
 .catalog-heading h1 {margin: 0}
 .feed-layout {margin-top: 32px}
@@ -270,6 +271,11 @@ button:disabled {opacity: .6; cursor: not-allowed}
 .idea-form .citywide-label input {flex: none; margin: 0}
 .idea-form .citywide-help {margin-inline-start: 1.75rem; line-height: 1.45}
 .form-field fieldset {min-width: 0; margin: 0}
+.initiative-kind-field fieldset {padding: .65rem .85rem; border: 1px solid var(--line); border-radius: var(--radius)}
+.initiative-kind-field legend {font-weight: 600}
+.initiative-kind-field .helptext {margin-bottom: .3rem}
+.idea-form .initiative-kind-field label {display: flex; align-items: center; min-height: 44px; gap: .55rem; margin: 0}
+.idea-form .initiative-kind-field input[type=radio] {flex: none; width: 1.15rem; min-height: 1.15rem; margin: 0}
 .photo-upload {
   display: grid; justify-items: center; gap: 9px; padding: clamp(15px, 3vw, 25px); margin-top: 4px;
   border-radius: var(--radius); background: var(--surface);
@@ -342,7 +348,6 @@ section[data-round-id] dl {border-inline-start-color: var(--accent)}
   .site-main {padding-block: 23px 42px}
   body::before {top: 90px; opacity: .4}
   body::after {opacity: .4}
-  .catalog-link {display: flex; width: 100%; margin-top: 8px}
   .feed-layout {margin-top: 22px}
   .initiative-overview--illustrated {grid-template-columns: 1fr; gap: 14px}
   .auth-layout {grid-template-columns: 1fr}
@@ -409,25 +414,22 @@ section[data-round-id] dl {border-inline-start-color: var(--accent)}
   .mascot-tip-bubble {padding: 12px 14px 12px 42px}
 }
 
-/* Поиск в шапке */
-.header-search {flex: none}
-.header-search summary {
-  display: grid; place-items: center; min-width: var(--control-min); min-height: var(--control-min);
-  border-radius: var(--radius); cursor: pointer; list-style: none;
+/* Поиск в каталоге, рядом с фильтрами */
+.catalog-search {
+  flex: 1 1 240px; max-width: 360px; margin-inline-start: auto;
+  display: flex; align-items: center; gap: 6px;
 }
-.header-search summary:hover, .header-search[open] summary {background: #414fa0}
-.header-search summary::-webkit-details-marker {display: none}
-.site-search {
-  position: absolute; inset: 100% 0 auto auto; z-index: 5; width: min(100%, 440px);
-  display: flex; align-items: center; gap: 8px; padding: 8px;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text);
+.feed-heading .catalog-search + .district-panel {margin-inline-start: 0}
+.catalog-search input[type=search] {
+  flex: 1; min-width: 0; min-height: 44px; padding: 4px 10px; font: inherit; font-size: .9rem;
+  border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: white;
 }
-.site-search input[type=search] {
-  flex: 1; min-width: 0; min-height: var(--control-min); padding-inline: 10px; font: inherit;
-  border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--bg);
+.catalog-search input::placeholder {color: var(--muted)}
+.catalog-search button {
+  display: grid; place-items: center; flex: none; min-width: 44px; min-height: 44px; padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius); color: var(--accent); background: white; cursor: pointer;
 }
-.site-search input::placeholder {color: var(--muted)}
-.site-search button {flex: none; padding: 0}
+.catalog-search button:hover {background: var(--surface)}
 
 /* Режим для слабовидящих. Класс low-vision ставится на <html> кнопкой в шапке (static/display-mode.js, navigation.js). */
 html.low-vision {
@@ -450,7 +452,6 @@ html.low-vision *, html.low-vision *::before, html.low-vision *::after {
 
 html.low-vision :focus-visible {outline: 4px solid var(--focus); outline-offset: 3px}
 html.low-vision :is(.masthead, .site-footer) :focus-visible {outline-color: #ffd58a}
-.masthead .site-search :focus-visible {outline-color: var(--focus)}
 html.low-vision :is(.card-photo, .detail-gallery a):focus-visible {outline-offset: -4px}
 
 html.low-vision :is(.site-main, .site-footer-inner) a:not(.button),
@@ -459,7 +460,7 @@ html.low-vision :is(.tabs, .chips, .card-footer) a {
 }
 
 html.low-vision :is(.button, button, .tabs a, .chips a, .card-footer a, .pagination a, .back, .discussion-jump,
-  .district-panel summary, .count-rules summary, .vote-picker > summary, .language-switcher > *,
+  .district-panel summary, .catalog-search button, .count-rules summary, .vote-picker > summary, .language-switcher > *,
   .account-link, .display-size, .menu-toggle) {min-height: 56px}
 html.low-vision :is(.account-link, .display-size, .menu-toggle) {min-width: 56px}
 html.low-vision :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea) {

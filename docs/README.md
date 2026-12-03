@@ -32,7 +32,6 @@
 - [development/instruction.md](development/instruction.md): запуск в WSL2, включая удалённый стенд с регистрацией и записью
 - [development/conventions.md](development/conventions.md): правила кода и документации
 - [development/testing.md](development/testing.md): проверки и тесты
-- [development/checkpoint.md](development/checkpoint.md): что проверено и как показывать
 
 ## Остальное
 

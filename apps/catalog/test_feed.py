@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.polls import rounds as polls
-from apps.polls.models import Vote, VotingRound
+from apps.polls.models import Ballot, ContestCycle, ContestWinner, Vote, VotingRound
 from apps.testing import CatalogCase, CheckpointCase, CityCase
 
 from .models import Comment, Initiative, Territory
@@ -20,11 +20,14 @@ Status = Initiative.Status
 
 
 class CatalogFeedTemplateTests(SimpleTestCase):
-    def test_home_shows_panorama_and_proposal_button(self):
+    def test_home_shows_panorama_and_one_proposal_button(self):
         request = RequestFactory().get(reverse("catalog:index"))
         html = render_to_string("catalog/index.html", {"write_enabled": True}, request=request)
 
-        self.assertIn(f'class="button hero-button" href="{reverse("catalog:create")}"', html)
+        hero = html.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(hero.count('class="button'), 1)
+        self.assertIn(f'href="{reverse("catalog:create")}"', hero)
+        self.assertIn("Расскажите, что можно улучшить во дворе, районе или во всём Якутске.", hero)
         self.assertIn("brand/yakutsk-banner.webp", html)
         self.assertIn('class="cards home-cards"', html)
 
@@ -36,8 +39,11 @@ class CatalogFeedTemplateTests(SimpleTestCase):
 
         self.assertIn("Каталог инициатив", html)
         self.assertNotIn("brand/yakutsk-banner.webp", html)
-        self.assertIn(f'class="button" href="{reverse("catalog:create")}"', html)
-        self.assertIn('<details class="header-search">', html)
+        create = reverse("catalog:create")
+        self.assertIn(f'href="{create}?kind=local"', html)
+        self.assertIn(f'href="{create}?kind=contest"', html)
+        self.assertIn('class="catalog-search"', html)
+        self.assertNotIn("header-search", html)
         self.assertIn('name="q" value="фонари"', html)
         self.assertIn('name="topic" value="light"', html)
         self.assertIn('name="sort" value="oldest"', html)
@@ -372,6 +378,34 @@ class CheckpointFeedTests(CheckpointCase):
 
 
 class CityFeedTests(CityCase):
+    def test_expanded_demo_creates_both_types_and_a_repeatable_contest(self):
+        call_command("seed_city_demo", stdout=StringIO())
+        for _ in range(2):
+            call_command("seed_city_demo", expanded=True, stdout=StringIO())
+        demo = Initiative.objects.filter(demo_slug__startswith="direction-")
+        self.assertEqual(demo.filter(kind=Initiative.Kind.LOCAL).count(), 12)
+        self.assertEqual(demo.filter(kind=Initiative.Kind.CONTEST).count(), 10)
+        self.assertEqual(VotingRound.objects.filter(ballot__kind=Ballot.Kind.LOCAL).count(), 12)
+        cycle = ContestCycle.objects.get(finished_at__isnull=True)
+        self.assertEqual(cycle.qualifying_round.options.count(), 10)
+        self.assertEqual(cycle.finalist_limit, 5)
+        self.assertEqual(cycle.entries.filter(admitted=True).count(), 10)
+        winners = ContestWinner.objects.select_related("cycle__final_round", "entry")
+        self.assertEqual(winners.count(), 4)
+        self.assertEqual(set(winners.values_list("status", flat=True)), set(ContestWinner.Status.values))
+        winners_page = self.client.get(reverse("polls:winners"))
+        for winner in winners:
+            final = winner.cycle.final_round
+            winning_option = final.options.get(candidate=winner.entry)
+            self.assertEqual(final.published_counts[str(winning_option.pk)], winner.votes)
+            self.assertContains(winners_page, winner.entry.title)
+            self.assertContains(winners_page, winner.get_status_display())
+        self.assertFalse(Vote.objects.exists())
+        local = demo.filter(kind=Initiative.Kind.LOCAL).first()
+        response = self.client.get(reverse("catalog:detail", args=[local.pk]))
+        self.assertContains(response, "Демонстрационный пример")
+        self.assertContains(response, "Поддержка локальной инициативы")
+
     def test_repeatable_demo_and_vote_count(self):
         for _ in range(2):
             call_command("seed_city_demo", stdout=StringIO())

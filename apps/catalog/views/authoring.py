@@ -56,7 +56,11 @@ def geocode(request):
 def create(request):
     if not services.can_write(request.user):
         raise PermissionDenied
-    form = InitiativeForm(request.POST, request.FILES) if request.method == "POST" else InitiativeForm()
+    if request.method == "POST":
+        form = InitiativeForm(request.POST, request.FILES)
+    else:
+        kind = request.GET.get("kind")
+        form = InitiativeForm(initial={"kind": kind} if kind in Initiative.Kind.values else None)
     if request.method == "POST" and form.is_valid():
         initiative = form.save(commit=False)
         initiative.author = request.user

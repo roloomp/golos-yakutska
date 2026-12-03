@@ -31,12 +31,14 @@ def statistics(request):
 @require_GET
 def index(request):
     form = CatalogFilter(request)
-    published = Initiative.objects.filter(status=Status.PUBLISHED)
+    published = Initiative.objects.filter(status=Status.PUBLISHED, merged_into__isnull=True)
     items = form.apply(published)
     if form.is_valid():
         items = search_initiatives(items, form.cleaned_data["q"])
         if category := form.cleaned_data["topic"]:
             items = items.filter(category=category)
+        if kind := form.cleaned_data["kind"]:
+            items = items.filter(kind=kind)
     else:
         items = items.none()
     params = catalog_query(request)

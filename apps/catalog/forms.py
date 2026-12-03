@@ -4,7 +4,7 @@ from django import forms
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from config.form_fields import SafeDateTimeField
+from config.form_fields import SafeDateTimeField, SingleChoiceRadio
 
 from .models import CommentReport, Initiative
 from .photos import MAX_PHOTOS, PhotoField
@@ -35,13 +35,17 @@ class InitiativeForm(forms.ModelForm):
     class Meta:
         model = Initiative
         fields = (
-            "title", "category", "territory", "address", "latitude", "longitude",
+            "kind", "title", "category", "territory", "address", "latitude", "longitude",
             "description", "solution", "citywide",
         )
         labels = {
             "territory": _("Округ или населённый пункт"),
         }
         help_texts = {
+            "kind": _(
+                "Локальная — повседневная задача, например убрать наледь у остановки. "
+                "Масштабная — проект для конкурса, например обустроить общественное пространство."
+            ),
             "citywide": _(
                 "Отметьте, если предложение касается всего Якутска, например сети велодорожек. "
                 "На карте укажите место, связанное с предложением."
@@ -49,10 +53,18 @@ class InitiativeForm(forms.ModelForm):
         }
         widgets = {
             "address": forms.TextInput(attrs={"placeholder": _("Улица, дом или ориентир")}),
+            "kind": SingleChoiceRadio,
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        kind = self.fields["kind"]
+        kind.required = not self.instance.pk or bool(self.instance.kind)
+        choices = [
+            (Initiative.Kind.LOCAL, _("Локальная инициатива")),
+            (Initiative.Kind.CONTEST, _("Масштабная инициатива (конкурсная)")),
+        ]
+        kind.choices = choices if kind.required else [("", _("Тип пока не выбран")), *choices]
         self.fields["territory"].required = True
         self.fields["territory"].empty_label = gettext("Выберите округ или населённый пункт")
         self.fields["category"].empty_label = gettext("Выберите категорию")
@@ -137,6 +149,7 @@ class ReviewCommentReportForm(forms.Form):
 
 
 class ModerationForm(forms.Form):
+    kind = forms.ChoiceField(label=_("Тип инициативы"), choices=Initiative.Kind.choices, required=False)
     action = forms.ChoiceField(
         widget=forms.HiddenInput,
         choices=(("publish", _("Опубликовать")), ("return", _("Вернуть на доработку"))),

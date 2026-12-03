@@ -14,6 +14,7 @@ urlpatterns = [
     path("profile/data-export/", views.data_export, name="data_export"),
     path("profile/password/", views.password_change, name="password_change"),
     path("profile/recovery-code/", views.recovery_code, name="recovery_code"),
+    path("profile/recovery-email/", views.recovery_email, name="recovery_email"),
     path("password/recover/", views.password_recover, name="password_recover"),
     path("password/reset/", password_reset.ResetRequestView.as_view(), name="password_reset"),
     path("password/reset/sent/", password_reset.ResetDoneView.as_view(), name="password_reset_done"),

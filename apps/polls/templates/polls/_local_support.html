@@ -1,0 +1,21 @@
+{% load i18n %}
+<section id="round-{{ round.round_id }}" class="story-section" aria-labelledby="local-support-{{ round.round_id }}">
+  <h2 id="local-support-{{ round.round_id }}">{% translate "Поддержка локальной инициативы" %}</h2>
+  <p>{% blocktranslate with count=round.participants %}Поддержали: {{ count }}{% endblocktranslate %}</p>
+  {% if vote_error %}<p role="alert">{{ vote_error }}</p>{% endif %}
+  {% if round.participation.hasVoted %}
+    <p>{% translate "Вы поддержали эту инициативу." %}</p>
+  {% elif round.participation.canVote %}
+    <form method="post" action="{% url 'polls:vote' round.round_id %}">
+      {% csrf_token %}
+      <input type="hidden" name="return_to" value="initiative">
+      <button type="submit" name="option" value="{{ round.support_option }}">{% translate "Поддержать" %}</button>
+    </form>
+  {% elif round.write_enabled %}
+    {% if round.authenticated %}
+    <a href="{% url 'accounts:profile' %}?next={{ round.detail_url|urlencode }}">{% translate "Подключите Госуслуги в профиле, чтобы голосовать" %}</a>
+    {% else %}
+    <a href="{% url 'accounts:login' %}?next={{ round.detail_url|urlencode }}">{% translate "Войти, чтобы поддержать" %}</a>
+    {% endif %}
+  {% endif %}
+</section>

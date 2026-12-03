@@ -66,6 +66,7 @@ class AuditTests(TestCase):
         self.client.force_login(author)
         fields = {
             "title": "Скрытый заголовок", "description": "Скрытое описание", "solution": "Скрытое решение",
+            "kind": Initiative.Kind.CONTEST,
             "category": Category.objects.get(slug="light").pk, "address": "Скрытый адрес",
             "territory": "gubinsky", "latitude": 62, "longitude": 129, "action": "submit",
         }
