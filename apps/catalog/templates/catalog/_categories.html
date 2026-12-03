@@ -1,0 +1,5 @@
+{% load i18n %}
+<nav class="chips" aria-label="{% translate 'Категории инициатив' %}">
+  <a {% if not form.topic.value %}aria-current="true"{% endif %} href="{% querystring topic=None page=None %}">{% include "icon.html" with name="grid" %} {% translate "Все" context "Категории инициатив" %}</a>
+  {% for slug, name in categories %}<a {% if form.topic.value == slug %}aria-current="true"{% endif %} href="{% querystring topic=slug page=None %}">{% translate name %}</a>{% endfor %}
+</nav>

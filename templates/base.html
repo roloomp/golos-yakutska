@@ -6,23 +6,59 @@
   <title>{% block title %}Голос горожанина · Якутск{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/city.css' %}">
+<<<<<<< Updated upstream
+=======
+  <script src="{% static 'display-mode.js' %}"></script>
+  {% block extra_head %}{% endblock %}
+>>>>>>> Stashed changes
 </head>
 <body>
   <a class="skip" href="#content">Перейти к содержанию</a>
   {% include "icons.html" %}
   <header class="masthead">
     <div class="wrap mast-inner">
+<<<<<<< Updated upstream
       <a class="wordmark" href="{% url 'catalog:index' %}"><svg aria-hidden="true"><use href="#i-city"></use></svg><span>Голос горожанина<small>Якутск</small></span></a>
       <form class="head-search" action="{% url 'catalog:index' %}" method="get" role="search">
         <label class="sr" for="id_q">Поиск по инициативам</label>
         <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="Поиск по инициативам">
+=======
+      <a class="wordmark" href="{% url 'catalog:index' %}"><img src="{% static 'brand/eagle.webp' %}" width="44" height="51" alt=""><span>{% translate "Голос Якутии" %}<small>{% translate "Якутск" %}</small></span></a>
+      <details class="header-search">
+        <summary aria-label="{% translate 'Поиск по инициативам' %}">{% include "icon.html" with name="search" %}</summary>
+        <form class="site-search" action="{% url 'catalog:index' %}" method="get" role="search">
+        <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
+        <input id="id_q" type="search" name="q" value="{{ request.GET.q }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
+>>>>>>> Stashed changes
         {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
         {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
         {% if 'territory' in request.GET %}<input type="hidden" name="territory" value="{{ request.GET.territory }}">{% endif %}
+<<<<<<< Updated upstream
         <button aria-label="Найти">{% include "icon.html" with name="search" %}</button>
       </form>
       <a class="account-link" href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span>{% if user.is_authenticated %}Личный кабинет{% else %}Войти{% endif %}</span></a>
       <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Меню" hidden>{% include "icon.html" with name="menu" %}</button>
+=======
+        <button aria-label="{% translate 'Найти' %}">{% include "icon.html" with name="search" %}</button>
+        </form>
+      </details>
+      <div class="header-actions">
+        <a class="account-link" aria-labelledby="account-link-label" href="{% if user.is_authenticated %}{% url 'catalog:mine' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "icon.html" with name="user" %}<span id="account-link-label">{% if user.is_authenticated %}{% translate "Личный кабинет" %}{% else %}{% translate "Войти" %}{% endif %}</span></a>
+        <button class="menu-toggle" type="button" aria-controls="navigation header-preferences" aria-expanded="false" aria-label="{% translate 'Меню' %}" hidden>{% include "icon.html" with name="menu" %}</button>
+      </div>
+      <div class="header-preferences" id="header-preferences">
+        <nav class="language-switcher" aria-label="{% translate 'Язык интерфейса' %}">
+          {% if request.LANGUAGE_CODE == 'sah' %}
+            <a href="{% language_url 'ru' %}" lang="ru" rel="noopener"{% if request.method == 'POST' %} target="_blank" aria-describedby="language-form-note"{% endif %}>Рус</a>
+            <span aria-current="true" lang="sah">Саха</span>
+          {% else %}
+            <span aria-current="true" lang="ru">Рус</span>
+            <a href="{% language_url 'sah' %}" lang="sah" rel="noopener"{% if request.method == 'POST' %} target="_blank" aria-describedby="language-form-note"{% endif %}>Саха</a>
+          {% endif %}
+        </nav>
+        <button class="display-size" type="button" aria-label="{% translate 'версия для слабовидящих' %}" aria-pressed="false" hidden>{% include "icon.html" with name="glasses" %}<span>{% translate "версия для слабовидящих" %}</span></button>
+      </div>
+>>>>>>> Stashed changes
     </div>
   </header>
   <div class="nav-band">

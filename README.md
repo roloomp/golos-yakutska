@@ -55,4 +55,10 @@ docs/           документация
 
 ## Документация
 
+<<<<<<< Updated upstream
 Начните с [docs/README.md](docs/README.md): там порядок чтения для нового разработчика и навигация. Правила работы с git в [CONTRIBUTING.md](CONTRIBUTING.md), инструкции для ИИ-агентов в [AGENTS.md](AGENTS.md), нерешённые вопросы в [docs/open-questions.md](docs/open-questions.md).
+=======
+Начните с [docs/README.md](docs/README.md). Правила работы с git: [CONTRIBUTING.md](CONTRIBUTING.md). Для ИИ-агентов: [AGENTS.md](AGENTS.md).
+
+[Визуальная проверка интерфейса и снимки до и после](docs/ui-review/README.md)
+>>>>>>> Stashed changes

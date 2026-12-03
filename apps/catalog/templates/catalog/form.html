@@ -1,8 +1,13 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ heading }} · Голос горожанина{% endblock %}
 {% block content %}
+<<<<<<< Updated upstream
 <a class="back" href="{% url 'catalog:mine' %}">Мои инициативы</a>
 <h1>{{ heading }}</h1><p class="lead">Расскажите, что можно улучшить в вашем округе.</p>
+=======
+<a class="back" href="{% url 'catalog:mine' %}">{% translate "Мои инициативы" %}</a>
+<h1>{{ heading }}</h1><p class="lead">{% translate "Расскажите, что хочется улучшить и как это сделать." %}</p>
+>>>>>>> Stashed changes
 <form method="post" enctype="multipart/form-data" class="catalog-form idea-form" action="{% if initiative_id %}{% url 'catalog:edit' initiative_id %}{% else %}{% url 'catalog:create' %}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
   <div class="form-grid">
@@ -19,6 +24,7 @@
       </div>
     {% endfor %}
   </div>
+{% translate "Опишите, где находится проблема и что нужно изменить. Заявку можно сохранить как черновик и вернуться к ней позже." as mascot_text %}{% include "_mascot_tip.html" with text=mascot_text %}
   {% if ai_backend and ai_backend != "off" %}
     <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}">{% include "icon.html" with name="bulb" %}Помочь составить заявку</button>
     <div class="notice" id="advice-panel">

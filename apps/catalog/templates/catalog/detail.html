@@ -6,9 +6,15 @@
   <article class="initiative-detail" data-state="{{ state }}">
     <div class="detail-labels"><span class="category">{{ topic|default:"Инициатива" }}</span><span class="state-chip">{{ state_label }}</span></div>
     <h1>{{ title }}</h1>
+<<<<<<< Updated upstream
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:"Якутск" }}{% if territory %} · {{ territory }}{% endif %}</p>
     <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{{ author }}<small>{{ created|date:"j E Y" }}</small></div></div>
     {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} Обсуждение</a>{% endif %}</div>
+=======
+    <div class="detail-labels"><span class="state-chip">{{ state_label }}</span><span class="category">{% if category %}{% translate category %}{% else %}{% translate "Без категории" %}{% endif %}</span></div>
+    <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:_("Якутск") }}{% if territory %} · {% translate territory %}{% endif %}</p>
+    <div class="initiative-overview{% if demo_photo or photos %} initiative-overview--illustrated{% endif %}">
+>>>>>>> Stashed changes
     {% if demo_photo or photos %}
       <div class="detail-gallery {% if concept %}paired{% endif %}">
         {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="Городское пространство из демонстрационной инициативы"><figcaption>До · Исходное фото</figcaption></figure>{% endif %}
@@ -17,10 +23,47 @@
       </div>
       {% if concept %}<p class="field__help">Демонстрационный концепт. По вашему фото ничего не генерировалось.</p>{% endif %}
     {% endif %}
+<<<<<<< Updated upstream
     <section class="story-section"><h2>Описание проблемы</h2><p>{{ description|linebreaksbr }}</p>
     {% if solution %}<h2>Предлагаемое решение</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
     {% if citywide %}<p>Общегородская инициатива</p>{% endif %}
     {% if latitude != None %}<details><summary>Координаты объекта</summary>{{ latitude }}, {{ longitude }}</details>{% endif %}</section>
+=======
+    <section class="story-section"><h2>{% translate "Описание проблемы" %}</h2><p>{{ description|linebreaksbr }}</p>
+    {% if solution %}<h2>{% translate "Предлагаемое решение" %}</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
+    {% if citywide %}<p>{% translate "Общегородская инициатива" %}</p>{% endif %}</section>
+    </div>
+    <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{% if author_url %}<a href="{{ author_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}<small>{{ created|date:"j E Y" }}</small></div></div>
+    {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} {% translate "Обсуждение" %}</a>{% endif %}</div>
+    {% if can_favorite %}
+      <form method="post" action="{% url 'catalog:favorite' id %}{% if favorite_query %}?{{ favorite_query }}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="button--secondary" name="action" value="{{ favorite_saved|yesno:'remove,add' }}">
+          {% if favorite_saved %}{% translate "Убрать из избранного" %}{% else %}{% translate "Добавить в избранное" %}{% endif %}
+        </button>
+      </form>
+    {% endif %}
+    <section class="story-section" aria-labelledby="initiative-location-heading">
+      <h2 id="initiative-location-heading">{% translate "Место инициативы" %}</h2>
+      {% if address %}<p>{{ address }}</p>{% endif %}
+      {% if map_point %}
+        {% if yandex_tiles_api_key %}
+          <button type="button" class="button--secondary" id="open-detail-map" aria-controls="detail-map" aria-describedby="detail-map-privacy" hidden>{% translate "Показать карту" %}</button>
+          <p class="field__help" id="detail-map-privacy" hidden>{% translate "При открытии карты Яндекс получит IP-адрес и сведения о просматриваемой области, а unpkg получит IP-адрес." %}</p>
+          <div class="initiative-map" id="detail-map" data-latitude="{{ latitude|unlocalize }}" data-longitude="{{ longitude|unlocalize }}" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта с точкой инициативы' %}" hidden>
+            {% include "catalog/_map_attribution.html" %}
+          </div>
+          <p id="detail-map-error" role="status" hidden>{% translate "Не удалось загрузить карту. Точку можно открыть в Яндекс Картах по ссылке ниже." %}</p>
+          <script type="module" src="{% static 'initiative-detail-map.js' %}"></script>
+        {% endif %}
+        <p><a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Открыть точку в Яндекс Картах" %}</a></p>
+        <details><summary>{% translate "Координаты объекта" %}</summary>{{ latitude }}, {{ longitude }}</details>
+      {% else %}
+        <p>{% translate "Точка на карте не указана." %}</p>
+        {% if map_url %}<p><a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Найти адрес в Яндекс Картах" %}</a></p>{% endif %}
+      {% endif %}
+    </section>
+>>>>>>> Stashed changes
     {% if can_edit %}
       <h2>Перед отправкой на модерацию</h2>
       <p>Если идею опубликуют, всем будут видны её название, описание, территория и координаты объекта. Не указывайте в тексте адрес проживания и контакты.</p>

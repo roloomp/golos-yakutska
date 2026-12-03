@@ -1,18 +1,41 @@
 {% extends "base.html" %}
+<<<<<<< Updated upstream
 {% block title %}Лента инициатив · Голос горожанина{% endblock %}
+=======
+{% load i18n static %}
+{% block title %}{% translate "Лента инициатив · Голос Якутии" %}{% endblock %}
+>>>>>>> Stashed changes
 {% block main_class %}feed-page{% endblock %}
 {% block content %}
+{% if not request.GET %}
 <section class="hero">
   <div class="hero-content">
+<<<<<<< Updated upstream
     <div class="hero-place">{% include "icon.html" with name="pin" %} Республика Саха (Якутия)</div>
     <h1>Лента инициатив</h1>
     <p>Идеи жителей о том, как сделать Якутск удобнее.</p>
     {% if write_enabled %}<a class="button hero-button" href="{% url 'catalog:create' %}">{% include "icon.html" with name="plus" %} Предложить инициативу</a>
     {% else %}<a class="button hero-button" href="{% url 'guide' %}">Как предложить инициативу</a>{% endif %}
+=======
+    <h1>{% translate "Голос Якутии" %}</h1>
+    <p>{% translate "Ваш голос помогает менять город" %}</p>
+    <img class="hero-panorama" src="{% static 'brand/yakutsk-banner.webp' %}" width="998" height="387" alt="{% translate 'Панорама Якутска' %}">
+    <p>{% translate "Поучаствуйте в благоустройстве Якутска!" %}</p>
+    {% if write_enabled %}<a class="button hero-button" href="{% url 'catalog:create' %}">{% include "icon.html" with name="plus" %} {% translate "Предложить инициативу" %}</a>
+    {% else %}<a class="button hero-button" href="{% url 'guide' %}">{% translate "Как предложить инициативу" %}</a>{% endif %}
+    <a class="button button--secondary catalog-link" href="?territory=">{% translate "Все инициативы" %}</a>
+>>>>>>> Stashed changes
   </div>
 </section>
+{% else %}
+<div class="feed-heading">
+  <h1>{% translate "Каталог инициатив" %}</h1>
+  {% if write_enabled %}<a class="button" href="{% url 'catalog:create' %}">{% translate "Предложить инициативу" %}</a>{% endif %}
+</div>
+{% endif %}
 <div class="feed-layout">
   <section class="feed">
+<<<<<<< Updated upstream
     <div class="section-title"><h2>Инициативы горожан</h2><span class="count">{{ page.paginator.count }}</span></div>
     <nav class="chips" aria-label="Категории инициатив">
       <a {% if not form.topic.value %}aria-current="true"{% endif %} href="{% querystring topic=None page=None %}">{% include "icon.html" with name="grid" %} Все</a>
@@ -21,6 +44,31 @@
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
     {% if form.q.value or form.territory.value or form.voting.value %}<p class="filter-note">{% if form.q.value %}Поиск «{{ form.q.value }}» · {% endif %}<a href="?territory=">Сбросить фильтры</a></p>{% endif %}
     <div class="cards">
+=======
+    <div class="feed-heading">
+      <div class="section-title"><h2>{% translate "Актуальные инициативы" %}</h2><span class="count">{{ page.paginator.count }}</span></div>
+      <details class="district-panel">
+        <summary>{% include "icon.html" with name="layers" %} {% translate "Фильтры каталога" %}</summary>
+        <div class="district-form">
+          <form method="get">
+            {% if form.q.value %}<input type="hidden" name="q" value="{{ form.q.value }}">{% endif %}
+            {% if form.topic.value %}<input type="hidden" name="topic" value="{{ form.topic.value }}">{% endif %}
+            <div class="filter-controls">
+              {{ form.territory.label_tag }}{{ form.territory }}
+              {{ form.voting.label_tag }}{{ form.voting }}
+              {{ form.sort.label_tag }}{{ form.sort }}
+            </div>
+            <button class="district-apply" type="submit">{% translate "Применить" %}</button>
+          </form>
+          {% if not request.GET %}{% include "catalog/_categories.html" %}{% endif %}
+        </div>
+      </details>
+    </div>
+    {% if request.GET %}{% include "catalog/_categories.html" %}{% endif %}
+    {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
+    {% if form.q.value or form.territory.value or form.topic.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}{% blocktranslate with query=form.q.value %}Поиск «{{ query }}»{% endblocktranslate %} · {% endif %}<a href="?territory=">{% translate "Сбросить фильтры" %}</a></p>{% endif %}
+    <div class="cards{% if not request.GET %} home-cards{% endif %}">
+>>>>>>> Stashed changes
     {% for item in page %}
       {% url 'catalog:detail' item.id as target %}
       <article class="idea-card">
@@ -63,7 +111,13 @@
       <p>{% include "icon.html" with name="calendar" %} До {{ spotlight.ends_at|date:"j E" }}</p>
       <a class="button" href="{% url 'polls:detail' spotlight.id %}">К голосованию</a>
     </section>{% endif %}
+<<<<<<< Updated upstream
     <a class="guide-link" href="{% url 'guide' %}">{% include "icon.html" with name="bulb" %}<span>Как это работает</span>{% include "icon.html" with name="chevron" %}</a>
+=======
+    <a class="guide-link" href="{% url 'guide' %}">{% include "icon.html" with name="bulb" %}<span>{% translate "Как это работает" %}</span>{% include "icon.html" with name="chevron" %}</a>
+  {% translate "Впервые здесь? В разделе «Как это работает» показан весь путь инициативы: от идеи до голосования." as mascot_text %}{% translate "Как это работает" as mascot_link %}{% url 'guide' as guide_url %}
+  {% include "_mascot_tip.html" with text=mascot_text href=guide_url link_text=mascot_link extra_class="mascot-tip--home" %}
+>>>>>>> Stashed changes
   </aside>
 </div>
 {% endblock %}

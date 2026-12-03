@@ -1,27 +1,13 @@
-:root {
-  --text: #1b1f24;
-  --muted: #4a5563;
-  --bg: #ffffff;
-  --surface: #f2f5f9;
-  --border: #5b6675;
-  --accent: #0b5cad;
-  --accent-text: #ffffff;
-  --error: #a4161a;
-  --success: #1b6b3a;
-  --focus: #b45f00;
-  --control-min: 48px;
-}
-
 * { box-sizing: border-box; }
 
-html { font-size: 112.5%; }
+
 
 body {
   margin: 0;
   color: var(--text);
   background: var(--bg);
-  font-family: "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font);
+  line-height: var(--leading);
 }
 
 a { color: var(--accent); }
@@ -176,17 +162,17 @@ dl.profile dd { margin: 0; }
 .search-link span { width: 17px; height: 17px; border: 2px solid; border-radius: 50%; position: relative; }
 .search-link span::after { content: ""; position: absolute; width: 9px; height: 2px; background: white; transform: rotate(45deg); left: 11px; top: 14px; }
 .menu-toggle { font-size: 1.4rem; }
-.skip { position: absolute; top: -8rem; background: white; padding: .65rem; }
+.skip { display: inline-flex; align-items: center; min-height: var(--control-min); position: absolute; top: -8rem; background: white; padding: .65rem; }
 .skip:focus { top: .25rem; z-index: 1; }
 .site-main { max-width: 54rem; padding-block: 1.6rem; overflow-wrap: anywhere; min-height: 65vh; }
 .site-footer { max-width: 54rem; padding-block: 1.5rem; border-top: 1px solid #d5d9de; }
-.site-main form:not(.vote-form) { max-width: 38rem; }
+.site-main form { max-width: 100%; }
 .catalog-form { padding: clamp(.85rem, 3vw, 1.5rem); background: #f5f6f8; border-radius: .65rem; }
 .catalog-form p:first-child { margin-top: 0; }
 .catalog-form input[type=checkbox] { width: 1.2rem; min-height: 1.2rem; }
 input, textarea, select, button { max-width: 100%; }
 .initiative-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .85rem; list-style: none; padding: 0; }
-.initiative-list li { margin: 0; padding: 1rem 1.2rem; border: 1px solid #c5cad3; border-top: 3px solid #313749; border-radius: .4rem; }
+.initiative-list li { margin: 0; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: .4rem; }
 .initiative-list a { display: block; min-height: 48px; font-size: 1.12rem; font-weight: 650; }
 .vote-option { margin-block: .4rem; padding-inline: .75rem; border: 1px solid #aeb5c0; border-radius: .3rem; }
 .vote-option:focus-within { outline: 2px solid var(--focus); }
