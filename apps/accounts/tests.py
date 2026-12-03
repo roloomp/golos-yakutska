@@ -68,6 +68,7 @@ class RegistrationTests(TestCase):
             "display_name": "",
             "password1": PASSWORD,
             "password2": PASSWORD,
+            "personal_data_consent": "on",
         }
         data.update(overrides)
         return data
@@ -110,6 +111,21 @@ class RegistrationTests(TestCase):
         response = self.client.post(self.url, self.data(password2="другой-пароль-123"))
         self.assertContains(response, "Пароли не совпадают.")
         self.assertEqual(User.objects.count(), 0)
+
+    def test_registration_requires_personal_data_consent(self):
+        data = self.data()
+        del data["personal_data_consent"]
+        response = self.client.post(self.url, data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Для регистрации необходимо согласие на обработку персональных данных.")
+        self.assertFalse(User.objects.exists())
+
+    def test_registration_page_has_consent_dialog(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'id="consent-dialog"')
+        self.assertContains(response, "152-ФЗ")
+        self.assertContains(response, "consent-dialog.js")
+        self.assertContains(response, 'name="personal_data_consent"')
 
     def test_weak_password_is_rejected(self):
         response = self.client.post(self.url, self.data(password1="12345678", password2="12345678"))

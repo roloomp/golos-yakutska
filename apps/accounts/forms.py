@@ -103,6 +103,11 @@ class RegistrationForm(forms.ModelForm):
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
 
+    personal_data_consent = forms.BooleanField(
+        label=_("Я даю согласие на обработку персональных данных"),
+        error_messages={"required": _("Для регистрации необходимо согласие на обработку персональных данных.")},
+    )
+
     class Meta:
         model = User
         fields = ("phone", "display_name")

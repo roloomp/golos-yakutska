@@ -30,6 +30,8 @@ export async function createInitiativeMap(container, center, zoom) {
   container.hidden = false;
   const map = L.map(container, {scrollWheelZoom: false, attributionControl: false, maxZoom: 20})
     .setView(center, zoom);
+  // Контейнер только что показан: пересчитываем размер, иначе Leaflet может не запросить тайлы.
+  requestAnimationFrame(() => map.invalidateSize());
   L.DomEvent.disableClickPropagation(container.querySelector(".initiative-map-attribution"));
   const tileUrl = "https://tiles.api-maps.yandex.ru/v1/tiles/"
     + `?x={x}&y={y}&z={z}&lang=ru_RU&l=map&projection=web_mercator&apikey=${encodeURIComponent(container.dataset.tilesKey)}`;

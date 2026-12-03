@@ -30,7 +30,7 @@ class AuditTests(TestCase):
     def test_registration_logs_id_without_credentials(self):
         phone = "+79140006501"
         password = "Fictional#Tree17"
-        fields = {"phone": phone, "password1": password, "display_name": "Закрытое имя"}
+        fields = {"phone": phone, "password1": password, "display_name": "Закрытое имя", "personal_data_consent": "on"}
         with self.captureOnCommitCallbacks(execute=True):
             rejected = self.client.post(reverse("accounts:register"), {**fields, "password2": "other"})
             self.assertEqual(rejected.status_code, 200)

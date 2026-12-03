@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% translate "Регистрация — Голос Якутии" %}{% endblock %}
 {% block content %}
 <section class="auth-form">
   <h1>{% translate "Регистрация" %}</h1>
   <p class="lead">{% translate "Создайте аккаунт, чтобы предлагать идеи и голосовать." %}</p>
   {% if test_data_only %}<p class="notice">{% translate "Это тестовый стенд. Используйте вымышленные данные и отдельный тестовый пароль." %}</p>{% endif %}
-  <form method="post" data-once novalidate>
+  <form method="post" data-once data-consent-form novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     <p class="notice">{% translate "Номер телефона и пароль нужны для входа. Номер скрыт от других жителей. Если укажете имя, оно будет видно рядом с вашими опубликованными инициативами и комментариями." %} <a href="{% url 'about' %}#personal-data">{% translate "Как используются данные" %}</a></p>
@@ -15,8 +15,40 @@
     {% include "accounts/_field.html" with field=form.display_name %}
     {% include "accounts/_field.html" with field=form.password1 %}
     {% include "accounts/_field.html" with field=form.password2 %}
+    <div class="field consent-field" id="consent-field">
+      <label class="consent-label" for="{{ form.personal_data_consent.id_for_label }}">{{ form.personal_data_consent }} <span>{{ form.personal_data_consent.label }}</span></label>
+      <p class="field__help"><a href="{% url 'about' %}#personal-data" id="consent-open">{% translate "Условия обработки персональных данных" %}</a></p>
+      {% if form.personal_data_consent.errors %}<div class="field__error" id="{{ form.personal_data_consent.id_for_label }}_error" role="alert">{% for error in form.personal_data_consent.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    </div>
     <button type="submit">{% translate "Зарегистрироваться" %}</button>
   </form>
+  <dialog id="consent-dialog" class="consent-dialog" aria-labelledby="consent-title">
+    <div class="consent-dialog-body">
+      <h2 id="consent-title">{% translate "Согласие на обработку персональных данных" %}</h2>
+      <p>{% translate "Нажимая «Согласен», вы свободно, своей волей и в своём интересе даёте согласие на обработку ваших персональных данных в соответствии с Федеральным законом от 27 июля 2006 года № 152-ФЗ «О персональных данных»." %}</p>
+      <p><strong>{% translate "Какие данные обрабатываются" %}</strong></p>
+      <ul>
+        <li>{% translate "номер телефона и цифровой отпечаток (хеш) пароля;" %}</li>
+        <li>{% translate "по вашему желанию: отображаемое имя, округ и почта для восстановления доступа;" %}</li>
+        <li>{% translate "данные, которые вы публикуете: инициативы, комментарии, фотографии, ответы на анкеты, а также сведения об участии в голосованиях." %}</li>
+      </ul>
+      <p><strong>{% translate "Цели" %}</strong></p>
+      <ul>
+        <li>{% translate "создание аккаунта и вход на сайт;" %}</li>
+        <li>{% translate "публикация и модерация инициатив и комментариев;" %}</li>
+        <li>{% translate "участие в голосованиях и анкетах;" %}</li>
+        <li>{% translate "восстановление доступа к аккаунту." %}</li>
+      </ul>
+      <p>{% translate "Номер телефона скрыт от других жителей. Имя, если вы его указали, видно рядом с вашими опубликованными инициативами и комментариями." %}</p>
+      <p>{% translate "Обработка включает сбор, запись, хранение, использование и удаление данных. Согласие действует до его отзыва или удаления аккаунта. Отозвать согласие можно, обратившись к оператору сервиса." %}</p>
+      <p><a href="{% url 'about' %}#personal-data" target="_blank" rel="noopener">{% translate "Подробнее о том, как используются данные" %}</a></p>
+    </div>
+    <div class="consent-actions">
+      <button type="button" class="button--secondary" data-consent-decline>{% translate "Не согласен" %}</button>
+      <button type="button" data-consent-accept>{% translate "Согласен" %}</button>
+    </div>
+  </dialog>
+  <script src="{% static 'consent-dialog.js' %}" defer></script>
   <p>{% translate "Уже есть аккаунт?" %} <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Войти" %}</a></p>
 </section>
 {% endblock %}

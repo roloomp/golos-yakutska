@@ -209,6 +209,7 @@ class TunnelRequestTests(TestCase):
         self.assertIn("no-store", page["Cache-Control"])
         account = {
             "phone": "+79140006803", "password1": self.password, "password2": self.password,
+            "personal_data_consent": "on",
             "csrfmiddlewaretoken": str(page.context["csrf_token"]),
         }
         self.assertEqual(browser.post(register, account, **authorized).status_code, 302)

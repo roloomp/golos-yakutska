@@ -16,8 +16,7 @@
         <p class="errorlist" role="alert">{% translate "Укажите местоположение объекта на карте." %}</p>
         {% endif %}
         {% if yandex_tiles_api_key %}
-        <button type="button" class="button--secondary" id="open-initiative-map" aria-describedby="map-privacy" hidden>{% include "icon.html" with name="pin" %} {% translate "Открыть карту" %}</button>
-        <small id="map-privacy">{% translate "При открытии карты unpkg и Яндекс получат IP-адрес, а Яндекс также получит сведения о просматриваемой области." %}</small>
+        <button type="button" class="button--secondary" id="open-initiative-map" hidden>{% include "icon.html" with name="pin" %} {% translate "Открыть карту" %}</button>
         <noscript><small>{% translate "Для выбора точки на карте включите JavaScript." %}</small></noscript>
         <div class="initiative-map" id="initiative-map" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта для выбора местоположения объекта' %}" aria-describedby="initiative-map-help" hidden>
           {% include "catalog/_map_attribution.html" %}
