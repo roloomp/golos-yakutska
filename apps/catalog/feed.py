@@ -23,11 +23,11 @@ from .models import Comment, Initiative, Photo, StatusEvent
 
 # Editorial illustrations belong only to the corresponding fictional examples.
 DEMO_PHOTOS = {
-    "lermontova": "courtyard-before.webp",
-    "poyarkova": "playground.webp",
-    "naberezhnaya": "embankment.webp",
-    "markha": "road.webp",
-    "gagarina": "yard.webp",
+    "lermontova": "evening-yard.webp",
+    "poyarkova": "square.webp",
+    "naberezhnaya": "old-town.webp",
+    "markha": "bus-stop.webp",
+    "gagarina": "city-at-dusk.webp",
 }
 
 

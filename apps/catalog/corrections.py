@@ -27,7 +27,7 @@ def has_protected_vote(initiative_id):
 
 
 @transaction.atomic
-def request_correction(pk, user, *, title, description, solution, reason):
+def request_correction(pk, user, *, title, description, solution, reason, report=None):
     if not services.can_write(user):
         raise PermissionDenied
     initiative = services.locked_initiative(pk)
@@ -40,7 +40,8 @@ def request_correction(pk, user, *, title, description, solution, reason):
         return gettext("Измените название, описание или предлагаемое решение.")
     if initiative.corrections.filter(status=Status.PENDING).exists():
         return gettext("У этой инициативы уже есть исправление на проверке.")
-    correction = initiative.corrections.create(author=user, before=before, proposed=proposed, reason=reason)
+    correction = initiative.corrections.create(author=user, before=before, proposed=proposed, reason=reason,
+                                               text_report=report or {})
     log_committed(
         "initiative_correction.requested", user_id=user.pk, object_type="initiative_correction",
         object_id=correction.pk, status=correction.status,
@@ -68,7 +69,8 @@ def review_correction(pk, correction_id, moderator, *, action, reason):
             return gettext("Текст инициативы изменился после подачи заявки. Запросите новое исправление.")
         for field in TEXT_FIELDS:
             setattr(initiative, field, correction.proposed[field])
-        initiative.save(update_fields=TEXT_FIELDS)
+        initiative.text_report = correction.text_report
+        initiative.save(update_fields=(*TEXT_FIELDS, "text_report"))
         correction.status = Status.APPROVED
     elif action == "reject" and reason.strip():
         correction.status = Status.REJECTED

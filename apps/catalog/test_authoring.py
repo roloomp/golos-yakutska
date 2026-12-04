@@ -251,7 +251,7 @@ class CatalogAuthoringTests(CatalogCase):
         )
         self.assertEqual(initiative.status, Status.DRAFT)
 
-    @override_settings(YANDEX_TILES_API_KEY="")
+    @override_settings(YANDEX_TILES_API_KEY="", MAP_LOCAL_FALLBACK=False)
     def test_missing_map_key_allows_editing_a_draft_with_a_saved_point(self):
         initiative = self.initiative(status=Status.DRAFT)
         self.client.force_login(self.author)

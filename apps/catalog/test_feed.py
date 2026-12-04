@@ -29,6 +29,9 @@ class CatalogFeedTemplateTests(SimpleTestCase):
         self.assertIn(f'href="{reverse("catalog:create")}"', hero)
         self.assertIn("Расскажите, что можно улучшить во дворе, районе или во всём Якутске.", hero)
         self.assertIn("brand/yakutsk-banner.webp", html)
+        self.assertIn('id="mascot-tip"', html)
+        self.assertIn('id="mascot-tip-close"', html)
+        self.assertIn('id="mascot-tip-reopen"', html)
         self.assertIn('class="cards home-cards"', html)
 
     def test_filtered_catalog_keeps_proposal_and_search_filters(self):
@@ -65,7 +68,7 @@ class CatalogFeedTests(CatalogCase):
         self.assertNotContains(response, "https://unpkg.com/")
         self.assertNotContains(response, "https://tiles.api-maps.yandex.ru/")
 
-    @override_settings(YANDEX_TILES_API_KEY="")
+    @override_settings(YANDEX_TILES_API_KEY="", MAP_LOCAL_FALLBACK=False)
     def test_detail_map_link_is_available_without_tiles_key(self):
         idea = self.initiative(status=Status.PUBLISHED)
         response = self.client.get(self.url("detail", idea.pk))

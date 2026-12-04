@@ -4,13 +4,18 @@ from django import forms
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.ai.moderation import INITIATIVE_FIELDS, PublicTextFormMixin
 from config.form_fields import SafeDateTimeField, SingleChoiceRadio
 
 from .models import CommentReport, Initiative
 from .photos import MAX_PHOTOS, PhotoField
 
 
-class InitiativeForm(forms.ModelForm):
+class InitiativeForm(PublicTextFormMixin, forms.ModelForm):
+    public_fields = INITIATIVE_FIELDS
+
+    field_order = ("kind", "title", "category", "description", "solution", "territory", "address",
+                   "latitude", "longitude", "citywide", "photos")
     title = forms.CharField(
         label=_("Название инициативы"), max_length=200,
         widget=forms.TextInput(attrs={"placeholder": _("Кратко опишите предложение")}),
@@ -91,7 +96,9 @@ class InitiativeForm(forms.ModelForm):
         return cleaned
 
 
-class InitiativeCorrectionForm(forms.Form):
+class InitiativeCorrectionForm(PublicTextFormMixin, forms.Form):
+    public_fields = ("title", "description", "solution")
+
     title = forms.CharField(label=_("Название инициативы"), max_length=200)
     description = forms.CharField(
         label=_("Описание проблемы"), max_length=5000, widget=forms.Textarea(attrs={"rows": 4}),
@@ -120,7 +127,9 @@ class CorrectionReviewForm(forms.Form):
         return cleaned
 
 
-class CommentForm(forms.Form):
+class CommentForm(PublicTextFormMixin, forms.Form):
+    public_fields = ("text",)
+
     text = forms.CharField(label=_("Ваш комментарий"), max_length=1500,
                            widget=forms.Textarea(attrs={"rows": 3}))
 

@@ -6,8 +6,15 @@
 <h1>{{ heading }}</h1><p class="lead">{% translate "Расскажите, что хочется улучшить и как это сделать." %}</p>
 <form method="post" enctype="multipart/form-data" class="catalog-form idea-form" action="{% if initiative_id %}{% url 'catalog:edit' initiative_id %}{% else %}{% url 'catalog:create' %}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
-  <div class="form-grid">
+  <section class="idea-section"><h2>{% translate "Основная информация" %}</h2><div class="form-grid">
     {% for field in form %}
+      {% if field.name == 'description' or field.name == 'solution' or field.name == 'territory' or field.name == 'photos' %}
+      </div></section><section class="idea-section"><h2>
+        {% if field.name == 'territory' %}{% translate "Местоположение" %}
+        {% elif field.name == 'photos' %}{% translate "Фотографии" %}
+        {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% endif %}
+      </h2><div class="form-grid">
+      {% endif %}
       {% if field.name == 'kind' %}
       <div class="form-field initiative-kind-field">{{ field.as_field_group }}</div>
       {% elif field.name == 'latitude' %}
@@ -16,24 +23,29 @@
         {% if form.latitude.errors or form.longitude.errors %}
         <p class="errorlist" role="alert">{% translate "Укажите местоположение объекта на карте." %}</p>
         {% endif %}
-        {% if yandex_tiles_api_key %}
+        {% if map_enabled %}
         {% if address_search_enabled %}
         <button type="button" class="button--secondary" id="find-initiative-address" hidden
                 data-url="{% url 'catalog:geocode' %}"
+                data-manual="{% translate 'Координаты сохранены в форме. Уточните адрес вручную.' %}"
+                data-found="{% translate 'Адрес подставлен. При необходимости уточните его вручную.' %}"
                 data-empty="{% translate 'Введите адрес объекта.' %}"
                 data-loading="{% translate 'Ищем адрес…' %}"
                 data-error="{% translate 'Не удалось найти адрес. Выберите точку на карте.' %}"
                 data-changed="{% translate 'Адрес изменился. Найдите его на карте или выберите новую точку.' %}"
                 aria-describedby="address-search-help">{% translate "Найти адрес на карте" %}</button>
-        <small id="address-search-help" hidden>{% translate "Укажите населённый пункт, улицу и номер дома. По кнопке адрес отправится в Яндекс." %}</small>
+        <small id="address-search-help" hidden>{% translate "Введите улицу и номер дома. Поиск по адресу переместит метку. Нажатие на карту или перенос метки подставит ближайший адрес." %}</small>
         <small id="address-search-status" role="status"></small>
         {% endif %}
         <noscript><small>{% translate "Для выбора точки на карте включите JavaScript." %}</small></noscript>
         <div class="initiative-map" id="initiative-map" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта для выбора местоположения объекта' %}" aria-describedby="initiative-map-help" hidden>
           {% include "catalog/_map_attribution.html" %}
         </div>
-        <small id="initiative-map-help" hidden>{% translate "Нажмите на карту или переместите её стрелками и выберите точку в центре." %}</small>
-        <button type="button" class="button--secondary" id="select-map-center" hidden disabled>{% translate "Выбрать точку в центре карты" %}</button>
+        <button type="button" class="button--secondary" id="locate-on-map" hidden
+                data-error="{% translate 'Не удалось определить местоположение. Проверьте разрешение браузера и выберите точку на карте.' %}"
+                data-loading="{% translate 'Определяем ваше местоположение…' %}">{% translate "Показать моё местоположение" %}</button>
+        <small id="initiative-map-help" hidden>{% translate "Нажмите на карту, перетащите метку или переместите карту стрелками и выберите точку в центре." %}</small>
+        <button type="button" class="button--secondary" id="select-map-center" hidden>{% translate "Выбрать точку в центре карты" %}</button>
         <small id="initiative-map-status" role="status" data-selected="{% translate 'Точка выбрана.' %}"></small>
         <small id="initiative-map-error" role="status" hidden>{% translate "Не удалось загрузить карту. Проверьте подключение и попробуйте снова." %}</small>
         <button type="button" class="button--secondary" id="retry-initiative-map" hidden>{% translate "Загрузить карту ещё раз" %}</button>
@@ -59,13 +71,15 @@
         </div>
         <div class="preview-strip" id="photo-preview" aria-live="polite" data-invalid="{% translate 'Можно выбрать до четырёх фотографий по 4 МБ.' %}"></div>
         <small>{% translate "Не загружайте фото с узнаваемыми людьми, номерами машин, документами или личными сведениями. Используйте свои фото или материалы, на публикацию которых у вас есть разрешение." %}</small>
+        {% elif field.name == 'description' or field.name == 'solution' %}
+          {{ field.errors }}{{ field }}
         {% elif field.name != 'remove_photos' or field.field.choices or field.errors %}
           {{ field.as_field_group }}
         {% endif %}
       </div>
       {% endif %}
     {% endfor %}
-  </div>
+  </div></section>
   {% if ai_backend and ai_backend != "off" %}
     <button id="assistant-button" class="button--secondary" type="submit" formnovalidate formaction="{% url 'catalog:suggestion' %}"
             data-choose-category="{% translate 'Сначала выберите категорию.' %}"
@@ -78,7 +92,6 @@
       <button id="use-advice" type="button" class="button--secondary" hidden>{% translate "Добавить в решение" %}</button>
     </div>
   {% endif %}
-  {% translate "Опишите, где находится проблема и что нужно изменить. Заявку можно сохранить как черновик и вернуться к ней позже." as mascot_text %}{% include "_mascot_tip.html" with text=mascot_text %}
   {% include "catalog/_initiative_data_notice.html" %}
   <div class="form-actions">
     <button type="submit" name="action" value="submit">{% if needs_revision %}{% translate "Отправить на модерацию повторно" %}{% else %}{% translate "Отправить на модерацию" %}{% endif %}</button>

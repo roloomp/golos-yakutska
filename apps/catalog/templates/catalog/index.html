@@ -6,10 +6,11 @@
 {% if not request.GET %}
   <section class="hero">
     <h1>{% translate "Голос Якутии" %}</h1>
-    <img class="hero-panorama" src="{% static 'brand/yakutsk-banner.webp' %}" width="998" height="387" alt="{% translate 'Панорама Якутска' %}">
+    <img class="hero-panorama" src="{% static 'brand/yakutsk-banner.webp' %}" width="800" height="533" alt="{% translate 'Панорама Якутска' %}">
     <p class="hero-intro">{% translate "Расскажите, что можно улучшить во дворе, районе или во всём Якутске." %}</p>
     {% if write_enabled %}<a class="button hero-button" href="{% url 'catalog:create' %}">{% include "icon.html" with name="plus" %} {% translate "Предложить инициативу" %}</a>
     {% else %}<a class="button hero-button" href="{% url 'guide' %}">{% translate "Как предложить инициативу" %}</a>{% endif %}
+    <a class="catalog-all" href="?territory=">{% translate "Все инициативы" %}</a>
   </section>
 {% else %}
   <div class="catalog-heading">
@@ -23,7 +24,7 @@
       <div class="section-title"><h2>{% translate "Актуальные инициативы" %}</h2><span class="count">{{ page.paginator.count }}</span></div>
       <form class="catalog-search" action="{% url 'catalog:index' %}" method="get" role="search">
         <label class="sr" for="id_q">{% translate "Поиск по инициативам" %}</label>
-        <input id="id_q" type="search" name="q" value="{{ form.q.value|default:'' }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
+        <input id="id_q" type="search" name="q" value="{{ request.GET.q|default:'' }}" maxlength="200" placeholder="{% translate 'Поиск по инициативам' %}">
         {% if request.GET.voting %}<input type="hidden" name="voting" value="{{ request.GET.voting }}">{% endif %}
         {% if request.GET.topic %}<input type="hidden" name="topic" value="{{ request.GET.topic }}">{% endif %}
         {% if request.GET.kind %}<input type="hidden" name="kind" value="{{ request.GET.kind }}">{% endif %}
@@ -52,6 +53,16 @@
     {% if request.GET %}{% include "catalog/_categories.html" %}{% endif %}
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
     {% if form.q.value or form.territory.value or form.topic.value or form.kind.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}{% blocktranslate with query=form.q.value %}Поиск «{{ query }}»{% endblocktranslate %} · {% endif %}<a href="?territory=">{% translate "Сбросить фильтры" %}</a></p>{% endif %}
+    {% if request.GET %}
+      <details class="city-map-panel"><summary>{% translate "Карта инициатив" %}</summary>
+        {% if map_points %}
+        {{ map_points|json_script:"catalog-points" }}
+        <div class="initiative-map" id="catalog-map" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Общая карта инициатив' %}">{% include "catalog/_map_attribution.html" %}</div>
+        <p id="catalog-map-error" role="status" hidden>{% translate "Карта недоступна. Откройте инициативу в списке ниже." %}</p>
+        <script type="module" src="{% static 'catalog-map.js' %}"></script>
+        {% else %}<p>{% translate "У инициатив в этой выборке пока нет координат." %}</p>{% endif %}
+      </details>
+    {% endif %}
     <div class="cards{% if not request.GET %} home-cards{% endif %}">
     {% for item in page %}
       {% url 'catalog:detail' item.id as target %}
@@ -91,9 +102,5 @@
     </section>{% endif %}
     <a class="guide-link" href="{% url 'guide' %}">{% include "icon.html" with name="bulb" %}<span>{% translate "Как это работает" %}</span>{% include "icon.html" with name="chevron" %}</a>
   </aside>
-  {% if not request.GET %}
-    {% translate "Впервые здесь? В разделе «Как это работает» показан весь путь инициативы: от идеи до голосования." as mascot_text %}{% translate "Как это работает" as mascot_link %}{% url 'guide' as guide_url %}
-    {% include "_mascot_tip.html" with text=mascot_text href=guide_url link_text=mascot_link extra_class="mascot-tip--home" %}
-  {% endif %}
 </div>
 {% endblock %}

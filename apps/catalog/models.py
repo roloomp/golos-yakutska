@@ -32,6 +32,8 @@ class Category(models.Model):
 
 
 class Initiative(models.Model):
+    text_report = models.JSONField(default=dict, editable=False)
+
     class Kind(models.TextChoices):
         CONTEST = "contest", _("Конкурсная")
         LOCAL = "local", _("Локальная")
@@ -87,6 +89,8 @@ class Initiative(models.Model):
 
 
 class InitiativeCorrection(models.Model):
+    text_report = models.JSONField(default=dict, editable=False)
+
     class Status(models.TextChoices):
         PENDING = "PENDING", _("На проверке")
         APPROVED = "APPROVED", _("Опубликовано")
@@ -146,6 +150,8 @@ class Photo(models.Model):
 
 
 class Comment(models.Model):
+    text_report = models.JSONField(default=dict, editable=False)
+
     class State(models.TextChoices):
         PENDING = "pending", _("На модерации")
         APPROVED = "approved", _("Опубликован")

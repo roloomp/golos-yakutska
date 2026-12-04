@@ -6,18 +6,25 @@
   <p><a class="page-action" href="{% url 'catalog:index' %}">{% translate "Каталог инициатив" %}</a></p>
   <h1>{{ heading }}</h1>
   <p><a class="page-action" href="{% url 'catalog:comment_reports' %}">{% translate "Жалобы на комментарии" %}</a></p>
+  <nav class="work-tabs" aria-label="{% translate 'Статус проверки' %}">
+    <a href="{% querystring status='IN_MODERATION' %}"{% if not filter_form.status.value or filter_form.status.value == 'IN_MODERATION' %} aria-current="page"{% endif %}>{% translate "Новые заявки" %}</a>
+    <a href="{% querystring status='NEEDS_REVISION' %}"{% if filter_form.status.value == 'NEEDS_REVISION' %} aria-current="page"{% endif %}>{% translate "На доработке" %}</a>
+    <a href="{% querystring status='PUBLISHED' %}"{% if filter_form.status.value == 'PUBLISHED' %} aria-current="page"{% endif %}>{% translate "Опубликованные" %}</a>
+  </nav>
+  <details class="queue-filters"{% if filter_form.errors or filter_form.q.value %} open{% endif %}><summary>{% translate "Поиск и фильтры" %}</summary>
   <form method="get" action="{% url 'catalog:queue' %}" class="catalog-form">
     {{ filter_form.as_div }}
     <div class="form-actions">
       <button type="submit">{% translate "Найти" %}</button>
       <a href="{% url 'catalog:queue' %}">{% translate "Сбросить фильтры" %}</a>
     </div>
-  </form>
+  </form></details>
   {% if items %}
     <ul class="initiative-list">
       {% for item in items %}
         <li>
           <a href="{% url 'catalog:detail' item.id %}">{{ item.title }}</a>
+          {% include "catalog/_text_review.html" with lines=item.text_review only %}
           {% if item.submitted_at %}
             <time datetime="{{ item.submitted_at|date:'c' }}">{{ item.submitted_at|date:"d.m.Y H:i" }}</time>
           {% else %}
@@ -41,6 +48,7 @@
   {% if pending_comments %}<h2>{% translate "Комментарии на проверке" %}</h2>
     {% for comment in pending_comments %}<article class="review">
       <h3>{{ comment.initiative__title }}</h3><p>{{ comment.text }}</p>
+      {% include "catalog/_text_review.html" with lines=comment.text_review only %}
       <form method="post" action="{% url 'catalog:review_comment' comment.id %}" class="moderation-actions">{% csrf_token %}
         <input type="hidden" name="revision" value="{{ comment.edited_at|date:'c' }}">
         <button name="action" value="publish">{% translate "Одобрить" %}</button>

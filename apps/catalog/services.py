@@ -11,6 +11,7 @@ from django.utils.translation import gettext
 
 from apps.accounts.models import Role
 from apps.accounts.notifications import notify_initiative_status
+from apps.ai.moderation import INITIATIVE_FIELDS, MESSAGES, inspect_text
 from apps.polls.notifications import sync_favorite_notifications
 from config.audit import log_committed, log_event
 
@@ -82,6 +83,12 @@ def submit(pk, user, *, confirmation=""):
         return gettext("Отправить на модерацию можно только черновик или исправленную инициативу.")
     if initiative.territory_id is None or initiative.latitude is None or initiative.longitude is None:
         return gettext("Перед отправкой укажите территорию и координаты объекта.")
+    if not initiative.text_report:
+        report, errors = inspect_text({key: getattr(initiative, key) for key in INITIATIVE_FIELDS})
+        if errors:
+            return gettext(MESSAGES[next(iter(errors.values()))])
+        initiative.text_report = report
+        initiative.save(update_fields=["text_report"])
     warning = submission_warning(initiative)
     if warning and not constant_time_compare(warning.confirmation, confirmation):
         return warning
@@ -165,6 +172,7 @@ def merge_local(pk, target_id, moderator):
 
 
 def save_initiative(form, initiative, user):
+    initiative.text_report = form.text_report
     creating = initiative.pk is None
     initiative.save()
     if creating:

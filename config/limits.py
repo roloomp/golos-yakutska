@@ -33,6 +33,8 @@ RULES = {
     "polls:results": (240, 60),
     "catalog:index": (180, 0),
     "polls:index": (180, 0),
+    "catalog:edit_comment": (60, 8),
+    "accounts:profile": (60, 12),
     "catalog:comment": (60, 8),
     "catalog:create": (60, 12),
     "catalog:edit": (60, 12),

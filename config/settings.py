@@ -286,10 +286,12 @@ DATABASES["default"]["OPTIONS"] = {
     "connect_timeout": 5,
     "options": "-c statement_timeout=15000 -c lock_timeout=5000",
 }
+MAP_LOCAL_FALLBACK = env("MAP_LOCAL_FALLBACK", "1") == "1"
 YANDEX_TILES_API_KEY = env("YANDEX_TILES_API_KEY", "").strip()
 YANDEX_GEOCODER_API_KEY = env("YANDEX_GEOCODER_API_KEY", "").strip()
 
 AI_BACKEND = "off" if PUBLIC_DEMO else env("AI_BACKEND", "off")
+MODERATION_OLLAMA = env("MODERATION_OLLAMA", "1" if AI_BACKEND == "local" else "0") == "1"
 if AI_BACKEND not in {"off", "example", "local"}:
     raise ImproperlyConfigured("Проверьте AI_BACKEND.")
 AI_MODEL = env("AI_MODEL", "").strip() or "YandexGPT-5-Lite-8B-instruct-GGUF:Q4_K_M"

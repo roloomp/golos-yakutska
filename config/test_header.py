@@ -46,5 +46,8 @@ class HeaderTests(SimpleTestCase):
 class MascotTipTests(TestCase):
     def test_home_has_mascot_tip_with_link_to_guide(self):
         response = self.client.get(reverse("catalog:index"))
-        self.assertContains(response, 'class="mascot-tip mascot-tip--home"')
+        self.assertContains(response, 'id="mascot-tip"')
+        self.assertContains(response, 'id="mascot-tip-close"')
+        self.assertContains(response, 'id="mascot-tip-reopen"')
+        self.assertContains(response, 'data-start-expanded="false"')
         self.assertContains(response, f'<a href="{reverse("guide")}">')

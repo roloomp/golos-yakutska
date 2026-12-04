@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.ai.moderation import PublicTextFormMixin
 from apps.catalog.models import Initiative
 from config.form_fields import SafeDateTimeField, SingleChoiceRadio
 
@@ -24,7 +25,9 @@ class VoteForm(forms.Form):
         ]
 
 
-class RulesForm(forms.Form):
+class RulesForm(PublicTextFormMixin, forms.Form):
+    public_fields = ("organizer_name", "question", "purpose", "results_use")
+
     organizer_name = forms.CharField(label=_("Организатор"), max_length=120)
     question = forms.CharField(label=_("Вопрос"), max_length=250)
     purpose = forms.CharField(label=_("Зачем проводится"), max_length=2000, widget=forms.Textarea)
@@ -65,7 +68,9 @@ def _contest_time(label):
     )
 
 
-class ContestForm(forms.Form):
+class ContestForm(PublicTextFormMixin, forms.Form):
+    public_fields = ("name", "purpose")
+
     name = forms.CharField(label=_("Название конкурса"), max_length=250)
     purpose = forms.CharField(label=_("О конкурсе"), max_length=2000, widget=forms.Textarea)
     finalist_limit = forms.IntegerField(label=_("Количество финалистов"), min_value=1, max_value=32767, initial=5)

@@ -1,1 +1,623 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="database" width="1007.1847534179688" class="erDiagram" style="max-width: 1007.1847534179688px;" viewBox="4 4 1007.1847534179688 1330" role="graphics-document document" aria-roledescription="er" height="1330" aria-label="Связи таблиц платформы Голос Якутска"><style>#database{font-family:Arial,sans-serif;font-size:16px;fill:#1b1f24;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#database .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#database .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#database .error-icon{fill:#ffffff;}#database .error-text{fill:#000000;stroke:#000000;}#database .edge-thickness-normal{stroke-width:1px;}#database .edge-thickness-thick{stroke-width:3.5px;}#database .edge-pattern-solid{stroke-dasharray:0;}#database .edge-thickness-invisible{stroke-width:0;fill:none;}#database .edge-pattern-dashed{stroke-dasharray:3;}#database .edge-pattern-dotted{stroke-dasharray:2;}#database .marker{fill:#515d71;stroke:#515d71;}#database .marker.cross{stroke:#515d71;}#database svg{font-family:Arial,sans-serif;font-size:16px;}#database p{margin:0;}#database .entityBox{fill:#edf2f8;stroke:#47566f;}#database .relationshipLabelBox{fill:#ffffff;opacity:0.7;background-color:#ffffff;}#database .relationshipLabelBox rect{opacity:0.5;}#database .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#database .edgeLabel{background-color:hsl(92.7272727273, 44%, 95.0980392157%);}#database .edgeLabel .label rect{fill:hsl(92.7272727273, 44%, 95.0980392157%);}#database .edgeLabel .label text{fill:#1b1f24;}#database .edgeLabel .label{fill:#47566f;font-size:14px;}#database .label{font-family:Arial,sans-serif;color:#1b1f24;}#database .edge-pattern-dashed{stroke-dasharray:8,8;}#database .node rect,#database .node circle,#database .node ellipse,#database .node polygon{fill:#edf2f8;stroke:#47566f;stroke-width:1;}#database .relationshipLine{stroke:#515d71;stroke-width:1;fill:none;}#database .marker{fill:none!important;stroke:#515d71!important;stroke-width:1;}#database [data-look=neo].labelBkg{background-color:rgba(255, 255, 255, 0.5);}#database .cluster rect{fill:#ffffff;stroke:hsl(0, 0%, 90%);stroke-width:1px;}#database .cluster text{fill:#000000;}#database .cluster-label text{fill:#000000;}#database .node .neo-node{stroke:#47566f;}#database [data-look="neo"].node rect,#database [data-look="neo"].cluster rect,#database [data-look="neo"].node polygon{stroke:url(#database-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#database [data-look="neo"].swimlane.cluster rect{filter:none;}#database [data-look="neo"].node path{stroke:url(#database-gradient);stroke-width:1px;}#database [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#database [data-look="neo"].node .neo-line path{stroke:#47566f;filter:none;}#database [data-look="neo"].node circle{stroke:url(#database-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#database [data-look="neo"].node circle .state-start{fill:#000000;}#database [data-look="neo"].icon-shape .icon{fill:url(#database-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#database [data-look="neo"].icon-shape .icon-neo path{stroke:url(#database-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#database :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><defs><marker id="database_er-onlyOneStart" class="marker onlyOne er" refX="0" refY="9" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M9,0 L9,18 M15,0 L15,18" stroke-width="1"/></marker></defs><defs><marker id="database_er-onlyOneEnd" class="marker onlyOne er" refX="18" refY="9" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M3,0 L3,18 M9,0 L9,18" stroke-width="1"/></marker></defs><defs><marker id="database_er-zeroOrOneStart" class="marker zeroOrOne er" refX="0" refY="9" markerWidth="30" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><circle fill="#edf2f8" cx="21" cy="9" stroke-width="1" r="6"/><path d="M9,0 L9,18" stroke-width="1"/></marker></defs><defs><marker id="database_er-zeroOrOneEnd" class="marker zeroOrOne er" refX="30" refY="9" markerWidth="30" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><circle fill="#edf2f8" cx="9" cy="9" stroke-width="1" r="6"/><path d="M21,0 L21,18" stroke-width="1"/></marker></defs><defs><marker id="database_er-oneOrMoreStart" class="marker oneOrMore er" refX="18" refY="18" markerWidth="45" markerHeight="36" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,18 Q 18,0 36,18 Q 18,36 0,18 M42,9 L42,27" stroke-width="1"/></marker></defs><defs><marker id="database_er-oneOrMoreEnd" class="marker oneOrMore er" refX="27" refY="18" markerWidth="45" markerHeight="36" markerUnits="userSpaceOnUse" orient="auto"><path d="M3,9 L3,27 M9,18 Q27,0 45,18 Q27,36 9,18" stroke-width="1"/></marker></defs><defs><marker id="database_er-zeroOrMoreStart" class="marker zeroOrMore er" refX="18" refY="18" markerWidth="57" markerHeight="36" markerUnits="userSpaceOnUse" orient="auto"><circle fill="#edf2f8" cx="45.5" cy="18" r="6" stroke-width="1"/><path d="M0,18 Q18,0 36,18 Q18,36 0,18" stroke-width="1"/></marker></defs><defs><marker id="database_er-zeroOrMoreEnd" class="marker zeroOrMore er" refX="39" refY="18" markerWidth="57" markerHeight="36" orient="auto" markerUnits="userSpaceOnUse"><circle fill="#edf2f8" cx="11" cy="18" r="6" stroke-width="1"/><path d="M21,18 Q39,0 57,18 Q39,36 21,18" stroke-width="1"/></marker></defs><g class="root"><g class="clusters"/><g class="edges edgePaths"><path d="M468.80989583333337,96L468.80989583333337,108.92893218813452Q468.80989583333337,116 475.88096364519885,116L689.4034113548012,116Q696.4744791666667,116 696.4744791666667,123.07106781186548L696.4744791666667,197" id="database-id_entity-catalog_territory-0_entity-accounts_user-1_0" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 323.3363037109375 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-catalog_territory-0_entity-accounts_user-1_0" data-points="W3sieCI6NDY4LjgwOTg5NTgzMzMzMzM3LCJ5Ijo5Nn0seyJ4Ijo0NjguODA5ODk1ODMzMzMzMzcsInkiOjExNn0seyJ4Ijo2OTYuNDc0NDc5MTY2NjY2NywieSI6MTE2fSx7IngiOjY5Ni40NzQ0NzkxNjY2NjY3LCJ5IjoxOTd9XQ==" data-look="neo" marker-start="url(#database_er-zeroOrOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M423.90364583333337,96L423.90364583333337,108.92893218813452Q423.90364583333337,116 416.8325780214679,116L175.84437510353217,116Q168.7733072916667,116 168.7733072916667,123.07106781186548L168.7733072916667,146.5L168.7733072916667,371.5L168.7733072916667,414.9289321881345Q168.7733072916667,422 175.84437510353217,422L269.4439061464679,422Q276.51497395833337,422 276.51497395833337,429.0710678118655L276.51497395833337,442" id="database-id_entity-catalog_territory-0_entity-catalog_initiative-2_1" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 698.2154541015625 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-catalog_territory-0_entity-catalog_initiative-2_1" data-points="W3sieCI6NDIzLjkwMzY0NTgzMzMzMzM3LCJ5Ijo5Nn0seyJ4Ijo0MjMuOTAzNjQ1ODMzMzMzMzcsInkiOjExNn0seyJ4IjoxNjguNzczMzA3MjkxNjY2NywieSI6MTE2fSx7IngiOjE2OC43NzMzMDcyOTE2NjY3LCJ5IjoxNDYuNX0seyJ4IjoxNjguNzczMzA3MjkxNjY2NywieSI6MzcxLjV9LHsieCI6MTY4Ljc3MzMwNzI5MTY2NjcsInkiOjQyMn0seyJ4IjoyNzYuNTE0OTczOTU4MzMzMzcsInkiOjQyMn0seyJ4IjoyNzYuNTE0OTczOTU4MzMzMzcsInkiOjQ0Mn1d" data-look="neo" marker-start="url(#database_er-zeroOrOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M680.967,281 L680.967,333.929 Q680.967,341 673.896,341 L487.924,341 Q480.853,341 480.853,348.071 L480.853,394.929 Q480.853,402 473.782,402 L364.982,402 A6,6 0 0 0 352.982,402 L329.685,402 Q322.614,402 322.614,409.071 L322.614,442" id="database-id_entity-accounts_user-1_entity-catalog_initiative-2_2" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 515.548828125 0; stroke-dashoffset: 0;fill:none;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-catalog_initiative-2_2" data-points="W3sieCI6NjgwLjk2NjY2NjY2NjY2NjcsInkiOjI4MX0seyJ4Ijo2ODAuOTY2NjY2NjY2NjY2NywieSI6MzQxfSx7IngiOjQ4MC44NTI3MzQzNzUsInkiOjM0MX0seyJ4Ijo0ODAuODUyNzM0Mzc1LCJ5Ijo0MDJ9LHsieCI6MzIyLjYxMzkzMjI5MTY2NjYzLCJ5Ijo0MDJ9LHsieCI6MzIyLjYxMzkzMjI5MTY2NjYzLCJ5Ijo0NDJ9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M258.07539062499995,526L258.07539062499995,538.9289321881345Q258.07539062499995,546 251.00432281313448,546L137.28981781186548,546Q130.21875,546 130.21875,553.0710678118655L130.21875,687" id="database-id_entity-catalog_initiative-2_entity-catalog_statusevent-3_3" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 283.5283508300781 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-catalog_initiative-2_entity-catalog_statusevent-3_3" data-points="W3sieCI6MjU4LjA3NTM5MDYyNDk5OTk1LCJ5Ijo1MjZ9LHsieCI6MjU4LjA3NTM5MDYyNDk5OTk1LCJ5Ijo1NDZ9LHsieCI6MTMwLjIxODc1LCJ5Ijo1NDZ9LHsieCI6MTMwLjIxODc1LCJ5Ijo2ODd9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M649.951,281 L649.951,293.929 Q649.951,301 642.88,301 L246.301,301 Q239.23,301 239.23,308.071 L239.23,371.5 L239.23,394.929 Q239.23,402 232.159,402 L174.773,402 A6,6 0 0 0 162.773,402 L83.18,402 Q76.109,402 76.109,409.071 L76.109,596.5 L76.109,687" id="database-id_entity-accounts_user-1_entity-catalog_statusevent-3_4" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 976.037841796875 0; stroke-dashoffset: 0;fill:none;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-catalog_statusevent-3_4" data-points="W3sieCI6NjQ5Ljk1MTA0MTY2NjY2NjcsInkiOjI4MX0seyJ4Ijo2NDkuOTUxMDQxNjY2NjY2NywieSI6MzAxfSx7IngiOjIzOS4yMjk5NDc5MTY2NjY2NywieSI6MzAxfSx7IngiOjIzOS4yMjk5NDc5MTY2NjY2NywieSI6MzcxLjV9LHsieCI6MjM5LjIyOTk0NzkxNjY2NjY3LCJ5Ijo0MDJ9LHsieCI6NzYuMTA5Mzc1LCJ5Ijo0MDJ9LHsieCI6NzYuMTA5Mzc1LCJ5Ijo1OTYuNX0seyJ4Ijo3Ni4xMDkzNzUsInkiOjY4N31d" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M285.734765625,526L285.734765625,558.9289321881345Q285.734765625,566 278.66369781313455,566L256.0163803118655,566Q248.9453125,566 248.9453125,573.0710678118655L248.9453125,659.9289321881345Q248.9453125,667 256.0163803118655,667L384.9359634381346,667Q392.00703125000007,667 392.00703125000007,674.0710678118655L392.00703125000007,687" id="database-id_entity-catalog_initiative-2_entity-decisions_review-4_5" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 330.1946105957031 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-catalog_initiative-2_entity-decisions_review-4_5" data-points="W3sieCI6Mjg1LjczNDc2NTYyNSwieSI6NTI2fSx7IngiOjI4NS43MzQ3NjU2MjUsInkiOjU2Nn0seyJ4IjoyNDguOTQ1MzEyNSwieSI6NTY2fSx7IngiOjI0OC45NDUzMTI1LCJ5Ijo2Njd9LHsieCI6MzkyLjAwNzAzMTI1MDAwMDA3LCJ5Ijo2Njd9LHsieCI6MzkyLjAwNzAzMTI1MDAwMDA3LCJ5Ijo2ODd9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M665.4588541666667,281L665.4588541666667,313.9289321881345Q665.4588541666667,321 658.3877863548012,321L366.05322927019876,321Q358.9821614583333,321 358.9821614583333,328.0710678118655L358.9821614583333,371.5L358.9821614583333,414.9289321881345Q358.9821614583333,422 366.05322927019876,422L560.4105728131344,422Q567.481640625,422 567.481640625,429.0710678118655L567.481640625,596.5L567.481640625,659.9289321881345Q567.481640625,667 560.4105728131344,667L446.35934906186554,667Q439.28828125000007,667 439.28828125000007,674.0710678118655L439.28828125000007,687" id="database-id_entity-accounts_user-1_entity-decisions_review-4_6" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 1033.1845703125 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-decisions_review-4_6" data-points="W3sieCI6NjY1LjQ1ODg1NDE2NjY2NjcsInkiOjI4MX0seyJ4Ijo2NjUuNDU4ODU0MTY2NjY2NywieSI6MzIxfSx7IngiOjM1OC45ODIxNjE0NTgzMzMzLCJ5IjozMjF9LHsieCI6MzU4Ljk4MjE2MTQ1ODMzMzMsInkiOjM3MS41fSx7IngiOjM1OC45ODIxNjE0NTgzMzMzLCJ5Ijo0MjJ9LHsieCI6NTY3LjQ4MTY0MDYyNSwieSI6NDIyfSx7IngiOjU2Ny40ODE2NDA2MjUsInkiOjU5Ni41fSx7IngiOjU2Ny40ODE2NDA2MjUsInkiOjY2N30seyJ4Ijo0MzkuMjg4MjgxMjUwMDAwMDcsInkiOjY2N30seyJ4Ijo0MzkuMjg4MjgxMjUwMDAwMDcsInkiOjY4N31d" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M313.394,526 L313.394,558.929 Q313.394,566 320.465,566 L382.7,566 Q389.771,566 389.771,573.071 L389.771,639.929 Q389.771,647 396.842,647 L572.853,647 Q579.924,647 579.924,654.071 L579.924,687" id="database-id_entity-catalog_initiative-2_entity-polls_ballot-5_7" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 416.8735046386719 0; stroke-dashoffset: 0;fill:none;fill:none" data-edge="true" data-et="edge" data-id="id_entity-catalog_initiative-2_entity-polls_ballot-5_7" data-points="W3sieCI6MzEzLjM5NDE0MDYyNSwieSI6NTI2fSx7IngiOjMxMy4zOTQxNDA2MjUsInkiOjU2Nn0seyJ4IjozODkuNzcwODMzMzMzMzMzMzcsInkiOjU2Nn0seyJ4IjozODkuNzcwODMzMzMzMzMzMzcsInkiOjY0N30seyJ4Ijo1NzkuOTIzNjk3OTE2NjY2NywieSI6NjQ3fSx7IngiOjU3OS45MjM2OTc5MTY2NjY3LCJ5Ijo2ODd9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M696.4744791666667,281L696.4744791666667,371.5L696.4744791666667,596.5L696.4744791666667,639.9289321881345Q696.4744791666667,647 689.4034113548012,647L620.3489323951987,647Q613.2778645833333,647 613.2778645833333,654.0710678118655L613.2778645833333,687" id="database-id_entity-accounts_user-1_entity-polls_ballot-5_8" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 483.86822509765625 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-polls_ballot-5_8" data-points="W3sieCI6Njk2LjQ3NDQ3OTE2NjY2NjcsInkiOjI4MX0seyJ4Ijo2OTYuNDc0NDc5MTY2NjY2NywieSI6MzcxLjV9LHsieCI6Njk2LjQ3NDQ3OTE2NjY2NjcsInkiOjU5Ni41fSx7IngiOjY5Ni40NzQ0NzkxNjY2NjY3LCJ5Ijo2NDd9LHsieCI6NjEzLjI3Nzg2NDU4MzMzMzMsInkiOjY0N30seyJ4Ijo2MTMuMjc3ODY0NTgzMzMzMywieSI6Njg3fV0=" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M596.60078125,771L596.60078125,844.9289321881345Q596.60078125,852 589.5297134381344,852L537.4322657285322,852Q530.3611979166667,852 530.3611979166667,859.0710678118655L530.3611979166667,872" id="database-id_entity-polls_ballot-5_entity-polls_votinground-6_9" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 161.91127014160156 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-polls_ballot-5_entity-polls_votinground-6_9" data-points="W3sieCI6NTk2LjYwMDc4MTI1LCJ5Ijo3NzF9LHsieCI6NTk2LjYwMDc4MTI1LCJ5Ijo4NTJ9LHsieCI6NTMwLjM2MTE5NzkxNjY2NjcsInkiOjg1Mn0seyJ4Ijo1MzAuMzYxMTk3OTE2NjY2NywieSI6ODcyfV0=" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M415.64765625000007,771L415.64765625000007,844.9289321881345Q415.64765625000007,852 422.71872406186554,852L474.81617177146785,852Q481.8872395833333,852 481.8872395833333,859.0710678118655L481.8872395833333,872" id="database-id_entity-decisions_review-4_entity-polls_votinground-6_10" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 161.91134643554688 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-decisions_review-4_entity-polls_votinground-6_10" data-points="W3sieCI6NDE1LjY0NzY1NjI1MDAwMDA3LCJ5Ijo3NzF9LHsieCI6NDE1LjY0NzY1NjI1MDAwMDA3LCJ5Ijo4NTJ9LHsieCI6NDgxLjg4NzIzOTU4MzMzMzMsInkiOjg1Mn0seyJ4Ijo0ODEuODg3MjM5NTgzMzMzMywieSI6ODcyfV0=" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M481.8872395833333,956L481.8872395833333,968.9289321881345Q481.8872395833333,976 474.81617177146785,976L438.1718490618655,976Q431.10078125,976 431.10078125,983.0710678118654L431.10078125000007,1057" id="database-id_entity-polls_votinground-6_entity-polls_votingoption-7_11" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 146.45822143554688 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-polls_votinground-6_entity-polls_votingoption-7_11" data-points="W3sieCI6NDgxLjg4NzIzOTU4MzMzMzMsInkiOjk1Nn0seyJ4Ijo0ODEuODg3MjM5NTgzMzMzMywieSI6OTc2fSx7IngiOjQzMS4xMDA3ODEyNSwieSI6OTc2fSx7IngiOjQzMS4xMDA3ODEyNTAwMDAwNywieSI6MTA1N31d" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M530.3611979166667,956L530.3611979166667,968.9289321881345Q530.3611979166667,976 537.4322657285322,976L577.8285415631344,976Q584.899609375,976 584.899609375,983.0710678118655L584.899609375,1006.5L584.899609375,1191.5L584.899609375,1242" id="database-id_entity-polls_votinground-6_entity-polls_vote-8_12" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 335.2101135253906 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-polls_votinground-6_entity-polls_vote-8_12" data-points="W3sieCI6NTMwLjM2MTE5NzkxNjY2NjcsInkiOjk1Nn0seyJ4Ijo1MzAuMzYxMTk3OTE2NjY2NywieSI6OTc2fSx7IngiOjU4NC44OTk2MDkzNzUsInkiOjk3Nn0seyJ4Ijo1ODQuODk5NjA5Mzc1LCJ5IjoxMDA2LjV9LHsieCI6NTg0Ljg5OTYwOTM3NSwieSI6MTE5MS41fSx7IngiOjU4NC44OTk2MDkzNzUsInkiOjEyNDJ9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M431.10078125000007,1141L431.10078125,1214.9289321881345Q431.10078125,1222 438.1718490618655,1222L554.8168228131344,1222Q561.887890625,1222 561.887890625,1229.0710678118655L561.887890625,1242" id="database-id_entity-polls_votingoption-7_entity-polls_vote-8_13" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 226.45880126953125 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-polls_votingoption-7_entity-polls_vote-8_13" data-points="W3sieCI6NDMxLjEwMDc4MTI1MDAwMDA3LCJ5IjoxMTQxfSx7IngiOjQzMS4xMDA3ODEyNSwieSI6MTIyMn0seyJ4Ijo1NjEuODg3ODkwNjI1LCJ5IjoxMjIyfSx7IngiOjU2MS44ODc4OTA2MjUsInkiOjEyNDJ9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M742.9979166666667,281L742.9979166666667,293.9289321881345Q742.9979166666667,301 750.0689844785322,301L971.9886978131344,301Q979.059765625,301 979.059765625,308.0710678118655L979.059765625,371.5L979.059765625,484L979.059765625,596.5L979.059765625,729L979.059765625,914L979.059765625,1006.5L979.059765625,1099L979.059765625,1191.5L979.059765625,1214.9289321881345Q979.059765625,1222 971.9886978131344,1222L614.9823959368655,1222Q607.911328125,1222 607.911328125,1229.0710678118655L607.911328125,1242" id="database-id_entity-accounts_user-1_entity-polls_vote-8_14" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 1557.5537109375 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-polls_vote-8_14" data-points="W3sieCI6NzQyLjk5NzkxNjY2NjY2NjcsInkiOjI4MX0seyJ4Ijo3NDIuOTk3OTE2NjY2NjY2NywieSI6MzAxfSx7IngiOjk3OS4wNTk3NjU2MjUsInkiOjMwMX0seyJ4Ijo5NzkuMDU5NzY1NjI1LCJ5IjozNzEuNX0seyJ4Ijo5NzkuMDU5NzY1NjI1LCJ5Ijo0ODR9LHsieCI6OTc5LjA1OTc2NTYyNSwieSI6NTk2LjV9LHsieCI6OTc5LjA1OTc2NTYyNSwieSI6NzI5fSx7IngiOjk3OS4wNTk3NjU2MjUsInkiOjkxNH0seyJ4Ijo5NzkuMDU5NzY1NjI1LCJ5IjoxMDA2LjV9LHsieCI6OTc5LjA1OTc2NTYyNSwieSI6MTA5OX0seyJ4Ijo5NzkuMDU5NzY1NjI1LCJ5IjoxMTkxLjV9LHsieCI6OTc5LjA1OTc2NTYyNSwieSI6MTIyMn0seyJ4Ijo2MDcuOTExMzI4MTI1LCJ5IjoxMjIyfSx7IngiOjYwNy45MTEzMjgxMjUsInkiOjEyNDJ9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M341.054,526 L341.054,538.929 Q341.054,546 348.125,546 L515.487,546 Q522.558,546 522.558,553.071 L522.558,619.929 Q522.558,627 529.629,627 L561.482,627 A6,6 0 0 1 573.482,627 L690.474,627 A6,6 0 0 1 702.474,627 L743.28,627 Q750.351,627 750.351,634.071 L750.351,687" id="database-id_entity-catalog_initiative-2_entity-surveys_survey-9_15" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 573.344970703125 0; stroke-dashoffset: 0;fill:none;fill:none" data-edge="true" data-et="edge" data-id="id_entity-catalog_initiative-2_entity-surveys_survey-9_15" data-points="W3sieCI6MzQxLjA1MzUxNTYyNDk5OTkzLCJ5Ijo1MjZ9LHsieCI6MzQxLjA1MzUxNTYyNDk5OTkzLCJ5Ijo1NDZ9LHsieCI6NTIyLjU1NzgxMjUsInkiOjU0Nn0seyJ4Ijo1MjIuNTU3ODEyNSwieSI6NjI3fSx7IngiOjc1MC4zNTA3ODEyNSwieSI6NjI3fSx7IngiOjc1MC4zNTA3ODEyNSwieSI6Njg3fV0=" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M711.9822916666667,281L711.9822916666667,333.9289321881345Q711.9822916666667,341 719.0533594785322,341L834.0511978131344,341Q841.122265625,341 841.122265625,348.0710678118655L841.122265625,371.5L841.122265625,596.5L841.122265625,619.9289321881345Q841.122265625,627 834.0511978131344,627L801.1405990618655,627Q794.06953125,627 794.06953125,634.0710678118655L794.06953125,687" id="database-id_entity-accounts_user-1_entity-surveys_survey-9_16" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 571.5360717773438 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-surveys_survey-9_16" data-points="W3sieCI6NzExLjk4MjI5MTY2NjY2NjcsInkiOjI4MX0seyJ4Ijo3MTEuOTgyMjkxNjY2NjY2NywieSI6MzQxfSx7IngiOjg0MS4xMjIyNjU2MjUsInkiOjM0MX0seyJ4Ijo4NDEuMTIyMjY1NjI1LCJ5IjozNzEuNX0seyJ4Ijo4NDEuMTIyMjY1NjI1LCJ5Ijo1OTYuNX0seyJ4Ijo4NDEuMTIyMjY1NjI1LCJ5Ijo2Mjd9LHsieCI6Nzk0LjA2OTUzMTI1LCJ5Ijo2Mjd9LHsieCI6Nzk0LjA2OTUzMTI1LCJ5Ijo2ODd9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M772.21015625,771L772.21015625,844.9289321881345Q772.21015625,852 779.2812240618655,852L780.1000259381344,852Q787.17109375,852 787.17109375,859.0710678118655L787.17109375,872" id="database-id_entity-surveys_survey-9_entity-surveys_surveyresponse-10_17" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 110.63263702392578 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-surveys_survey-9_entity-surveys_surveyresponse-10_17" data-points="W3sieCI6NzcyLjIxMDE1NjI1LCJ5Ijo3NzF9LHsieCI6NzcyLjIxMDE1NjI1LCJ5Ijo4NTJ9LHsieCI6Nzg3LjE3MTA5Mzc1LCJ5Ijo4NTJ9LHsieCI6Nzg3LjE3MTA5Mzc1LCJ5Ijo4NzJ9XQ==" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/><path d="M727.4901041666667,281L727.4901041666667,313.9289321881345Q727.4901041666667,321 734.5611719785322,321L901.1605728131344,321Q908.231640625,321 908.231640625,328.0710678118655L908.231640625,371.5L908.231640625,484L908.231640625,729L908.231640625,821.5L908.231640625,844.9289321881345Q908.231640625,852 901.1605728131344,852L859.8984115618655,852Q852.82734375,852 852.82734375,859.0710678118655L852.82734375,872" id="database-id_entity-accounts_user-1_entity-surveys_surveyresponse-10_18" class="edge-thickness-normal edge-pattern-solid relationshipLine" style="stroke-dasharray: 0 0 816.4891967773438 0; stroke-dashoffset: 0;fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="id_entity-accounts_user-1_entity-surveys_surveyresponse-10_18" data-points="W3sieCI6NzI3LjQ5MDEwNDE2NjY2NjcsInkiOjI4MX0seyJ4Ijo3MjcuNDkwMTA0MTY2NjY2NywieSI6MzIxfSx7IngiOjkwOC4yMzE2NDA2MjUsInkiOjMyMX0seyJ4Ijo5MDguMjMxNjQwNjI1LCJ5IjozNzEuNX0seyJ4Ijo5MDguMjMxNjQwNjI1LCJ5Ijo0ODR9LHsieCI6OTA4LjIzMTY0MDYyNSwieSI6NzI5fSx7IngiOjkwOC4yMzE2NDA2MjUsInkiOjgyMS41fSx7IngiOjkwOC4yMzE2NDA2MjUsInkiOjg1Mn0seyJ4Ijo4NTIuODI3MzQzNzUsInkiOjg1Mn0seyJ4Ijo4NTIuODI3MzQzNzUsInkiOjg3Mn1d" data-look="neo" marker-start="url(#database_er-onlyOneStart)" marker-end="url(#database_er-zeroOrMoreEnd)"/></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(696.4666666666667, 146.5)"><g class="label" data-id="id_entity-catalog_territory-0_entity-accounts_user-1_0" transform="translate(-55.9921875, -10.5)"><foreignObject width="111.984375" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>выбранный округ</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(168.5467447916667, 239)"><g class="label" data-id="id_entity-catalog_territory-0_entity-catalog_initiative-2_1" transform="translate(-47.2734375, -10.5)"><foreignObject width="94.546875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>место объекта</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(480.727734375, 371.5)"><g class="label" data-id="id_entity-accounts_user-1_entity-catalog_initiative-2_2" transform="translate(-18.375, -10.5)"><foreignObject width="36.75" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>автор</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(129.75, 596.5)"><g class="label" data-id="id_entity-catalog_initiative-2_entity-catalog_statusevent-3_3" transform="translate(-26.03125, -10.5)"><foreignObject width="52.0625" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>история</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(75.84375, 484)"><g class="label" data-id="id_entity-accounts_user-1_entity-catalog_statusevent-3_4" transform="translate(-60.734375, -10.5)"><foreignObject width="121.46875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>выполнил переход</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(248.5625, 596.5)"><g class="label" data-id="id_entity-catalog_initiative-2_entity-decisions_review-4_5" transform="translate(-30.1171875, -10.5)"><foreignObject width="60.234375" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>проверка</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(567.481640625, 484)"><g class="label" data-id="id_entity-accounts_user-1_entity-decisions_review-4_6" transform="translate(-31, -10.5)"><foreignObject width="62" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>проверил</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(389.50520833333337, 596.5)"><g class="label" data-id="id_entity-catalog_initiative-2_entity-polls_ballot-5_7" transform="translate(-43.734375, -10.5)"><foreignObject width="87.46875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>предложение</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(696.4744791666667, 484)"><g class="label" data-id="id_entity-accounts_user-1_entity-polls_ballot-5_8" transform="translate(-40.5, -10.5)"><foreignObject width="81" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>организовал</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(596.23359375, 821.5)"><g class="label" data-id="id_entity-polls_ballot-5_entity-polls_votinground-6_9" transform="translate(-15.6328125, -10.5)"><foreignObject width="31.265625" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>туры</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(415.44453125000007, 821.5)"><g class="label" data-id="id_entity-decisions_review-4_entity-polls_votinground-6_10" transform="translate(-50.796875, -10.5)"><foreignObject width="101.59375" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>основание тура</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(430.93671875, 1006.5)"><g class="label" data-id="id_entity-polls_votinground-6_entity-polls_votingoption-7_11" transform="translate(-31.3359375, -10.5)"><foreignObject width="62.671875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>варианты</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(584.899609375, 1099)"><g class="label" data-id="id_entity-polls_votinground-6_entity-polls_vote-8_12" transform="translate(-25.5546875, -10.5)"><foreignObject width="51.109375" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>участие</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(430.64765625, 1191.5)"><g class="label" data-id="id_entity-polls_votingoption-7_entity-polls_vote-8_13" transform="translate(-20.546875, -10.5)"><foreignObject width="41.09375" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>выбор</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(978.622265625, 821.5)"><g class="label" data-id="id_entity-accounts_user-1_entity-polls_vote-8_14" transform="translate(-24.5625, -10.5)"><foreignObject width="49.125" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>аккаунт</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(522.14375, 596.5)"><g class="label" data-id="id_entity-catalog_initiative-2_entity-surveys_survey-9_15" transform="translate(-21.5859375, -10.5)"><foreignObject width="43.171875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>анкета</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(841.122265625, 484)"><g class="label" data-id="id_entity-accounts_user-1_entity-surveys_survey-9_16" transform="translate(-40.5, -10.5)"><foreignObject width="81" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>организовал</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(772.19453125, 821.5)"><g class="label" data-id="id_entity-surveys_survey-9_entity-surveys_surveyresponse-10_17" transform="translate(-22.484375, -10.5)"><foreignObject width="44.96875" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>ответы</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(908.184765625, 596.5)"><g class="label" data-id="id_entity-accounts_user-1_entity-surveys_surveyresponse-10_18" transform="translate(-25.453125, -10.5)"><foreignObject width="50.90625" height="21"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>ответил</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="database-entity-catalog_territory-0" data-look="neo" transform="translate(446.35677083333337, 54)"><rect class="basic label-container" style="" x="-77.359375" y="-42" width="154.71875" height="84"/><g class="label" style="" transform="translate(-57.359375, -12)"><rect/><foreignObject width="114.71875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center;"><span class="nodeLabel markdown-node-label"><p>catalog_territory</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-accounts_user-1" data-look="neo" transform="translate(696.4744791666667, 239)"><rect class="basic label-container" style="" x="-72.03125" y="-42" width="144.0625" height="84"/><g class="label" style="" transform="translate(-52.03125, -12)"><rect/><foreignObject width="104.0625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center;"><span class="nodeLabel markdown-node-label"><p>accounts_user</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-catalog_initiative-2" data-look="neo" transform="translate(299.564453125, 484)"><rect class="basic label-container" style="" x="-79.1484375" y="-42" width="158.296875" height="84"/><g class="label" style="" transform="translate(-59.1484375, -12)"><rect/><foreignObject width="118.296875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center;"><span class="nodeLabel markdown-node-label"><p>catalog_initiative</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-catalog_statusevent-3" data-look="neo" transform="translate(103.1640625, 729)"><rect class="basic label-container" style="" x="-91.1640625" y="-42" width="182.328125" height="84"/><g class="label" style="" transform="translate(-71.1640625, -12)"><rect/><foreignObject width="142.328125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>catalog_statusevent</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-decisions_review-4" data-look="neo" transform="translate(415.64765625000007, 729)"><rect class="basic label-container" style="" x="-80.921875" y="-42" width="161.84375" height="84"/><g class="label" style="" transform="translate(-60.921875, -12)"><rect/><foreignObject width="121.84375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>decisions_review</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-polls_ballot-5" data-look="neo" transform="translate(596.60078125, 729)"><rect class="basic label-container" style="" x="-60.03125" y="-42" width="120.0625" height="84"/><g class="label" style="" transform="translate(-40.03125, -12)"><rect/><foreignObject width="80.0625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center;"><span class="nodeLabel markdown-node-label"><p>polls_ballot</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-polls_votinground-6" data-look="neo" transform="translate(506.12421875, 914)"><rect class="basic label-container" style="" x="-82.7109375" y="-42" width="165.421875" height="84"/><g class="label" style="" transform="translate(-62.7109375, -12)"><rect/><foreignObject width="125.421875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>polls_votinground</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-polls_votingoption-7" data-look="neo" transform="translate(431.10078125000007, 1099)"><rect class="basic label-container" style="" x="-84.046875" y="-42" width="168.09375" height="84"/><g class="label" style="" transform="translate(-64.046875, -12)"><rect/><foreignObject width="128.09375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>polls_votingoption</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-polls_vote-8" data-look="neo" transform="translate(584.899609375, 1284)"><rect class="basic label-container" style="" x="-56.0234375" y="-42" width="112.046875" height="84"/><g class="label" style="" transform="translate(-36.0234375, -12)"><rect/><foreignObject width="72.046875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center;"><span class="nodeLabel markdown-node-label"><p>polls_vote</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-surveys_survey-9" data-look="neo" transform="translate(772.21015625, 729)"><rect class="basic label-container" style="" x="-75.578125" y="-42" width="151.15625" height="84"/><g class="label" style="" transform="translate(-55.578125, -12)"><rect/><foreignObject width="111.15625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 120px; text-align: center;"><span class="nodeLabel markdown-node-label"><p>surveys_survey</p></span></div></foreignObject></g></g><g class="node default" id="database-entity-surveys_surveyresponse-10" data-look="neo" transform="translate(819.99921875, 914)"><rect class="basic label-container" style="" x="-108.484375" y="-42" width="216.96875" height="84"/><g class="label" style="" transform="translate(-88.484375, -12)"><rect/><foreignObject width="176.96875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel markdown-node-label"><p>surveys_surveyresponse</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="database-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="database-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><linearGradient id="database-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#47566f" stop-opacity="1"/><stop offset="100%" stop-color="hsl(92.7272727273, 4%, 85.0980392157%)" stop-opacity="1"/></linearGradient></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 16.1.0 (20260904.0139)
+ -->
+<!-- Title: db Pages: 1 -->
+<svg width="2224pt" height="1528pt"
+ viewBox="0.00 0.00 2224.00 1528.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 1509.6)">
+<title>db</title>
+<polygon fill="white" stroke="none" points="-18,18 -18,-1509.6 2206.16,-1509.6 2206.16,18 -18,18"/>
+<text xml:space="preserve" text-anchor="middle" x="1094.08" y="-1466" font-family="Arial" font-size="24.00">Голос Якутии · Прикладные таблицы PostgreSQL</text>
+<!-- accounts_notification -->
+<g id="node1" class="node">
+<title>accounts_notification</title>
+<polygon fill="#2d3a89" stroke="none" points="1398.81,-920.2 1398.81,-949 1555.49,-949 1555.49,-920.2 1398.81,-920.2"/>
+<polygon fill="none" stroke="#bbc5d4" points="1398.81,-920.2 1398.81,-949 1555.49,-949 1555.49,-920.2 1398.81,-920.2"/>
+<text xml:space="preserve" text-anchor="start" x="1404.81" y="-931.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">accounts_notification</text>
+<polygon fill="none" stroke="#bbc5d4" points="1398.81,-891.4 1398.81,-920.2 1555.49,-920.2 1555.49,-891.4 1398.81,-891.4"/>
+<text xml:space="preserve" text-anchor="start" x="1404.81" y="-900.2" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1398.81,-862.6 1398.81,-891.4 1555.49,-891.4 1555.49,-862.6 1398.81,-862.6"/>
+<text xml:space="preserve" text-anchor="start" x="1404.81" y="-871.4" font-family="Arial" font-size="14.00">recipient_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1398.81,-833.8 1398.81,-862.6 1555.49,-862.6 1555.49,-833.8 1398.81,-833.8"/>
+<text xml:space="preserve" text-anchor="start" x="1404.81" y="-842.6" font-family="Arial" font-size="14.00">status_event_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1398.81,-805 1398.81,-833.8 1555.49,-833.8 1555.49,-805 1398.81,-805"/>
+<text xml:space="preserve" text-anchor="start" x="1404.81" y="-813.8" font-family="Arial" font-size="14.00">round_id · FK</text>
+</g>
+<!-- accounts_user -->
+<g id="node2" class="node">
+<title>accounts_user</title>
+<polygon fill="#2d3a89" stroke="none" points="316.93,-566.4 316.93,-595.2 428.51,-595.2 428.51,-566.4 316.93,-566.4"/>
+<polygon fill="none" stroke="#bbc5d4" points="316.93,-566.4 316.93,-595.2 428.51,-595.2 428.51,-566.4 316.93,-566.4"/>
+<text xml:space="preserve" text-anchor="start" x="323.31" y="-577.6" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">accounts_user</text>
+<polygon fill="none" stroke="#bbc5d4" points="316.93,-537.6 316.93,-566.4 428.51,-566.4 428.51,-537.6 316.93,-537.6"/>
+<text xml:space="preserve" text-anchor="start" x="322.93" y="-546.4" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="316.93,-508.8 316.93,-537.6 428.51,-537.6 428.51,-508.8 316.93,-508.8"/>
+<text xml:space="preserve" text-anchor="start" x="322.93" y="-517.6" font-family="Arial" font-size="14.00">territory_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;accounts_notification -->
+<g id="edge1" class="edge">
+<title>accounts_user&#45;&gt;accounts_notification</title>
+<path fill="none" stroke="#64748b" d="M383.56,-508.81C405.15,-426.44 464.98,-255 588.8,-255 588.8,-255 588.8,-255 1190.61,-255 1427.05,-255 1468.44,-630.82 1475.15,-798.2"/>
+<polygon fill="#64748b" stroke="#64748b" points="1473.22,-798.11 1475.35,-803.53 1477.07,-797.96 1473.22,-798.11"/>
+<text xml:space="preserve" text-anchor="middle" x="839.81" y="-257.7" font-family="Arial" font-size="9.00">recipient</text>
+</g>
+<!-- catalog_statusevent -->
+<g id="node3" class="node">
+<title>catalog_statusevent</title>
+<polygon fill="#2d3a89" stroke="none" points="766.51,-905.8 766.51,-934.6 913.12,-934.6 913.12,-905.8 766.51,-905.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="766.51,-905.8 766.51,-934.6 913.12,-934.6 913.12,-905.8 766.51,-905.8"/>
+<text xml:space="preserve" text-anchor="start" x="772.51" y="-917" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_statusevent</text>
+<polygon fill="none" stroke="#bbc5d4" points="766.51,-877 766.51,-905.8 913.12,-905.8 913.12,-877 766.51,-877"/>
+<text xml:space="preserve" text-anchor="start" x="772.51" y="-885.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="766.51,-848.2 766.51,-877 913.12,-877 913.12,-848.2 766.51,-848.2"/>
+<text xml:space="preserve" text-anchor="start" x="772.51" y="-857" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="766.51,-819.4 766.51,-848.2 913.12,-848.2 913.12,-819.4 766.51,-819.4"/>
+<text xml:space="preserve" text-anchor="start" x="772.51" y="-828.2" font-family="Arial" font-size="14.00">actor_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_statusevent -->
+<g id="edge22" class="edge">
+<title>accounts_user&#45;&gt;catalog_statusevent</title>
+<path fill="none" stroke="#64748b" d="M428.18,-586.36C454.99,-602.63 488.08,-621.79 518.82,-637 604.91,-679.6 654.5,-647.63 718.79,-719 744.2,-747.22 721.57,-769.51 742.79,-801 748.19,-809.02 754.71,-816.59 761.78,-823.62"/>
+<polygon fill="#64748b" stroke="#64748b" points="760.36,-824.93 765.65,-827.35 763.02,-822.15 760.36,-824.93"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-678.94" font-family="Arial" font-size="9.00">actor</text>
+</g>
+<!-- catalog_comment -->
+<g id="node8" class="node">
+<title>catalog_comment</title>
+<polygon fill="#2d3a89" stroke="none" points="769.24,-705.2 769.24,-734 910.39,-734 910.39,-705.2 769.24,-705.2"/>
+<polygon fill="none" stroke="#bbc5d4" points="769.24,-705.2 769.24,-734 910.39,-734 910.39,-705.2 769.24,-705.2"/>
+<text xml:space="preserve" text-anchor="start" x="780.3" y="-716.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_comment</text>
+<polygon fill="none" stroke="#bbc5d4" points="769.24,-676.4 769.24,-705.2 910.39,-705.2 910.39,-676.4 769.24,-676.4"/>
+<text xml:space="preserve" text-anchor="start" x="775.24" y="-685.2" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="769.24,-647.6 769.24,-676.4 910.39,-676.4 910.39,-647.6 769.24,-647.6"/>
+<text xml:space="preserve" text-anchor="start" x="775.24" y="-656.4" font-family="Arial" font-size="14.00">text_report · JSONB</text>
+<polygon fill="none" stroke="#bbc5d4" points="769.24,-618.8 769.24,-647.6 910.39,-647.6 910.39,-618.8 769.24,-618.8"/>
+<text xml:space="preserve" text-anchor="start" x="775.24" y="-627.6" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="769.24,-590 769.24,-618.8 910.39,-618.8 910.39,-590 769.24,-590"/>
+<text xml:space="preserve" text-anchor="start" x="775.24" y="-598.8" font-family="Arial" font-size="14.00">author_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_comment -->
+<g id="edge6" class="edge">
+<title>accounts_user&#45;&gt;catalog_comment</title>
+<path fill="none" stroke="#64748b" d="M428.44,-564.94C511.34,-584.55 669.01,-621.84 762.93,-644.05"/>
+<polygon fill="#64748b" stroke="#64748b" points="762.32,-645.89 768.11,-645.28 763.2,-642.14 762.32,-645.89"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-622.43" font-family="Arial" font-size="9.00">author</text>
+</g>
+<!-- catalog_initiative -->
+<g id="node9" class="node">
+<title>catalog_initiative</title>
+<polygon fill="#2d3a89" stroke="none" points="518.82,-1049 518.82,-1077.8 660.78,-1077.8 660.78,-1049 518.82,-1049"/>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-1049 518.82,-1077.8 660.78,-1077.8 660.78,-1049 518.82,-1049"/>
+<text xml:space="preserve" text-anchor="start" x="533" y="-1060.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_initiative</text>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-1020.2 518.82,-1049 660.78,-1049 660.78,-1020.2 518.82,-1020.2"/>
+<text xml:space="preserve" text-anchor="start" x="524.82" y="-1029" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-991.4 518.82,-1020.2 660.78,-1020.2 660.78,-991.4 518.82,-991.4"/>
+<text xml:space="preserve" text-anchor="start" x="524.82" y="-1000.2" font-family="Arial" font-size="14.00">text_report · JSONB</text>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-962.6 518.82,-991.4 660.78,-991.4 660.78,-962.6 518.82,-962.6"/>
+<text xml:space="preserve" text-anchor="start" x="524.82" y="-971.4" font-family="Arial" font-size="14.00">merged_into_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-933.8 518.82,-962.6 660.78,-962.6 660.78,-933.8 518.82,-933.8"/>
+<text xml:space="preserve" text-anchor="start" x="524.82" y="-942.6" font-family="Arial" font-size="14.00">category_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-905 518.82,-933.8 660.78,-933.8 660.78,-905 518.82,-905"/>
+<text xml:space="preserve" text-anchor="start" x="524.82" y="-913.8" font-family="Arial" font-size="14.00">author_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="518.82,-876.2 518.82,-905 660.78,-905 660.78,-876.2 518.82,-876.2"/>
+<text xml:space="preserve" text-anchor="start" x="524.82" y="-885" font-family="Arial" font-size="14.00">territory_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_initiative -->
+<g id="edge15" class="edge">
+<title>accounts_user&#45;&gt;catalog_initiative</title>
+<path fill="none" stroke="#64748b" d="M387.85,-594.99C403.36,-640.29 430.11,-713.23 460.3,-773 476.78,-805.62 496.97,-839.72 516.41,-870.5"/>
+<polygon fill="#64748b" stroke="#64748b" points="514.65,-871.31 519.22,-874.93 517.9,-869.25 514.65,-871.31"/>
+<text xml:space="preserve" text-anchor="middle" x="477.56" y="-833.64" font-family="Arial" font-size="9.00">author</text>
+</g>
+<!-- catalog_commentreport -->
+<g id="node10" class="node">
+<title>catalog_commentreport</title>
+<polygon fill="#2d3a89" stroke="none" points="1103.87,-637.6 1103.87,-666.4 1275.35,-666.4 1275.35,-637.6 1103.87,-637.6"/>
+<polygon fill="none" stroke="#bbc5d4" points="1103.87,-637.6 1103.87,-666.4 1275.35,-666.4 1275.35,-637.6 1103.87,-637.6"/>
+<text xml:space="preserve" text-anchor="start" x="1109.87" y="-648.8" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_commentreport</text>
+<polygon fill="none" stroke="#bbc5d4" points="1103.87,-608.8 1103.87,-637.6 1275.35,-637.6 1275.35,-608.8 1103.87,-608.8"/>
+<text xml:space="preserve" text-anchor="start" x="1109.87" y="-617.6" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1103.87,-580 1103.87,-608.8 1275.35,-608.8 1275.35,-580 1103.87,-580"/>
+<text xml:space="preserve" text-anchor="start" x="1109.87" y="-588.8" font-family="Arial" font-size="14.00">comment_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1103.87,-551.2 1103.87,-580 1275.35,-580 1275.35,-551.2 1103.87,-551.2"/>
+<text xml:space="preserve" text-anchor="start" x="1109.87" y="-560" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1103.87,-522.4 1103.87,-551.2 1275.35,-551.2 1275.35,-522.4 1103.87,-522.4"/>
+<text xml:space="preserve" text-anchor="start" x="1109.87" y="-531.2" font-family="Arial" font-size="14.00">reporter_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1103.87,-493.6 1103.87,-522.4 1275.35,-522.4 1275.35,-493.6 1103.87,-493.6"/>
+<text xml:space="preserve" text-anchor="start" x="1109.87" y="-502.4" font-family="Arial" font-size="14.00">reviewer_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_commentreport -->
+<g id="edge9" class="edge">
+<title>accounts_user&#45;&gt;catalog_commentreport</title>
+<path fill="none" stroke="#64748b" d="M412.27,-509.15C426.75,-493.94 443.72,-477.11 460.3,-463 484.48,-442.42 490.99,-437.29 518.82,-422 685.63,-330.36 760.95,-256.3 936.84,-329 1014.76,-361.2 1081.2,-430.5 1126.23,-488.14"/>
+<polygon fill="#64748b" stroke="#64748b" points="1124.71,-489.31 1129.6,-492.48 1127.75,-486.95 1124.71,-489.31"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-331.44" font-family="Arial" font-size="9.00">reporter</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_commentreport -->
+<g id="edge10" class="edge">
+<title>accounts_user&#45;&gt;catalog_commentreport</title>
+<path fill="none" stroke="#64748b" d="M428.45,-553.88C565.9,-558.6 926.73,-571 1097.07,-576.85"/>
+<polygon fill="#64748b" stroke="#64748b" points="1096.97,-578.78 1102.53,-577.04 1097.1,-574.93 1096.97,-578.78"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-566.45" font-family="Arial" font-size="9.00">reviewer</text>
+</g>
+<!-- catalog_favorite -->
+<g id="node11" class="node">
+<title>catalog_favorite</title>
+<polygon fill="#2d3a89" stroke="none" points="780.13,-1185.8 780.13,-1214.6 899.5,-1214.6 899.5,-1185.8 780.13,-1185.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="780.13,-1185.8 780.13,-1214.6 899.5,-1214.6 899.5,-1185.8 780.13,-1185.8"/>
+<text xml:space="preserve" text-anchor="start" x="786.13" y="-1197" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_favorite</text>
+<polygon fill="none" stroke="#bbc5d4" points="780.13,-1157 780.13,-1185.8 899.5,-1185.8 899.5,-1157 780.13,-1157"/>
+<text xml:space="preserve" text-anchor="start" x="786.13" y="-1165.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="780.13,-1128.2 780.13,-1157 899.5,-1157 899.5,-1128.2 780.13,-1128.2"/>
+<text xml:space="preserve" text-anchor="start" x="786.13" y="-1137" font-family="Arial" font-size="14.00">account_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="780.13,-1099.4 780.13,-1128.2 899.5,-1128.2 899.5,-1099.4 780.13,-1099.4"/>
+<text xml:space="preserve" text-anchor="start" x="786.13" y="-1108.2" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_favorite -->
+<g id="edge11" class="edge">
+<title>accounts_user&#45;&gt;catalog_favorite</title>
+<path fill="none" stroke="#64748b" d="M378.47,-594.81C392.67,-714.6 438.84,-1048.96 518.82,-1119 588.54,-1180.06 702.02,-1178.01 773.43,-1168.95"/>
+<polygon fill="#64748b" stroke="#64748b" points="773.51,-1170.89 778.71,-1168.26 773.01,-1167.07 773.51,-1170.89"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-1174.49" font-family="Arial" font-size="9.00">account</text>
+</g>
+<!-- catalog_initiativecorrection -->
+<g id="node12" class="node">
+<title>catalog_initiativecorrection</title>
+<polygon fill="#2d3a89" stroke="none" points="742.79,-485.6 742.79,-514.4 936.84,-514.4 936.84,-485.6 742.79,-485.6"/>
+<polygon fill="none" stroke="#bbc5d4" points="742.79,-485.6 742.79,-514.4 936.84,-514.4 936.84,-485.6 742.79,-485.6"/>
+<text xml:space="preserve" text-anchor="start" x="748.79" y="-496.8" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_initiativecorrection</text>
+<polygon fill="none" stroke="#bbc5d4" points="742.79,-456.8 742.79,-485.6 936.84,-485.6 936.84,-456.8 742.79,-456.8"/>
+<text xml:space="preserve" text-anchor="start" x="748.79" y="-465.6" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="742.79,-428 742.79,-456.8 936.84,-456.8 936.84,-428 742.79,-428"/>
+<text xml:space="preserve" text-anchor="start" x="748.79" y="-436.8" font-family="Arial" font-size="14.00">text_report · JSONB</text>
+<polygon fill="none" stroke="#bbc5d4" points="742.79,-399.2 742.79,-428 936.84,-428 936.84,-399.2 742.79,-399.2"/>
+<text xml:space="preserve" text-anchor="start" x="748.79" y="-408" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="742.79,-370.4 742.79,-399.2 936.84,-399.2 936.84,-370.4 742.79,-370.4"/>
+<text xml:space="preserve" text-anchor="start" x="748.79" y="-379.2" font-family="Arial" font-size="14.00">author_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="742.79,-341.6 742.79,-370.4 936.84,-370.4 936.84,-341.6 742.79,-341.6"/>
+<text xml:space="preserve" text-anchor="start" x="748.79" y="-350.4" font-family="Arial" font-size="14.00">reviewer_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_initiativecorrection -->
+<g id="edge18" class="edge">
+<title>accounts_user&#45;&gt;catalog_initiativecorrection</title>
+<path fill="none" stroke="#64748b" d="M423.23,-509.1C434.93,-500.12 447.69,-491.2 460.3,-484 544.76,-435.8 656.39,-424.41 736.5,-423.5"/>
+<polygon fill="#64748b" stroke="#64748b" points="736.19,-425.42 741.67,-423.45 736.16,-421.57 736.19,-425.42"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-458.65" font-family="Arial" font-size="9.00">author</text>
+</g>
+<!-- accounts_user&#45;&gt;catalog_initiativecorrection -->
+<g id="edge19" class="edge">
+<title>accounts_user&#45;&gt;catalog_initiativecorrection</title>
+<path fill="none" stroke="#64748b" d="M428.16,-539.76C438.81,-537.45 449.89,-535.1 460.3,-533 486.23,-527.76 492.8,-526.96 518.82,-522.2 607.67,-505.96 632.9,-513.95 718.79,-486 724.61,-484.11 730.5,-481.99 736.4,-479.7"/>
+<polygon fill="#64748b" stroke="#64748b" points="736.98,-481.54 741.39,-477.73 735.56,-477.96 736.98,-481.54"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-524.9" font-family="Arial" font-size="9.00">reviewer</text>
+</g>
+<!-- decisions_review -->
+<g id="node14" class="node">
+<title>decisions_review</title>
+<polygon fill="#2d3a89" stroke="none" points="775.84,-1045.8 775.84,-1074.6 903.79,-1074.6 903.79,-1045.8 775.84,-1045.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="775.84,-1045.8 775.84,-1074.6 903.79,-1074.6 903.79,-1045.8 775.84,-1045.8"/>
+<text xml:space="preserve" text-anchor="start" x="781.84" y="-1057" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">decisions_review</text>
+<polygon fill="none" stroke="#bbc5d4" points="775.84,-1017 775.84,-1045.8 903.79,-1045.8 903.79,-1017 775.84,-1017"/>
+<text xml:space="preserve" text-anchor="start" x="781.84" y="-1025.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="775.84,-988.2 775.84,-1017 903.79,-1017 903.79,-988.2 775.84,-988.2"/>
+<text xml:space="preserve" text-anchor="start" x="781.84" y="-997" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="775.84,-959.4 775.84,-988.2 903.79,-988.2 903.79,-959.4 775.84,-959.4"/>
+<text xml:space="preserve" text-anchor="start" x="781.84" y="-968.2" font-family="Arial" font-size="14.00">reviewer_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;decisions_review -->
+<g id="edge24" class="edge">
+<title>accounts_user&#45;&gt;decisions_review</title>
+<path fill="none" stroke="#64748b" d="M415.67,-594.84C472.11,-652.76 575.31,-759.57 660.78,-853.2 670.11,-863.42 732.57,-937.65 742.79,-947 751.46,-954.93 761.02,-962.8 770.65,-970.24"/>
+<polygon fill="#64748b" stroke="#64748b" points="769.26,-971.6 774.8,-973.41 771.6,-968.54 769.26,-971.6"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-855.9" font-family="Arial" font-size="9.00">reviewer</text>
+</g>
+<!-- polls_ballot -->
+<g id="node15" class="node">
+<title>polls_ballot</title>
+<polygon fill="#2d3a89" stroke="none" points="778.57,-1325.8 778.57,-1354.6 901.06,-1354.6 901.06,-1325.8 778.57,-1325.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-1325.8 778.57,-1354.6 901.06,-1354.6 901.06,-1325.8 778.57,-1325.8"/>
+<text xml:space="preserve" text-anchor="start" x="800.92" y="-1337" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_ballot</text>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-1297 778.57,-1325.8 901.06,-1325.8 901.06,-1297 778.57,-1297"/>
+<text xml:space="preserve" text-anchor="start" x="784.57" y="-1305.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-1268.2 778.57,-1297 901.06,-1297 901.06,-1268.2 778.57,-1268.2"/>
+<text xml:space="preserve" text-anchor="start" x="784.57" y="-1277" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-1239.4 778.57,-1268.2 901.06,-1268.2 901.06,-1239.4 778.57,-1239.4"/>
+<text xml:space="preserve" text-anchor="start" x="784.57" y="-1248.2" font-family="Arial" font-size="14.00">organizer_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;polls_ballot -->
+<g id="edge26" class="edge">
+<title>accounts_user&#45;&gt;polls_ballot</title>
+<path fill="none" stroke="#64748b" d="M377.56,-594.96C389.98,-724.04 433.3,-1104.7 518.82,-1189 587.59,-1256.79 700.31,-1282.05 771.97,-1291.45"/>
+<polygon fill="#64748b" stroke="#64748b" points="771.57,-1293.34 777.27,-1292.12 772.06,-1289.52 771.57,-1293.34"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-1269.63" font-family="Arial" font-size="9.00">organizer</text>
+</g>
+<!-- polls_vote -->
+<g id="node19" class="node">
+<title>polls_vote</title>
+<polygon fill="#2d3a89" stroke="none" points="2074.99,-1127.2 2074.99,-1156 2188.16,-1156 2188.16,-1127.2 2074.99,-1127.2"/>
+<polygon fill="none" stroke="#bbc5d4" points="2074.99,-1127.2 2074.99,-1156 2188.16,-1156 2188.16,-1127.2 2074.99,-1127.2"/>
+<text xml:space="preserve" text-anchor="start" x="2096.95" y="-1138.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_vote</text>
+<polygon fill="none" stroke="#bbc5d4" points="2074.99,-1098.4 2074.99,-1127.2 2188.16,-1127.2 2188.16,-1098.4 2074.99,-1098.4"/>
+<text xml:space="preserve" text-anchor="start" x="2080.99" y="-1107.2" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="2074.99,-1069.6 2074.99,-1098.4 2188.16,-1098.4 2188.16,-1069.6 2074.99,-1069.6"/>
+<text xml:space="preserve" text-anchor="start" x="2080.99" y="-1078.4" font-family="Arial" font-size="14.00">round_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="2074.99,-1040.8 2074.99,-1069.6 2188.16,-1069.6 2188.16,-1040.8 2074.99,-1040.8"/>
+<text xml:space="preserve" text-anchor="start" x="2080.99" y="-1049.6" font-family="Arial" font-size="14.00">account_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="2074.99,-1012 2074.99,-1040.8 2188.16,-1040.8 2188.16,-1012 2074.99,-1012"/>
+<text xml:space="preserve" text-anchor="start" x="2080.99" y="-1020.8" font-family="Arial" font-size="14.00">option_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;polls_vote -->
+<g id="edge36" class="edge">
+<title>accounts_user&#45;&gt;polls_vote</title>
+<path fill="none" stroke="#64748b" d="M376.79,-509.04C383.48,-434.23 403.64,-276.59 460.3,-157 478.25,-119.11 492.3,-115.48 518.82,-83 549.34,-45.63 540.55,0 588.8,0 588.8,0 588.8,0 1929.79,0 2032.07,0 2103.53,-755.71 2124.33,-1005.16"/>
+<polygon fill="#64748b" stroke="#64748b" points="2122.4,-1005.21 2124.78,-1010.53 2126.24,-1004.89 2122.4,-1005.21"/>
+<text xml:space="preserve" text-anchor="middle" x="1336.69" y="-2.7" font-family="Arial" font-size="9.00">account</text>
+</g>
+<!-- surveys_survey -->
+<g id="node21" class="node">
+<title>surveys_survey</title>
+<polygon fill="#2d3a89" stroke="none" points="778.57,-175.8 778.57,-204.6 901.06,-204.6 901.06,-175.8 778.57,-175.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-175.8 778.57,-204.6 901.06,-204.6 901.06,-175.8 778.57,-175.8"/>
+<text xml:space="preserve" text-anchor="start" x="786.88" y="-187" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">surveys_survey</text>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-147 778.57,-175.8 901.06,-175.8 901.06,-147 778.57,-147"/>
+<text xml:space="preserve" text-anchor="start" x="784.57" y="-155.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-118.2 778.57,-147 901.06,-147 901.06,-118.2 778.57,-118.2"/>
+<text xml:space="preserve" text-anchor="start" x="784.57" y="-127" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="778.57,-89.4 778.57,-118.2 901.06,-118.2 901.06,-89.4 778.57,-89.4"/>
+<text xml:space="preserve" text-anchor="start" x="784.57" y="-98.2" font-family="Arial" font-size="14.00">organizer_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;surveys_survey -->
+<g id="edge43" class="edge">
+<title>accounts_user&#45;&gt;surveys_survey</title>
+<path fill="none" stroke="#64748b" d="M380.02,-508.83C392.17,-431.46 421.14,-273.75 460.3,-236 544.44,-154.88 687.9,-142.77 771.96,-143.44"/>
+<polygon fill="#64748b" stroke="#64748b" points="771.87,-145.36 777.39,-143.51 771.91,-141.51 771.87,-145.36"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-195.62" font-family="Arial" font-size="9.00">organizer</text>
+</g>
+<!-- surveys_surveyresponse -->
+<g id="node22" class="node">
+<title>surveys_surveyresponse</title>
+<polygon fill="#2d3a89" stroke="none" points="1099.55,-149.8 1099.55,-178.6 1279.66,-178.6 1279.66,-149.8 1099.55,-149.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="1099.55,-149.8 1099.55,-178.6 1279.66,-178.6 1279.66,-149.8 1099.55,-149.8"/>
+<text xml:space="preserve" text-anchor="start" x="1105.55" y="-161" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">surveys_surveyresponse</text>
+<polygon fill="none" stroke="#bbc5d4" points="1099.55,-121 1099.55,-149.8 1279.66,-149.8 1279.66,-121 1099.55,-121"/>
+<text xml:space="preserve" text-anchor="start" x="1105.55" y="-129.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1099.55,-92.2 1099.55,-121 1279.66,-121 1279.66,-92.2 1099.55,-92.2"/>
+<text xml:space="preserve" text-anchor="start" x="1105.55" y="-101" font-family="Arial" font-size="14.00">survey_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1099.55,-63.4 1099.55,-92.2 1279.66,-92.2 1279.66,-63.4 1099.55,-63.4"/>
+<text xml:space="preserve" text-anchor="start" x="1105.55" y="-72.2" font-family="Arial" font-size="14.00">account_id · FK</text>
+</g>
+<!-- accounts_user&#45;&gt;surveys_surveyresponse -->
+<g id="edge45" class="edge">
+<title>accounts_user&#45;&gt;surveys_surveyresponse</title>
+<path fill="none" stroke="#64748b" d="M373.18,-509.01C374.74,-420.9 392.71,-221.68 518.82,-145 697.55,-36.32 955.55,-68.44 1093.35,-97.21"/>
+<polygon fill="#64748b" stroke="#64748b" points="1092.56,-99.01 1098.34,-98.26 1093.36,-95.24 1092.56,-99.01"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-85.78" font-family="Arial" font-size="9.00">account</text>
+</g>
+<!-- catalog_statusevent&#45;&gt;accounts_notification -->
+<g id="edge2" class="edge">
+<title>catalog_statusevent&#45;&gt;accounts_notification</title>
+<path fill="none" stroke="#64748b" d="M913.08,-877C1031.5,-877 1266.26,-877 1392,-877"/>
+<polygon fill="#64748b" stroke="#64748b" points="1392,-878.93 1397.5,-877 1392,-875.08 1392,-878.93"/>
+<text xml:space="preserve" text-anchor="middle" x="1189.61" y="-879.7" font-family="Arial" font-size="9.00">status_event</text>
+</g>
+<!-- polls_votinground -->
+<g id="node4" class="node">
+<title>polls_votinground</title>
+<polygon fill="#2d3a89" stroke="none" points="1122.56,-1189.8 1122.56,-1218.6 1256.66,-1218.6 1256.66,-1189.8 1122.56,-1189.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="1122.56,-1189.8 1122.56,-1218.6 1256.66,-1218.6 1256.66,-1189.8 1122.56,-1189.8"/>
+<text xml:space="preserve" text-anchor="start" x="1128.56" y="-1201" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_votinground</text>
+<polygon fill="none" stroke="#bbc5d4" points="1122.56,-1161 1122.56,-1189.8 1256.66,-1189.8 1256.66,-1161 1122.56,-1161"/>
+<text xml:space="preserve" text-anchor="start" x="1128.56" y="-1169.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1122.56,-1132.2 1122.56,-1161 1256.66,-1161 1256.66,-1132.2 1122.56,-1132.2"/>
+<text xml:space="preserve" text-anchor="start" x="1128.56" y="-1141" font-family="Arial" font-size="14.00">ballot_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1122.56,-1103.4 1122.56,-1132.2 1256.66,-1132.2 1256.66,-1103.4 1122.56,-1103.4"/>
+<text xml:space="preserve" text-anchor="start" x="1128.56" y="-1112.2" font-family="Arial" font-size="14.00">review_id · FK</text>
+</g>
+<!-- polls_votinground&#45;&gt;accounts_notification -->
+<g id="edge3" class="edge">
+<title>polls_votinground&#45;&gt;accounts_notification</title>
+<path fill="none" stroke="#64748b" d="M1248.39,-1103.53C1291.8,-1060.36 1351.68,-1000.8 1399.15,-953.59"/>
+<polygon fill="#64748b" stroke="#64748b" points="1400.38,-955.08 1402.92,-949.83 1397.66,-952.35 1400.38,-955.08"/>
+<text xml:space="preserve" text-anchor="middle" x="1336.69" y="-1047.14" font-family="Arial" font-size="9.00">round</text>
+</g>
+<!-- polls_contestcycle -->
+<g id="node16" class="node">
+<title>polls_contestcycle</title>
+<polygon fill="#2d3a89" stroke="none" points="1393.71,-1314.2 1393.71,-1343 1560.59,-1343 1560.59,-1314.2 1393.71,-1314.2"/>
+<polygon fill="none" stroke="#bbc5d4" points="1393.71,-1314.2 1393.71,-1343 1560.59,-1343 1560.59,-1314.2 1393.71,-1314.2"/>
+<text xml:space="preserve" text-anchor="start" x="1414.51" y="-1325.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_contestcycle</text>
+<polygon fill="none" stroke="#bbc5d4" points="1393.71,-1285.4 1393.71,-1314.2 1560.59,-1314.2 1560.59,-1285.4 1393.71,-1285.4"/>
+<text xml:space="preserve" text-anchor="start" x="1399.71" y="-1294.2" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1393.71,-1256.6 1393.71,-1285.4 1560.59,-1285.4 1560.59,-1256.6 1393.71,-1256.6"/>
+<text xml:space="preserve" text-anchor="start" x="1399.71" y="-1265.4" font-family="Arial" font-size="14.00">ballot_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1393.71,-1227.8 1393.71,-1256.6 1560.59,-1256.6 1560.59,-1227.8 1393.71,-1227.8"/>
+<text xml:space="preserve" text-anchor="start" x="1399.71" y="-1236.6" font-family="Arial" font-size="14.00">qualifying_round_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1393.71,-1199 1393.71,-1227.8 1560.59,-1227.8 1560.59,-1199 1393.71,-1199"/>
+<text xml:space="preserve" text-anchor="start" x="1399.71" y="-1207.8" font-family="Arial" font-size="14.00">final_round_id · FK</text>
+</g>
+<!-- polls_votinground&#45;&gt;polls_contestcycle -->
+<g id="edge28" class="edge">
+<title>polls_votinground&#45;&gt;polls_contestcycle</title>
+<path fill="none" stroke="#64748b" d="M1256.48,-1176.02C1290.86,-1184.81 1333.24,-1197.14 1369.71,-1212.2 1375.71,-1214.68 1381.81,-1217.41 1387.89,-1220.3"/>
+<polygon fill="#64748b" stroke="#64748b" points="1386.8,-1221.91 1392.59,-1222.57 1388.48,-1218.44 1386.8,-1221.91"/>
+<text xml:space="preserve" text-anchor="middle" x="1336.69" y="-1214.9" font-family="Arial" font-size="9.00">qualifying_round</text>
+</g>
+<!-- polls_votinground&#45;&gt;polls_contestcycle -->
+<g id="edge29" class="edge">
+<title>polls_votinground&#45;&gt;polls_contestcycle</title>
+<path fill="none" stroke="#64748b" d="M1256.45,-1201.98C1271.6,-1210.35 1287.9,-1218.56 1303.66,-1225 1330.22,-1235.85 1360.13,-1244.87 1387.49,-1251.96"/>
+<polygon fill="#64748b" stroke="#64748b" points="1386.75,-1253.76 1392.55,-1253.26 1387.7,-1250.03 1386.75,-1253.76"/>
+<text xml:space="preserve" text-anchor="middle" x="1336.69" y="-1249.57" font-family="Arial" font-size="9.00">final_round</text>
+</g>
+<!-- polls_votinground&#45;&gt;polls_vote -->
+<g id="edge35" class="edge">
+<title>polls_votinground&#45;&gt;polls_vote</title>
+<path fill="none" stroke="#64748b" d="M1256.47,-1132.66C1313.49,-1110.7 1398.75,-1084 1476.15,-1084 1476.15,-1084 1476.15,-1084 1929.79,-1084 1976.25,-1084 2028.76,-1084 2068.43,-1084"/>
+<polygon fill="#64748b" stroke="#64748b" points="2068.17,-1085.93 2073.67,-1084 2068.17,-1082.08 2068.17,-1085.93"/>
+<text xml:space="preserve" text-anchor="middle" x="1699.84" y="-1086.7" font-family="Arial" font-size="9.00">round</text>
+</g>
+<!-- polls_votingoption -->
+<g id="node20" class="node">
+<title>polls_votingoption</title>
+<polygon fill="#2d3a89" stroke="none" points="1860.19,-1208.8 1860.19,-1237.6 1997.4,-1237.6 1997.4,-1208.8 1860.19,-1208.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="1860.19,-1208.8 1860.19,-1237.6 1997.4,-1237.6 1997.4,-1208.8 1860.19,-1208.8"/>
+<text xml:space="preserve" text-anchor="start" x="1866.19" y="-1220" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_votingoption</text>
+<polygon fill="none" stroke="#bbc5d4" points="1860.19,-1180 1860.19,-1208.8 1997.4,-1208.8 1997.4,-1180 1860.19,-1180"/>
+<text xml:space="preserve" text-anchor="start" x="1866.19" y="-1188.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1860.19,-1151.2 1860.19,-1180 1997.4,-1180 1997.4,-1151.2 1860.19,-1151.2"/>
+<text xml:space="preserve" text-anchor="start" x="1866.19" y="-1160" font-family="Arial" font-size="14.00">round_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1860.19,-1122.4 1860.19,-1151.2 1997.4,-1151.2 1997.4,-1122.4 1860.19,-1122.4"/>
+<text xml:space="preserve" text-anchor="start" x="1866.19" y="-1131.2" font-family="Arial" font-size="14.00">candidate_id · FK</text>
+</g>
+<!-- polls_votinground&#45;&gt;polls_votingoption -->
+<g id="edge38" class="edge">
+<title>polls_votinground&#45;&gt;polls_votingoption</title>
+<path fill="none" stroke="#64748b" d="M1256.35,-1162.69C1393.48,-1166.23 1709.21,-1174.37 1853.46,-1178.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="1853.14,-1180 1858.69,-1178.22 1853.24,-1176.15 1853.14,-1180"/>
+<text xml:space="preserve" text-anchor="middle" x="1596.1" y="-1174.29" font-family="Arial" font-size="9.00">round</text>
+</g>
+<!-- accounts_passwordresetrequest -->
+<g id="node5" class="node">
+<title>accounts_passwordresetrequest</title>
+<polygon fill="#2d3a89" stroke="none" points="0,-1062 0,-1090.8 230.64,-1090.8 230.64,-1062 0,-1062"/>
+<polygon fill="none" stroke="#bbc5d4" points="0,-1062 0,-1090.8 230.64,-1090.8 230.64,-1062 0,-1062"/>
+<text xml:space="preserve" text-anchor="start" x="6" y="-1073.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">accounts_passwordresetrequest</text>
+<polygon fill="none" stroke="#bbc5d4" points="0,-1033.2 0,-1062 230.64,-1062 230.64,-1033.2 0,-1033.2"/>
+<text xml:space="preserve" text-anchor="start" x="6" y="-1042" font-family="Arial" font-size="14.00">id · PK</text>
+</g>
+<!-- catalog_territory -->
+<g id="node6" class="node">
+<title>catalog_territory</title>
+<polygon fill="#2d3a89" stroke="none" points="54.08,-979 54.08,-1007.8 176.56,-1007.8 176.56,-979 54.08,-979"/>
+<polygon fill="none" stroke="#bbc5d4" points="54.08,-979 54.08,-1007.8 176.56,-1007.8 176.56,-979 54.08,-979"/>
+<text xml:space="preserve" text-anchor="start" x="60.08" y="-990.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_territory</text>
+<polygon fill="none" stroke="#bbc5d4" points="54.08,-950.2 54.08,-979 176.56,-979 176.56,-950.2 54.08,-950.2"/>
+<text xml:space="preserve" text-anchor="start" x="60.08" y="-959" font-family="Arial" font-size="14.00">key · PK</text>
+</g>
+<!-- catalog_territory&#45;&gt;accounts_user -->
+<g id="edge4" class="edge">
+<title>catalog_territory&#45;&gt;accounts_user</title>
+<path fill="none" stroke="#64748b" d="M133.47,-950.32C176.43,-878.5 289,-690.3 342.58,-600.73"/>
+<polygon fill="#64748b" stroke="#64748b" points="344.07,-601.98 345.24,-596.27 340.77,-600 344.07,-601.98"/>
+<text xml:space="preserve" text-anchor="middle" x="269.89" y="-742.63" font-family="Arial" font-size="9.00">territory</text>
+</g>
+<!-- catalog_territory&#45;&gt;catalog_initiative -->
+<g id="edge16" class="edge">
+<title>catalog_territory&#45;&gt;catalog_initiative</title>
+<path fill="none" stroke="#64748b" d="M176.49,-989.71C196.06,-995.91 216.39,-1005.67 230.64,-1021 316.88,-1113.79 207.98,-1218.75 309.14,-1295 354.27,-1329.02 388.47,-1325.11 436.3,-1295 438.83,-1293.41 494.84,-1175.8 538.26,-1084.08"/>
+<polygon fill="#64748b" stroke="#64748b" points="539.97,-1084.96 540.58,-1079.17 536.49,-1083.31 539.97,-1084.96"/>
+<text xml:space="preserve" text-anchor="middle" x="372.72" y="-1321.77" font-family="Arial" font-size="9.00">territory</text>
+</g>
+<!-- catalog_category -->
+<g id="node7" class="node">
+<title>catalog_category</title>
+<polygon fill="#2d3a89" stroke="none" points="309.14,-1254 309.14,-1282.8 436.3,-1282.8 436.3,-1254 309.14,-1254"/>
+<polygon fill="none" stroke="#bbc5d4" points="309.14,-1254 309.14,-1282.8 436.3,-1282.8 436.3,-1254 309.14,-1254"/>
+<text xml:space="preserve" text-anchor="start" x="315.14" y="-1265.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_category</text>
+<polygon fill="none" stroke="#bbc5d4" points="309.14,-1225.2 309.14,-1254 436.3,-1254 436.3,-1225.2 309.14,-1225.2"/>
+<text xml:space="preserve" text-anchor="start" x="315.14" y="-1234" font-family="Arial" font-size="14.00">id · PK</text>
+</g>
+<!-- catalog_category&#45;&gt;catalog_initiative -->
+<g id="edge14" class="edge">
+<title>catalog_category&#45;&gt;catalog_initiative</title>
+<path fill="none" stroke="#64748b" d="M395.93,-1225.4C423.79,-1189.52 472.98,-1126.17 514.7,-1072.43"/>
+<polygon fill="#64748b" stroke="#64748b" points="516.19,-1073.65 518.05,-1068.12 513.15,-1071.29 516.19,-1073.65"/>
+<text xml:space="preserve" text-anchor="middle" x="477.56" y="-1143.01" font-family="Arial" font-size="9.00">category</text>
+</g>
+<!-- catalog_comment&#45;&gt;catalog_commentreport -->
+<g id="edge7" class="edge">
+<title>catalog_comment&#45;&gt;catalog_commentreport</title>
+<path fill="none" stroke="#64748b" d="M910.36,-645.6C964.09,-632.93 1038.91,-615.29 1097.44,-601.49"/>
+<polygon fill="#64748b" stroke="#64748b" points="1097.75,-603.4 1102.66,-600.26 1096.86,-599.65 1097.75,-603.4"/>
+<text xml:space="preserve" text-anchor="middle" x="1018.2" y="-635.84" font-family="Arial" font-size="9.00">comment</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_statusevent -->
+<g id="edge21" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_statusevent</title>
+<path fill="none" stroke="#64748b" d="M660.55,-948.88C691.57,-936.37 728.25,-921.58 760.24,-908.68"/>
+<polygon fill="#64748b" stroke="#64748b" points="760.79,-910.54 765.17,-906.69 759.35,-906.97 760.79,-910.54"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-941.6" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_comment -->
+<g id="edge5" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_comment</title>
+<path fill="none" stroke="#64748b" d="M618.45,-876.23C633.27,-835.4 654.8,-789.82 684.78,-755.2 706.27,-730.38 736.05,-710.24 763.71,-695.12"/>
+<polygon fill="#64748b" stroke="#64748b" points="764.31,-696.98 768.24,-692.68 762.49,-693.59 764.31,-696.98"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-757.9" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_initiative -->
+<g id="edge13" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_initiative</title>
+<path fill="none" stroke="#64748b" d="M570.75,-1077.68C573.72,-1092.66 580.07,-1102.8 589.8,-1102.8 598.01,-1102.8 603.81,-1095.58 607.21,-1084.33"/>
+<polygon fill="#64748b" stroke="#64748b" points="609.04,-1084.95 608.49,-1079.15 605.3,-1084.03 609.04,-1084.95"/>
+<text xml:space="preserve" text-anchor="middle" x="589.8" y="-1105.5" font-family="Arial" font-size="9.00">merged_into</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_commentreport -->
+<g id="edge8" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_commentreport</title>
+<path fill="none" stroke="#64748b" d="M656.81,-876.59C680.72,-846.91 710.01,-816.86 742.79,-796.2 818.15,-748.69 855.43,-782.17 936.84,-746 993.85,-720.67 1052.34,-682.96 1098.57,-649.88"/>
+<polygon fill="#64748b" stroke="#64748b" points="1099.58,-651.53 1102.92,-646.75 1097.33,-648.4 1099.58,-651.53"/>
+<text xml:space="preserve" text-anchor="middle" x="839.81" y="-798.9" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_favorite -->
+<g id="edge12" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_favorite</title>
+<path fill="none" stroke="#64748b" d="M660.55,-1027.62C696.45,-1053.68 739.91,-1085.22 774.93,-1110.64"/>
+<polygon fill="#64748b" stroke="#64748b" points="773.67,-1112.1 779.26,-1113.77 775.93,-1108.99 773.67,-1112.1"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-1069.7" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_initiativecorrection -->
+<g id="edge17" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_initiativecorrection</title>
+<path fill="none" stroke="#64748b" d="M623.84,-876.41C641.06,-825.62 663.02,-763.26 684.78,-708.2 708.21,-648.9 712.54,-633.12 742.79,-577 752.98,-558.1 764.75,-538.43 776.48,-519.82"/>
+<polygon fill="#64748b" stroke="#64748b" points="777.99,-521.03 779.31,-515.35 774.74,-518.97 777.99,-521.03"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-710.9" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_photo -->
+<g id="node13" class="node">
+<title>catalog_photo</title>
+<polygon fill="#2d3a89" stroke="none" points="960.84,-1396.4 960.84,-1425.2 1075.55,-1425.2 1075.55,-1396.4 960.84,-1396.4"/>
+<polygon fill="none" stroke="#bbc5d4" points="960.84,-1396.4 960.84,-1425.2 1075.55,-1425.2 1075.55,-1396.4 960.84,-1396.4"/>
+<text xml:space="preserve" text-anchor="start" x="970.36" y="-1407.6" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">catalog_photo</text>
+<polygon fill="none" stroke="#bbc5d4" points="960.84,-1367.6 960.84,-1396.4 1075.55,-1396.4 1075.55,-1367.6 960.84,-1367.6"/>
+<text xml:space="preserve" text-anchor="start" x="966.84" y="-1376.4" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="960.84,-1338.8 960.84,-1367.6 1075.55,-1367.6 1075.55,-1338.8 960.84,-1338.8"/>
+<text xml:space="preserve" text-anchor="start" x="966.84" y="-1347.6" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+</g>
+<!-- catalog_initiative&#45;&gt;catalog_photo -->
+<g id="edge20" class="edge">
+<title>catalog_initiative&#45;&gt;catalog_photo</title>
+<path fill="none" stroke="#64748b" d="M640.99,-1077.79C648.1,-1093.73 654.95,-1110.18 660.78,-1126 699.86,-1232.18 651.47,-1300.21 742.79,-1367 803.69,-1411.55 894.08,-1406.78 954.27,-1396.62"/>
+<polygon fill="#64748b" stroke="#64748b" points="954.52,-1398.54 959.6,-1395.69 953.85,-1394.74 954.52,-1398.54"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-1346.7" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;decisions_review -->
+<g id="edge23" class="edge">
+<title>catalog_initiative&#45;&gt;decisions_review</title>
+<path fill="none" stroke="#64748b" d="M660.55,-988.25C694.53,-993.73 735.28,-1000.3 769.24,-1005.78"/>
+<polygon fill="#64748b" stroke="#64748b" points="768.71,-1007.64 774.45,-1006.62 769.32,-1003.84 768.71,-1007.64"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-999.7" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;polls_ballot -->
+<g id="edge25" class="edge">
+<title>catalog_initiative&#45;&gt;polls_ballot</title>
+<path fill="none" stroke="#64748b" d="M639.98,-1077.55C666.45,-1125.84 702.04,-1182.7 742.79,-1227 751.85,-1236.85 762.49,-1246.21 773.32,-1254.68"/>
+<polygon fill="#64748b" stroke="#64748b" points="771.91,-1256.03 777.44,-1257.85 774.25,-1252.98 771.91,-1256.03"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-1199.44" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- polls_contestentry -->
+<g id="node17" class="node">
+<title>polls_contestentry</title>
+<polygon fill="#2d3a89" stroke="none" points="1631.6,-1422.2 1631.6,-1451 1768.08,-1451 1768.08,-1422.2 1631.6,-1422.2"/>
+<polygon fill="none" stroke="#bbc5d4" points="1631.6,-1422.2 1631.6,-1451 1768.08,-1451 1768.08,-1422.2 1631.6,-1422.2"/>
+<text xml:space="preserve" text-anchor="start" x="1637.6" y="-1433.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_contestentry</text>
+<polygon fill="none" stroke="#bbc5d4" points="1631.6,-1393.4 1631.6,-1422.2 1768.08,-1422.2 1768.08,-1393.4 1631.6,-1393.4"/>
+<text xml:space="preserve" text-anchor="start" x="1637.6" y="-1402.2" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1631.6,-1364.6 1631.6,-1393.4 1768.08,-1393.4 1768.08,-1364.6 1631.6,-1364.6"/>
+<text xml:space="preserve" text-anchor="start" x="1637.6" y="-1373.4" font-family="Arial" font-size="14.00">cycle_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1631.6,-1335.8 1631.6,-1364.6 1768.08,-1364.6 1768.08,-1335.8 1631.6,-1335.8"/>
+<text xml:space="preserve" text-anchor="start" x="1637.6" y="-1344.6" font-family="Arial" font-size="14.00">initiative_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1631.6,-1307 1631.6,-1335.8 1768.08,-1335.8 1768.08,-1307 1631.6,-1307"/>
+<text xml:space="preserve" text-anchor="start" x="1637.6" y="-1315.8" font-family="Arial" font-size="14.00">photo_id · FK</text>
+</g>
+<!-- catalog_initiative&#45;&gt;polls_contestentry -->
+<g id="edge31" class="edge">
+<title>catalog_initiative&#45;&gt;polls_contestentry</title>
+<path fill="none" stroke="#64748b" d="M647.86,-1077.75C652.87,-1089.38 657.33,-1101.28 660.78,-1113 692,-1219.24 630.27,-1264.61 684.78,-1361 723.06,-1428.69 761.05,-1444 838.81,-1444 838.81,-1444 838.81,-1444 1478.15,-1444 1528.68,-1444 1583.16,-1428.13 1625.35,-1412.07"/>
+<polygon fill="#64748b" stroke="#64748b" points="1625.9,-1413.92 1630.34,-1410.14 1624.51,-1410.33 1625.9,-1413.92"/>
+<text xml:space="preserve" text-anchor="middle" x="1189.61" y="-1446.7" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_initiative&#45;&gt;surveys_survey -->
+<g id="edge42" class="edge">
+<title>catalog_initiative&#45;&gt;surveys_survey</title>
+<path fill="none" stroke="#64748b" d="M630.25,-876.43C641.81,-843.32 653.33,-806 660.78,-771 685,-657.15 667.86,-625.36 684.78,-510.2 687.14,-494.15 734.34,-237.85 742.79,-224 750.77,-210.91 761.82,-199.11 773.59,-188.9"/>
+<polygon fill="#64748b" stroke="#64748b" points="774.55,-190.61 777.52,-185.6 772.07,-187.67 774.55,-190.61"/>
+<text xml:space="preserve" text-anchor="middle" x="701.78" y="-512.9" font-family="Arial" font-size="9.00">initiative</text>
+</g>
+<!-- catalog_photo&#45;&gt;polls_contestentry -->
+<g id="edge32" class="edge">
+<title>catalog_photo&#45;&gt;polls_contestentry</title>
+<path fill="none" stroke="#64748b" d="M1075.39,-1381.75C1197.68,-1381.21 1487.91,-1379.93 1624.87,-1379.33"/>
+<polygon fill="#64748b" stroke="#64748b" points="1624.67,-1381.25 1630.16,-1379.3 1624.65,-1377.4 1624.67,-1381.25"/>
+<text xml:space="preserve" text-anchor="middle" x="1336.69" y="-1383.4" font-family="Arial" font-size="9.00">photo</text>
+</g>
+<!-- decisions_review&#45;&gt;polls_votinground -->
+<g id="edge41" class="edge">
+<title>decisions_review&#45;&gt;polls_votinground</title>
+<path fill="none" stroke="#64748b" d="M903.39,-1042.91C963.24,-1067.69 1053.42,-1105.03 1116.31,-1131.06"/>
+<polygon fill="#64748b" stroke="#64748b" points="1115.47,-1132.8 1121.29,-1133.13 1116.94,-1129.24 1115.47,-1132.8"/>
+<text xml:space="preserve" text-anchor="middle" x="1018.2" y="-1113.01" font-family="Arial" font-size="9.00">review</text>
+</g>
+<!-- polls_ballot&#45;&gt;polls_votinground -->
+<g id="edge40" class="edge">
+<title>polls_ballot&#45;&gt;polls_votinground</title>
+<path fill="none" stroke="#64748b" d="M901,-1273.47C960.77,-1250.09 1052.46,-1214.24 1116.19,-1189.32"/>
+<polygon fill="#64748b" stroke="#64748b" points="1116.82,-1191.14 1121.24,-1187.34 1115.42,-1187.55 1116.82,-1191.14"/>
+<text xml:space="preserve" text-anchor="middle" x="1018.2" y="-1251.83" font-family="Arial" font-size="9.00">ballot</text>
+</g>
+<!-- polls_ballot&#45;&gt;polls_contestcycle -->
+<g id="edge27" class="edge">
+<title>polls_ballot&#45;&gt;polls_contestcycle</title>
+<path fill="none" stroke="#64748b" d="M900.87,-1294.54C1013.16,-1289.95 1255.4,-1280.03 1386.88,-1274.65"/>
+<polygon fill="#64748b" stroke="#64748b" points="1386.9,-1276.58 1392.32,-1274.43 1386.74,-1272.73 1386.9,-1276.58"/>
+<text xml:space="preserve" text-anchor="middle" x="1189.61" y="-1288.86" font-family="Arial" font-size="9.00">ballot</text>
+</g>
+<!-- polls_contestcycle&#45;&gt;polls_contestentry -->
+<g id="edge30" class="edge">
+<title>polls_contestcycle&#45;&gt;polls_contestentry</title>
+<path fill="none" stroke="#64748b" d="M1560.33,-1311.22C1581.74,-1321.7 1604.68,-1332.92 1625.6,-1343.16"/>
+<polygon fill="#64748b" stroke="#64748b" points="1624.58,-1344.8 1630.37,-1345.49 1626.27,-1341.34 1624.58,-1344.8"/>
+<text xml:space="preserve" text-anchor="middle" x="1596.1" y="-1334.17" font-family="Arial" font-size="9.00">cycle</text>
+</g>
+<!-- polls_contestwinner -->
+<g id="node18" class="node">
+<title>polls_contestwinner</title>
+<polygon fill="#2d3a89" stroke="none" points="1855.11,-1354.8 1855.11,-1383.6 2002.47,-1383.6 2002.47,-1354.8 1855.11,-1354.8"/>
+<polygon fill="none" stroke="#bbc5d4" points="1855.11,-1354.8 1855.11,-1383.6 2002.47,-1383.6 2002.47,-1354.8 1855.11,-1354.8"/>
+<text xml:space="preserve" text-anchor="start" x="1861.11" y="-1366" font-family="Arial" font-weight="bold" font-size="14.00" fill="white">polls_contestwinner</text>
+<polygon fill="none" stroke="#bbc5d4" points="1855.11,-1326 1855.11,-1354.8 2002.47,-1354.8 2002.47,-1326 1855.11,-1326"/>
+<text xml:space="preserve" text-anchor="start" x="1861.11" y="-1334.8" font-family="Arial" font-size="14.00">id · PK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1855.11,-1297.2 1855.11,-1326 2002.47,-1326 2002.47,-1297.2 1855.11,-1297.2"/>
+<text xml:space="preserve" text-anchor="start" x="1861.11" y="-1306" font-family="Arial" font-size="14.00">cycle_id · FK</text>
+<polygon fill="none" stroke="#bbc5d4" points="1855.11,-1268.4 1855.11,-1297.2 2002.47,-1297.2 2002.47,-1268.4 1855.11,-1268.4"/>
+<text xml:space="preserve" text-anchor="start" x="1861.11" y="-1277.2" font-family="Arial" font-size="14.00">entry_id · FK</text>
+</g>
+<!-- polls_contestcycle&#45;&gt;polls_contestwinner -->
+<g id="edge33" class="edge">
+<title>polls_contestcycle&#45;&gt;polls_contestwinner</title>
+<path fill="none" stroke="#64748b" d="M1560.46,-1270.15C1618.74,-1270.67 1698.59,-1273.64 1768.08,-1284.2 1794.61,-1288.23 1823.1,-1294.9 1848.57,-1301.75"/>
+<polygon fill="#64748b" stroke="#64748b" points="1848.05,-1303.6 1853.86,-1303.19 1849.06,-1299.89 1848.05,-1303.6"/>
+<text xml:space="preserve" text-anchor="middle" x="1699.84" y="-1286.9" font-family="Arial" font-size="9.00">cycle</text>
+</g>
+<!-- polls_contestentry&#45;&gt;polls_contestwinner -->
+<g id="edge34" class="edge">
+<title>polls_contestentry&#45;&gt;polls_contestwinner</title>
+<path fill="none" stroke="#64748b" d="M1768.01,-1363.31C1793.32,-1357.4 1822.33,-1350.63 1848.63,-1344.49"/>
+<polygon fill="#64748b" stroke="#64748b" points="1848.86,-1346.41 1853.78,-1343.28 1847.98,-1342.66 1848.86,-1346.41"/>
+<text xml:space="preserve" text-anchor="middle" x="1811.6" y="-1359.95" font-family="Arial" font-size="9.00">entry</text>
+</g>
+<!-- polls_contestentry&#45;&gt;polls_votingoption -->
+<g id="edge39" class="edge">
+<title>polls_contestentry&#45;&gt;polls_votingoption</title>
+<path fill="none" stroke="#64748b" d="M1768.01,-1320.1C1796.07,-1295.5 1828.68,-1266.9 1857.1,-1241.99"/>
+<polygon fill="#64748b" stroke="#64748b" points="1858.35,-1243.45 1861.22,-1238.38 1855.81,-1240.55 1858.35,-1243.45"/>
+<text xml:space="preserve" text-anchor="middle" x="1811.6" y="-1300.02" font-family="Arial" font-size="9.00">candidate</text>
+</g>
+<!-- polls_votingoption&#45;&gt;polls_vote -->
+<g id="edge37" class="edge">
+<title>polls_votingoption&#45;&gt;polls_vote</title>
+<path fill="none" stroke="#64748b" d="M1997.21,-1147.77C2020.33,-1136.71 2046.07,-1124.4 2068.72,-1113.57"/>
+<polygon fill="#64748b" stroke="#64748b" points="2069.53,-1115.32 2073.66,-1111.21 2067.87,-1111.85 2069.53,-1115.32"/>
+<text xml:space="preserve" text-anchor="middle" x="2038.73" y="-1134.7" font-family="Arial" font-size="9.00">option</text>
+</g>
+<!-- surveys_survey&#45;&gt;surveys_surveyresponse -->
+<g id="edge44" class="edge">
+<title>surveys_survey&#45;&gt;surveys_surveyresponse</title>
+<path fill="none" stroke="#64748b" d="M901,-142.5C953.9,-138.55 1031.8,-132.72 1093.18,-128.13"/>
+<polygon fill="#64748b" stroke="#64748b" points="1092.98,-130.08 1098.32,-127.75 1092.69,-126.24 1092.98,-130.08"/>
+<text xml:space="preserve" text-anchor="middle" x="1018.2" y="-140.55" font-family="Arial" font-size="9.00">survey</text>
+</g>
+</g>
+</svg>

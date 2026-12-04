@@ -8,25 +8,60 @@
 
 ```mermaid
 erDiagram
-  catalog_territory |o--o{ accounts_user : "выбранный округ"
-  catalog_territory |o--o{ catalog_initiative : "место объекта"
-  accounts_user ||--o{ catalog_initiative : "автор"
-  catalog_initiative ||--o{ catalog_statusevent : "история"
-  accounts_user ||--o{ catalog_statusevent : "выполнил переход"
-  catalog_initiative ||--o{ decisions_review : "проверка"
-  accounts_user ||--o{ decisions_review : "проверил"
-  catalog_initiative ||--o{ polls_ballot : "предложение"
-  accounts_user ||--o{ polls_ballot : "организовал"
-  polls_ballot ||--o{ polls_votinground : "туры"
-  decisions_review ||--o{ polls_votinground : "основание тура"
-  polls_votinground ||--o{ polls_votingoption : "варианты"
-  polls_votinground ||--o{ polls_vote : "участие"
-  polls_votingoption ||--o{ polls_vote : "выбор"
-  accounts_user ||--o{ polls_vote : "аккаунт"
-  catalog_initiative ||--o{ surveys_survey : "анкета"
-  accounts_user ||--o{ surveys_survey : "организовал"
-  surveys_survey ||--o{ surveys_surveyresponse : "ответы"
-  accounts_user ||--o{ surveys_surveyresponse : "ответил"
+  accounts_user ||--o{ accounts_notification : recipient
+  catalog_statusevent |o--o{ accounts_notification : status_event
+  polls_votinground |o--o{ accounts_notification : round
+  catalog_territory |o--o{ accounts_user : territory
+  catalog_initiative ||--o{ catalog_comment : initiative
+  accounts_user ||--o{ catalog_comment : author
+  catalog_comment {
+    jsonb text_report
+  }
+  catalog_comment |o--o{ catalog_commentreport : comment
+  catalog_initiative ||--o{ catalog_commentreport : initiative
+  accounts_user ||--o{ catalog_commentreport : reporter
+  accounts_user |o--o{ catalog_commentreport : reviewer
+  accounts_user ||--o{ catalog_favorite : account
+  catalog_initiative ||--o{ catalog_favorite : initiative
+  catalog_initiative |o--o{ catalog_initiative : merged_into
+  catalog_category |o--o{ catalog_initiative : category
+  accounts_user ||--o{ catalog_initiative : author
+  catalog_territory |o--o{ catalog_initiative : territory
+  catalog_initiative {
+    jsonb text_report
+  }
+  catalog_initiative ||--o{ catalog_initiativecorrection : initiative
+  accounts_user ||--o{ catalog_initiativecorrection : author
+  accounts_user |o--o{ catalog_initiativecorrection : reviewer
+  catalog_initiativecorrection {
+    jsonb text_report
+  }
+  catalog_initiative ||--o{ catalog_photo : initiative
+  catalog_initiative ||--o{ catalog_statusevent : initiative
+  accounts_user ||--o{ catalog_statusevent : actor
+  catalog_initiative ||--o{ decisions_review : initiative
+  accounts_user ||--o{ decisions_review : reviewer
+  catalog_initiative |o--o{ polls_ballot : initiative
+  accounts_user ||--o{ polls_ballot : organizer
+  polls_ballot ||--o| polls_contestcycle : ballot
+  polls_votinground ||--o| polls_contestcycle : qualifying_round
+  polls_votinground ||--o| polls_contestcycle : final_round
+  polls_contestcycle ||--o{ polls_contestentry : cycle
+  catalog_initiative ||--o{ polls_contestentry : initiative
+  catalog_photo |o--o{ polls_contestentry : photo
+  polls_contestcycle ||--o| polls_contestwinner : cycle
+  polls_contestentry ||--o| polls_contestwinner : entry
+  polls_votinground ||--o{ polls_vote : round
+  accounts_user ||--o{ polls_vote : account
+  polls_votingoption ||--o{ polls_vote : option
+  polls_votinground ||--o{ polls_votingoption : round
+  polls_contestentry |o--o{ polls_votingoption : candidate
+  polls_ballot ||--o{ polls_votinground : ballot
+  decisions_review |o--o{ polls_votinground : review
+  catalog_initiative ||--o{ surveys_survey : initiative
+  accounts_user ||--o{ surveys_survey : organizer
+  surveys_survey ||--o{ surveys_surveyresponse : survey
+  accounts_user ||--o{ surveys_surveyresponse : account
 ```
 
 - Первичный ключ территории текстовый (`key`), у остальных таблиц `id`. Территория аккаунта и старых инициатив может быть пустой. Место объекта и общегородской охват задаются независимо.

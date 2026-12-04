@@ -1,0 +1,4 @@
+{% load i18n %}
+<details class="text-review"><summary>{% translate "Автоматическая проверка текста" %}</summary>
+  <ul>{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>
+</details>

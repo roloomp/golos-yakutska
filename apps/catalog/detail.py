@@ -5,6 +5,7 @@ from django.http import Http404, QueryDict
 from django.urls import reverse
 from django.utils.translation import gettext
 
+from apps.ai.moderation import report_lines
 from apps.polls.presentation import round_context, with_round_activity
 from apps.polls.services import is_organizer, public_rounds
 from apps.surveys.models import Survey
@@ -124,6 +125,7 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         and services.can_write(request.user),
         "territory": initiative.territory.name if initiative.territory_id else "",
         "latitude": initiative.latitude, "longitude": initiative.longitude,
+        "map_enabled": bool(settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK),
         "map_point": map_point, "map_url": map_url, "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
         "state": initiative.status, "state_label": initiative.get_status_display(),
         "can_favorite": can_favorite,
@@ -138,6 +140,7 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
             if can_review else None
         ),
         "moderator_view": moderator,
+        "text_review": report_lines(initiative.text_report) if can_review else [],
         "can_create_survey": published and is_organizer(request.user),
         "surveys": (
             Survey.objects.filter(initiative=initiative).order_by("-pk").values("id", "purpose")
@@ -151,5 +154,5 @@ def detail_items():
     return Initiative.objects.select_related("author", "territory", "category").only(
         "author__display_name", "territory__name", "category__name", "title", "description",
         "address", "solution", "created_at", "demo_slug", "citywide", "latitude", "longitude", "status", "kind",
-        "merged_into_id",
+        "merged_into_id", "text_report",
     )

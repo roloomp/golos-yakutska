@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import OuterRef, Subquery
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -48,8 +49,16 @@ def index(request):
     rows = order_catalog(rows, form.cleaned_data.get("sort"))
     page = Paginator(rows, 20).get_page(params.pop("page", None))
     page.object_list = [decorate_card(row) for row in page.object_list]
+    map_points = []
+    if request.GET and (settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK):
+        map_points = list(rows.filter(latitude__isnull=False, longitude__isnull=False).values(
+            "id", "title", "latitude", "longitude",
+        ))
+        for point in map_points:
+            point["url"] = reverse("catalog:detail", args=[point["id"]])
     detail_params = {**params, "page": page.number} if page.number > 1 else params
     return render(request, "catalog/index.html", {
+        "map_points": map_points, "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
         "categories": Category.objects.values_list("slug", "name"),
         "spotlight": spotlight_round(),
         "write_enabled": settings.CATALOG_WRITE_ENABLED,

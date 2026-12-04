@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Role, User
 from apps.catalog.demo_directions import seed_directions
+from apps.catalog.local_addresses import find_address
 from apps.catalog.models import Category, Comment, Initiative, Territory
 from apps.polls import rounds
 from apps.polls.models import VotingRound
@@ -81,6 +82,11 @@ class Command(BaseCommand):
                 "territory": territories.get(district), "address": address,
                 "title": title, "description": description, "solution": solution, "status": Initiative.Status.PUBLISHED,
             })
+            if idea.latitude is None and idea.longitude is None and idea.address == address:
+                point = find_address(address.removesuffix(", двор"))
+                if point:
+                    idea.latitude, idea.longitude = point["latitude"], point["longitude"]
+                    idea.save(update_fields=["latitude", "longitude"])
             ideas[slug] = idea
         for slug, text in (("lermontova", "Особенно нужен свет у поворота к третьему подъезду."),
                            ("poyarkova", "Было бы удобно добавить скамейку рядом с горкой.")):

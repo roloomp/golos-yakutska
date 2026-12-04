@@ -52,6 +52,12 @@ class UserModelTests(TestCase):
 
 @override_settings(PUBLIC_DEMO=False)
 class RegistrationTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+
     url = reverse("accounts:register")
 
     def test_registration_explains_data_use_and_links_to_about(self):

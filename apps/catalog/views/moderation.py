@@ -8,6 +8,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.ai.moderation import report_lines
+
 from .. import services
 from ..detail import detail_context, detail_items, moderator_access
 from ..feed import search_initiatives
@@ -36,10 +38,17 @@ def queue(request):
         )
         order = F("submitted_at").desc(nulls_last=True) if newest else F("submitted_at").asc(nulls_last=True)
         items = search_initiatives(items, query).order_by(order, "-pk" if newest else "pk").values(
-            "id", "title", "submitted_at",
+            "id", "title", "submitted_at", "text_report",
         )
+        for item in items:
+            item["text_review"] = report_lines(item["text_report"])
         if status == Status.IN_MODERATION and not query:
             empty = gettext("Новых инициатив нет")
+    comments = Comment.objects.filter(state=Comment.State.PENDING, initiative__status=Status.PUBLISHED).exclude(
+        author=request.user,
+    ).order_by("pk").values("id", "text", "initiative__title", "edited_at", "text_report")
+    for comment in comments:
+        comment["text_review"] = report_lines(comment["text_report"])
     return render(request, "catalog/worklist.html", {
         "heading": gettext("Очередь модерации"), "empty": empty, "filter_form": form,
         "items": items,
@@ -48,8 +57,7 @@ def queue(request):
         ).exclude(initiative__author=request.user).exclude(author=request.user).order_by("created_at", "pk").values(
             "id", "initiative_id", "initiative__title", "created_at",
         ),
-        "pending_comments": Comment.objects.filter(state=Comment.State.PENDING, initiative__status=Status.PUBLISHED)
-            .exclude(author=request.user).order_by("pk").values("id", "text", "initiative__title", "edited_at"),
+        "pending_comments": comments,
     })
 
 

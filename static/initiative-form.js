@@ -29,6 +29,7 @@ async function initLocationMap(container, retry) {
   const longitude = document.getElementById("id_longitude");
   const selectCenter = document.getElementById("select-map-center");
   const status = document.getElementById("initiative-map-status");
+  const locate = document.getElementById("locate-on-map");
   const lat = Number(latitude.value);
   const lng = Number(longitude.value);
   const point = latitude.value && longitude.value && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
@@ -39,33 +40,47 @@ async function initLocationMap(container, retry) {
     error.hidden = true;
     retry.hidden = true;
   })
-    .on("tileload", () => { selectCenter.disabled = false; })
     .on("tileerror", () => {
       error.hidden = false;
       retry.hidden = false;
     })
     .addTo(map);
 
-  const marker = L.circleMarker(point ?? [0, 0], {
-    radius: 8, color: "#fff", weight: 2, fillColor: "#154d91", fillOpacity: 1, interactive: false,
-  });
-  function setPoint(latlng) {
+  const marker = L.marker(point ?? [0, 0], {draggable: true, title: status.dataset.selected});
+  function setPoint(latlng, source) {
     const position = latlng.wrap();
     latitude.value = position.lat.toFixed(6);
     longitude.value = position.lng.toFixed(6);
-    latitude.dispatchEvent(new Event("change", {bubbles: true}));
     marker.setLatLng(position).addTo(map);
     status.textContent = status.dataset.selected;
+    latitude.dispatchEvent(new CustomEvent("change", {bubbles: true, detail: source}));
   }
   function selectPoint(latlng) {
-    if (!selectCenter.disabled) setPoint(latlng);
+    setPoint(latlng, "map");
   }
+  marker.on("dragend", () => selectPoint(marker.getLatLng()));
   if (point && latitude.value && longitude.value) {
     marker.addTo(map);
     status.textContent = status.dataset.selected;
   }
   map.on("click", ({latlng}) => selectPoint(latlng));
   selectCenter.addEventListener("click", () => selectPoint(map.getCenter()));
+  if (navigator.geolocation) {
+    locate.hidden = false;
+    locate.addEventListener("click", () => {
+      locate.disabled = true;
+      status.textContent = locate.dataset.loading;
+      navigator.geolocation.getCurrentPosition(({coords}) => {
+        const position = L.latLng(coords.latitude, coords.longitude);
+        map.setView(position, 17);
+        setPoint(position, "map");
+        locate.disabled = false;
+      }, () => {
+        status.textContent = locate.dataset.error;
+        locate.disabled = false;
+      }, {enableHighAccuracy: false, maximumAge: 30000, timeout: 8000});
+    });
+  }
   selectCenter.hidden = false;
   document.getElementById("initiative-map-help").hidden = false;
   return {
@@ -80,7 +95,7 @@ async function initLocationMap(container, retry) {
     showAddress({latitude, longitude}) {
       const position = L.latLng(latitude, longitude);
       map.setView(position, 17);
-      setPoint(position);
+      setPoint(position, "search");
     },
   };
 }
@@ -167,17 +182,41 @@ if (findAddress) {
   const longitude = form.elements.namedItem("longitude");
   const status = document.getElementById("address-search-status");
   let revision = 0;
+  let manuallySelected = false;
+  let controller;
+
+  async function lookup(params) {
+    controller?.abort();
+    controller = new AbortController();
+    const body = new FormData();
+    for (const [key, value] of Object.entries(params)) body.set(key, value);
+    body.set("csrfmiddlewaretoken", form.elements.namedItem("csrfmiddlewaretoken").value);
+    const response = await fetch(findAddress.dataset.url, {method: "POST", body, signal: controller.signal});
+    return {ok: response.ok, match: await response.json()};
+  }
 
   findAddress.hidden = false;
   document.getElementById("address-search-help").hidden = false;
-  latitude.addEventListener("change", () => {
-    revision++;
-    status.textContent = "";
+  latitude.addEventListener("change", async event => {
+    const selected = ++revision;
+    manuallySelected = event.detail === "map";
+    if (!manuallySelected) return;
+    address.value = "";
+    status.textContent = findAddress.dataset.loading;
+    try {
+      const {ok, match} = await lookup({latitude: latitude.value, longitude: longitude.value});
+      if (revision !== selected) return;
+      if (ok) address.value = match.address;
+      status.textContent = ok ? findAddress.dataset.found : findAddress.dataset.manual;
+    } catch {
+      if (revision === selected) status.textContent = findAddress.dataset.manual;
+    }
   });
   address.addEventListener("input", () => {
     revision++;
     if (status.textContent === findAddress.dataset.loading) status.textContent = "";
-    if (latitude.value || longitude.value) {
+    controller?.abort();
+    if (!manuallySelected && (latitude.value || longitude.value)) {
       latitude.value = "";
       longitude.value = "";
       locationMap?.clearPoint();
@@ -195,19 +234,16 @@ if (findAddress) {
     findAddress.disabled = true;
     status.textContent = findAddress.dataset.loading;
     try {
-      const body = new FormData();
-      body.set("address", query);
-      body.set("csrfmiddlewaretoken", form.elements.namedItem("csrfmiddlewaretoken").value);
-      const response = await fetch(findAddress.dataset.url, {method: "POST", body});
-      const match = await response.json();
+      const {ok, match} = await lookup({address: query});
       if (searchRevision !== revision) return;
-      if (!response.ok) {
+      if (!ok) {
         status.textContent = match.message || findAddress.dataset.error;
         return;
       }
       const controls = await openLocationMap();
       if (searchRevision !== revision) return;
       if (!controls) throw new Error();
+      address.value = match.address;
       controls.showAddress(match);
       status.textContent = match.address;
     } catch {

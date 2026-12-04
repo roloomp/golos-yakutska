@@ -17,21 +17,26 @@
     {% if demo_photo or photos %}
       <section class="initiative-photos" aria-labelledby="initiative-photos-heading">
       <h2 id="initiative-photos-heading">{% translate "Фото объекта" %}</h2>
-      <div class="detail-gallery {% if concept %}paired{% endif %}">
-        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="{% translate 'Городское пространство из демонстрационной инициативы' %}"><figcaption>{% translate "До · Исходное фото" %}</figcaption></figure>{% endif %}
-        {% if concept %}<figure><img src="{% static 'city/courtyard-after.webp' %}" alt="{% translate 'Тот же двор с освещённой пешеходной дорожкой' %}"><figcaption>{% translate "После · Демонстрационный концепт" %}</figcaption></figure>{% endif %}
+      <div class="detail-gallery">
+        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="{% translate 'Городское пространство из демонстрационной инициативы' %}"><figcaption>{% translate "Якутск · иллюстрация к примеру" %}</figcaption></figure>{% endif %}
         {% for pk in photos %}
           {% url 'catalog:photo' pk as photo_url %}
           <figure><a href="{{ photo_url }}"><img src="{{ photo_url }}" alt="Открыть фотографию объекта {{ forloop.counter }}" decoding="async"></a></figure>
         {% endfor %}
       </div>
-      {% if concept %}<p class="field__help">{% translate "Демонстрационный концепт. По вашему фото ничего не генерировалось. Этот вариант благоустройства пока не утверждён." %}</p>{% endif %}
+      {% if concept %}<details class="design-concept"><summary>{% translate "Возможный вариант благоустройства" %}</summary>
+        <div class="detail-gallery paired">
+          <figure><img src="{% static 'city/courtyard-before.webp' %}" alt="{% translate 'Двор в демонстрационном макете' %}"><figcaption>{% translate "До · Макет" %}</figcaption></figure>
+          <figure><img src="{% static 'city/courtyard-after.webp' %}" alt="{% translate 'Вариант с освещением дорожки' %}"><figcaption>{% translate "После · Макет" %}</figcaption></figure>
+        </div><p>{% translate "Возможный вариант. Не утверждён." %}</p>
+      </details>{% endif %}
       </section>
     {% endif %}
-    <section class="story-section"><h2>{% translate "Описание проблемы" %}</h2><p>{{ description|linebreaksbr }}</p>
-    {% if solution %}<h2>{% translate "Предлагаемое решение" %}</h2><p>{{ solution|linebreaksbr }}</p>{% endif %}
-    {% if citywide %}<p>{% translate "Общегородская инициатива" %}</p>{% endif %}</section>
+    <div class="initiative-story"><section class="story-section"><h2>{% translate "Описание проблемы" %}</h2><p>{{ description|linebreaksbr }}</p></section>
+    {% if solution %}<section class="story-section"><h2>{% translate "Предлагаемое решение" %}</h2><p>{{ solution|linebreaksbr }}</p></section>{% endif %}
+    {% if citywide %}<p>{% translate "Общегородская инициатива" %}</p>{% endif %}</div>
     </div>
+    <h2 class="author-heading">{% translate "Автор инициативы" %}</h2>
     <div class="detail-toolbar"><div class="byline"><span class="avatar">{{ author|slice:":1" }}</span><div>{% if author_url %}<a href="{{ author_url }}">{{ author }}</a>{% else %}{{ author }}{% endif %}<small>{{ created|date:"j E Y" }}</small></div></div>
     {% if state == "PUBLISHED" %}<a class="discussion-jump" href="#discussion">{% include "icon.html" with name="chat" %} {% translate "Обсуждение" %}</a>{% endif %}</div>
     {% if can_favorite %}
@@ -46,7 +51,7 @@
       <h2 id="initiative-location-heading">{% translate "Место инициативы" %}</h2>
       {% if address %}<p>{{ address }}</p>{% endif %}
       {% if map_point %}
-        {% if yandex_tiles_api_key %}
+        {% if map_enabled %}
           <div class="initiative-map" id="detail-map" data-latitude="{{ latitude|unlocalize }}" data-longitude="{{ longitude|unlocalize }}" data-tiles-key="{{ yandex_tiles_api_key }}" role="region" aria-label="{% translate 'Карта с точкой инициативы' %}" hidden>
             {% include "catalog/_map_attribution.html" %}
           </div>
@@ -75,6 +80,7 @@
       <p><a href="{% url 'catalog:corrections' id %}">{% translate "Исправления опубликованной инициативы" %}</a></p>
     {% endif %}
     {% if moderation_form %}
+      {% include "catalog/_text_review.html" with lines=text_review only %}
       <h2>{% translate "Модерация" %}</h2><p>{% translate "Проверьте текст и все фото. Публикация одобрит приложенные снимки. Если видны лица, номера или документы, верните заявку автору." %}</p>
       <form method="post" action="{% url 'catalog:moderate' id %}" class="catalog-form">
         {% csrf_token %}

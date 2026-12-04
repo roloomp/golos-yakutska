@@ -125,7 +125,7 @@ class BrowserSecurityTests(TestCase):
             self.assertIn("script-src 'self'", policy)
             self.assertNotIn("'unsafe-inline'", next(rule for rule in policy.split(";") if "script-src" in rule))
             self.assertIn("frame-ancestors 'none'", policy)
-            self.assertIn("geolocation=()", response.headers["Permissions-Policy"])
+            self.assertIn("geolocation=(self)", response.headers["Permissions-Policy"])
         self.assertNotContains(secure, "<script>")
 
     def test_session_and_csrf_cookies_are_protected_and_csrf_token_stays_usable(self):

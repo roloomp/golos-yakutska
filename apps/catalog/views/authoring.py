@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .. import assistant, geocoding, services
+from .. import assistant, geocoding, local_addresses, services
 from ..forms import InitiativeForm
 from ..models import Category, Initiative
 
@@ -20,7 +20,9 @@ Status = Initiative.Status
 def _map_context():
     return {
         "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
-        "address_search_enabled": bool(settings.YANDEX_TILES_API_KEY and settings.YANDEX_GEOCODER_API_KEY),
+        "map_enabled": bool(settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK),
+        "address_search_enabled": bool(settings.YANDEX_TILES_API_KEY and settings.YANDEX_GEOCODER_API_KEY
+                                       or settings.MAP_LOCAL_FALLBACK),
     }
 
 
@@ -32,10 +34,21 @@ def geocode(request):
     if not services.can_write(request.user) or not _map_context()["address_search_enabled"]:
         raise PermissionDenied
     address = request.POST.get("address", "").strip()
-    if not address or len(address) > Initiative._meta.get_field("address").max_length:
+    reverse = "latitude" in request.POST or "longitude" in request.POST
+    if reverse:
+        try:
+            lat, lon = float(request.POST["latitude"]), float(request.POST["longitude"])
+            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                raise ValueError
+        except (KeyError, ValueError, OverflowError):
+            return JsonResponse({"message": gettext("Проверьте координаты точки.")}, status=400)
+    elif not address or len(address) > Initiative._meta.get_field("address").max_length:
         return JsonResponse({"message": gettext("Введите адрес объекта.")}, status=400)
     try:
-        match = geocoding.find_address(address)
+        if settings.YANDEX_TILES_API_KEY and settings.YANDEX_GEOCODER_API_KEY:
+            match = geocoding.reverse_address(lat, lon) if reverse else geocoding.find_address(address)
+        else:
+            match = local_addresses.nearest_address(lat, lon) if reverse else local_addresses.find_address(address)
     except geocoding.GeocoderAccessDenied:
         return JsonResponse({
             "message": gettext("Яндекс не принял ключ Геокодера. Выберите точку на карте вручную."),

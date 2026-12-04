@@ -3,12 +3,15 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.ai.moderation import PublicTextFormMixin
 from config.form_fields import SafeDateTimeField, SingleChoiceRadio
 
 from .models import Survey, SurveyResponse
 
 
-class SurveyForm(forms.ModelForm):
+class SurveyForm(PublicTextFormMixin, forms.ModelForm):
+    public_fields = ("organizer_name", "purpose", "results_use")
+
     class Meta:
         model = Survey
         fields = ("organizer_name", "purpose", "results_use", "starts_at", "ends_at")

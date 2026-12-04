@@ -19,6 +19,7 @@
   <p>{{ correction.reviewed_at|date:"d.m.Y H:i" }} · {{ correction.reviewer.public_name }}{% if correction.review_reason %} · {{ correction.review_reason|linebreaksbr }}{% endif %}</p>
 {% endif %}
 {% if form %}
+      {% include "catalog/_text_review.html" with lines=text_review only %}
   <h2>{% translate "Проверка исправления" %}</h2>
   {% if approval_paused %}<p>{% translate "Исправление можно опубликовать после окончания всех назначенных или открытых туров." %}</p>{% endif %}
   <form method="post" class="catalog-form">

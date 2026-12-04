@@ -54,7 +54,7 @@ class PasswordResetTests(TestCase):
                 self.assertRedirects(self.client.post(self.reset, {"email": address}), self.done)
         self.assertEqual(list(PasswordResetRequest.objects.order_by("pk").values_list("email", flat=True)), addresses)
         self.assertEqual(mail.outbox, [])
-        self.assertContains(self.client.get(self.done), "Если для этого адреса доступно восстановление")
+        self.assertContains(self.client.get(self.done), "Если письмо не пришло, проверьте папку „Спам“")
 
         with self.assertLogs("golos.audit") as events, self.captureOnCommitCallbacks(execute=True):
             call_command("send_password_reset_emails")

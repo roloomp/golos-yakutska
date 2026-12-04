@@ -40,7 +40,8 @@ def comment(request, pk):
         return render(
             request, "catalog/detail.html", detail_context(request, idea, comment_form=form), status=400,
         )
-    comments.add_comment(idea, request.user, form.cleaned_data["text"], form.cleaned_data["submission_id"])
+    comments.add_comment(idea, request.user, form.cleaned_data["text"], form.cleaned_data["submission_id"],
+                         report=form.text_report)
     messages.success(request, gettext("Комментарий отправлен на модерацию."))
     return redirect(discussion_url(pk, discussion_query(request)))
 

@@ -5,11 +5,15 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.ai.moderation import PublicTextFormMixin
+
 from .models import User
 from .phone import PHONE_EXAMPLE, normalize_phone
 
 
-class ProfileForm(forms.ModelForm):
+class ProfileForm(PublicTextFormMixin, forms.ModelForm):
+    public_fields = ("display_name",)
+
     class Meta:
         model = User
         fields = ("display_name", "territory")
@@ -113,7 +117,9 @@ class PhoneAuthenticationForm(PhoneLoginMixin, AuthenticationForm):
     pass
 
 
-class RegistrationForm(forms.ModelForm):
+class RegistrationForm(PublicTextFormMixin, forms.ModelForm):
+    public_fields = ("display_name",)
+
     phone = forms.CharField(
         label=_("Номер телефона"),
         max_length=32,

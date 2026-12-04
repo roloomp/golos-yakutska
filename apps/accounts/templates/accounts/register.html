@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block title %}{% translate "Регистрация — Голос Якутии" %}{% endblock %}
 {% block content %}
-<section class="auth-form">
+<section class="auth-form registration-panel">
   <h1>{% translate "Регистрация" %}</h1>
   <p class="lead">{% translate "Создайте аккаунт, чтобы предлагать идеи и голосовать." %}</p>
   {% if test_data_only %}<p class="notice">{% translate "Это тестовый стенд. Используйте вымышленные данные и отдельный тестовый пароль." %}</p>{% endif %}
@@ -52,4 +52,5 @@
   <script src="{% static 'consent-dialog.js' %}" defer></script>
   <p>{% translate "Уже есть аккаунт?" %} <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Войти" %}</a></p>
 </section>
+<img class="registration-mascot" src="{% static 'brand/mascot.webp' %}" alt="" aria-hidden="true">
 {% endblock %}

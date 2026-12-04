@@ -14,7 +14,7 @@ export async function createInitiativeMap(container, center, zoom) {
     await Promise.all([
       loadAsset(css, {
         rel: "stylesheet", href: new URL("./vendor/leaflet-1.9.4/leaflet.css", import.meta.url).href,
-        integrity: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
+        integrity: "sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=",
       }),
       loadAsset(script, {
         src: new URL("./vendor/leaflet-1.9.4/leaflet.js", import.meta.url).href,
@@ -33,8 +33,9 @@ export async function createInitiativeMap(container, center, zoom) {
   // Контейнер только что показан: пересчитываем размер, иначе Leaflet может не запросить тайлы.
   requestAnimationFrame(() => map.invalidateSize());
   L.DomEvent.disableClickPropagation(container.querySelector(".initiative-map-attribution"));
-  const tileUrl = "https://tiles.api-maps.yandex.ru/v1/tiles/"
-    + `?x={x}&y={y}&z={z}&lang=ru_RU&l=map&projection=web_mercator&apikey=${encodeURIComponent(container.dataset.tilesKey)}`;
-  const tiles = L.tileLayer(tileUrl, {maxZoom: 20, referrerPolicy: "strict-origin-when-cross-origin"});
+  const tileUrl = container.dataset.tilesKey ? "https://tiles.api-maps.yandex.ru/v1/tiles/"
+    + `?x={x}&y={y}&z={z}&lang=ru_RU&l=map&projection=web_mercator&apikey=${encodeURIComponent(container.dataset.tilesKey)}`
+    : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const tiles = L.tileLayer(tileUrl, {maxZoom: 20, maxNativeZoom: container.dataset.tilesKey ? 20 : 19, referrerPolicy: "strict-origin-when-cross-origin"});
   return {map, tiles};
 }

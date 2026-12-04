@@ -49,13 +49,14 @@ def comment_page(initiative, user, query, comment_id=None):
     return page
 
 
-def add_comment(initiative, author, text, submission_id=None):
+def add_comment(initiative, author, text, submission_id=None, *, report=None):
     if submission_id:
         Comment.objects.get_or_create(
-            initiative=initiative, author=author, submission_id=submission_id, defaults={"text": text},
+            initiative=initiative, author=author, submission_id=submission_id,
+            defaults={"text": text, "text_report": report or {}},
         )
     else:
-        Comment.objects.create(initiative=initiative, author=author, text=text)
+        Comment.objects.create(initiative=initiative, author=author, text=text, text_report=report or {})
 
 
 def manageable_comment(pk, comment_id, user, *, lock=False):
@@ -83,10 +84,11 @@ def edit_comment(pk, comment_id, user, form):
             return EDIT_CONFLICT
         if item.state == Comment.State.APPROVED and item.published_at is None:
             item.published_at = item.created_at
+        item.text_report = form.text_report
         item.text = form.cleaned_data["text"]
         item.edited_at = timezone.now()
         item.state = Comment.State.PENDING
-        item.save(update_fields=["text", "edited_at", "state", "published_at"])
+        item.save(update_fields=["text", "text_report", "edited_at", "state", "published_at"])
         return EDIT_SAVED
 
 

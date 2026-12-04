@@ -4,8 +4,13 @@
 {% block title %}{% translate "Голосование · Голос Якутии" %}{% endblock %}
 {% block content %}
   <article class="card">
-    <h1>{{ initiative_title }}</h1>
-    <p>{{ initiative_description|linebreaksbr }}</p>
+    {% if round.summary %}<h1>{% translate "Итоги голосования" %}</h1>{% else %}<h1>{{ initiative_title }}</h1>{% endif %}
+    <div class="poll-intro{% if demo_photo %} poll-intro--photo{% endif %}">
+      {% if demo_photo %}<img src="{% static 'city/' %}{{ demo_photo }}" alt="{% translate 'Фотография Якутска для демонстрационной инициативы' %}">{% endif %}
+      <div>{% if round.summary %}<h2>{{ initiative_title }}</h2>{% endif %}
+        <p>{{ initiative_description|linebreaksbr }}</p>
+      </div>
+    </div>
     {% if contest_id %}
       <p><a href="{% url 'polls:contest' contest_id %}">{% translate "Вернуться к конкурсу" %}</a></p>
     {% else %}

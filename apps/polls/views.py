@@ -14,6 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.catalog.feed import DEMO_PHOTOS
 from apps.catalog.filters import TerritoryFilter
 from config.errors import error_response
 
@@ -55,6 +56,7 @@ def _detail(request, pk, *, code=None):
     initiative = round_.ballot.initiative
     return render(request, "polls/detail.html", {
         "round": round_context(round_, request.user),
+        "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug) if initiative else None,
         "initiative_title": initiative.title if initiative else round_.ballot.question,
         "initiative_description": initiative.description if initiative else "",
         "contest_id": contest_id,

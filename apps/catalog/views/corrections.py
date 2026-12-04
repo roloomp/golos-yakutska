@@ -8,6 +8,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from apps.ai.moderation import report_lines
+
 from .. import corrections, services
 from ..forms import CorrectionReviewForm, InitiativeCorrectionForm
 from ..models import Initiative
@@ -35,7 +37,7 @@ def history(request, pk):
             raise PermissionDenied
         form = InitiativeCorrectionForm(request.POST)
         if form.is_valid():
-            error = corrections.request_correction(pk, request.user, **form.cleaned_data)
+            error = corrections.request_correction(pk, request.user, report=form.text_report, **form.cleaned_data)
             if not error:
                 messages.success(request, gettext("Исправление отправлено на проверку."))
                 return redirect("catalog:corrections", pk=pk)
@@ -78,5 +80,6 @@ def review(request, pk, correction_id):
     ]
     return render(request, "catalog/correction_review.html", {
         "initiative_id": pk, "correction": correction, "changes": changes, "form": form,
+        "text_review": report_lines(correction.text_report) if can_review else [],
         "approval_paused": can_review and pending and corrections.has_protected_vote(pk),
     })
