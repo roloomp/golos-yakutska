@@ -21,6 +21,7 @@ def _map_context():
     return {
         "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
         "map_enabled": bool(settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK),
+        "map_local_fallback": settings.MAP_LOCAL_FALLBACK,
         "address_search_enabled": bool(settings.YANDEX_TILES_API_KEY and settings.YANDEX_GEOCODER_API_KEY
                                        or settings.MAP_LOCAL_FALLBACK),
     }

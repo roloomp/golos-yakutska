@@ -1,4 +1,4 @@
 {% load i18n %}
 {% load static %}
-{% if yandex_tiles_api_key %}<a class="initiative-map-attribution" href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer"><img src="{% static 'yandex-maps-logo.svg' %}" width="88" height="48" alt="{% translate 'Яндекс Карты' %}"></a>
-{% else %}<a class="initiative-map-attribution osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>{% endif %}
+{% if yandex_tiles_api_key %}<a class="initiative-map-attribution" href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer"><img src="{% static 'yandex-maps-logo.svg' %}" width="88" height="48" alt="{% translate 'Яндекс Карты' %}"></a>{% endif %}
+{% if map_local_fallback or not yandex_tiles_api_key %}<a class="initiative-map-attribution osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"{% if yandex_tiles_api_key %} hidden{% endif %}>© OpenStreetMap</a>{% endif %}

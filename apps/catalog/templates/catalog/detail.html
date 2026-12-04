@@ -13,12 +13,16 @@
     {% if initiative_kind %}<p>{{ initiative_kind }}</p>{% endif %}
     {% if merged_into %}<p>{% translate "Эта заявка объединена с другой инициативой." %} <a href="{% url 'catalog:detail' merged_into %}">{% translate "Открыть общую инициативу" %}</a></p>{% endif %}
     <p class="location">{% include "icon.html" with name="pin" %} {{ address|default:_("Якутск") }}{% if territory %} · {% translate territory %}{% endif %}</p>
-    <div class="initiative-overview{% if demo_photo or photos %} initiative-overview--illustrated{% endif %}">
-    {% if demo_photo or photos %}
+    <div class="initiative-overview initiative-overview--illustrated">
       <section class="initiative-photos" aria-labelledby="initiative-photos-heading">
-      <h2 id="initiative-photos-heading">{% translate "Фото объекта" %}</h2>
+      <h2 id="initiative-photos-heading">{% translate "Фотографии" %}</h2>
       <div class="detail-gallery">
-        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="{% translate 'Городское пространство из демонстрационной инициативы' %}"><figcaption>{% translate "Якутск · иллюстрация к примеру" %}</figcaption></figure>{% endif %}
+        {% if city_photo %}
+          <figure>
+            <img src="{{ city_photo }}" width="1000" height="561" alt="{% translate 'Вид Якутска' %}" decoding="async">
+          </figure>
+        {% endif %}
+        {% if demo_photo %}<figure><img src="{% static 'city/' %}{{ demo_photo }}" alt="{% translate 'Городское пространство из демонстрационной инициативы' %}"></figure>{% endif %}
         {% for pk in photos %}
           {% url 'catalog:photo' pk as photo_url %}
           <figure><a href="{{ photo_url }}"><img src="{{ photo_url }}" alt="Открыть фотографию объекта {{ forloop.counter }}" decoding="async"></a></figure>
@@ -31,7 +35,6 @@
         </div><p>{% translate "Возможный вариант. Не утверждён." %}</p>
       </details>{% endif %}
       </section>
-    {% endif %}
     <div class="initiative-story"><section class="story-section"><h2>{% translate "Описание проблемы" %}</h2><p>{{ description|linebreaksbr }}</p></section>
     {% if solution %}<section class="story-section"><h2>{% translate "Предлагаемое решение" %}</h2><p>{{ solution|linebreaksbr }}</p></section>{% endif %}
     {% if citywide %}<p>{% translate "Общегородская инициатива" %}</p>{% endif %}</div>

@@ -45,6 +45,7 @@ class GeocodingTests(CityCase):
         self.assertEqual(response.json(), {**point, "address": "Якутск, тестовый дом"})
         self.assertIn("geocode=129.74012%2C62.04001", request.call_args.args[0])
 
+    @override_settings(YANDEX_TILES_API_KEY="", MAP_LOCAL_FALLBACK=True)
     def test_map_respects_visibility_search_and_filters(self):
         self.client.post(reverse("catalog:create"), self.fields)
         idea = Initiative.objects.get()
@@ -52,6 +53,9 @@ class GeocodingTests(CityCase):
         self.assertEqual(self.client.get(url, {"q": idea.title}).context["map_points"], [])
         idea.status = Initiative.Status.PUBLISHED
         idea.save()
+        home = self.client.get(url)
+        self.assertContains(home, 'id="catalog-map"')
+        self.assertEqual([p["id"] for p in home.context["map_points"]], [idea.pk])
         points = self.client.get(url, {"topic": "light", "q": "свет"}).context["map_points"]
         self.assertEqual([p["id"] for p in points], [idea.pk])
         self.assertEqual(self.client.get(url, {"topic": "other"}).context["map_points"], [])

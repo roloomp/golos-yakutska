@@ -40,7 +40,7 @@ async function initLocationMap(container, retry) {
     error.hidden = true;
     retry.hidden = true;
   })
-    .on("tileerror", () => {
+    .on("basemaperror", () => {
       error.hidden = false;
       retry.hidden = false;
     })

@@ -8,7 +8,8 @@ async function openMap() {
   panel.removeEventListener("toggle", openMap);
   try {
     const {map, tiles} = await createInitiativeMap(container, [62.0281, 129.7325], 12);
-    tiles.on("tileerror", () => { error.hidden = false; }).addTo(map);
+    tiles.on("loading", () => { error.hidden = true; })
+      .on("basemaperror", () => { error.hidden = false; });
     const bounds = [];
     const groups = new Map();
     for (const point of JSON.parse(document.getElementById("catalog-points").textContent)) {
@@ -30,6 +31,7 @@ async function openMap() {
       bounds.push(group.coords);
     }
     map.fitBounds(bounds, {padding: [28, 28], maxZoom: 16});
+    tiles.addTo(map);
   } catch {
     error.hidden = false;
   }

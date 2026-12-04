@@ -50,7 +50,8 @@ def index(request):
     page = Paginator(rows, 20).get_page(params.pop("page", None))
     page.object_list = [decorate_card(row) for row in page.object_list]
     map_points = []
-    if request.GET and (settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK):
+    map_enabled = bool(settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK)
+    if map_enabled:
         map_points = list(rows.filter(latitude__isnull=False, longitude__isnull=False).values(
             "id", "title", "latitude", "longitude",
         ))
@@ -58,7 +59,8 @@ def index(request):
             point["url"] = reverse("catalog:detail", args=[point["id"]])
     detail_params = {**params, "page": page.number} if page.number > 1 else params
     return render(request, "catalog/index.html", {
-        "map_points": map_points, "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
+        "map_points": map_points, "map_enabled": map_enabled,
+        "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY, "map_local_fallback": settings.MAP_LOCAL_FALLBACK,
         "categories": Category.objects.values_list("slug", "name"),
         "spotlight": spotlight_round(),
         "write_enabled": settings.CATALOG_WRITE_ENABLED,

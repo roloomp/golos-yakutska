@@ -163,8 +163,6 @@ button:disabled {opacity: .6; cursor: not-allowed}
 .card-photo {display: block; aspect-ratio: 1.72; background: var(--surface); overflow: hidden}
 .card-photo:focus-visible, .detail-gallery a:focus-visible {outline-offset: -3px}
 .card-photo img {width: 100%; height: 100%; object-fit: cover; display: block}
-.no-photo {display: grid; place-items: center}
-.no-photo > .icon {width: 54px; height: 54px; color: #7b88aa}
 .card-copy {display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 14px 17px}
 .card-status, .detail-labels {flex-wrap: wrap}
 .status, .state-chip {
@@ -241,7 +239,7 @@ button:disabled {opacity: .6; cursor: not-allowed}
 .detail-gallery.paired {grid-template-columns: repeat(2, minmax(0, 1fr))}
 .detail-gallery figure {position: relative; overflow: hidden; margin: 0; border-radius: 9px; background: var(--surface)}
 .detail-gallery a {display: block}
-.detail-gallery img {display: block; width: 100%; max-height: 420px; object-fit: contain}
+.detail-gallery img {display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain}
 .detail-gallery.paired img {aspect-ratio: 1.45; object-fit: cover}
 .detail-gallery figcaption {position: absolute; bottom: 7px; left: 7px; padding: 4px 7px; border-radius: 4px; color: white; background: #252c44ed; font-size: .73rem}
 .story-section, .discussion, .review {margin: 20px 0; padding: clamp(16px, 2.3vw, 25px); border: 1px solid var(--line); border-radius: 9px; background: var(--surface)}

@@ -53,7 +53,7 @@
     {% if request.GET %}{% include "catalog/_categories.html" %}{% endif %}
     {% if form.errors %}<div class="notice" role="alert">{{ form.errors }}</div>{% endif %}
     {% if form.q.value or form.territory.value or form.topic.value or form.kind.value or form.voting.value or form.sort.value %}<p class="filter-note">{% if form.q.value %}{% blocktranslate with query=form.q.value %}Поиск «{{ query }}»{% endblocktranslate %} · {% endif %}<a href="?territory=">{% translate "Сбросить фильтры" %}</a></p>{% endif %}
-    {% if request.GET %}
+    {% if map_enabled %}
       <details class="city-map-panel"><summary>{% translate "Карта инициатив" %}</summary>
         {% if map_points %}
         {{ map_points|json_script:"catalog-points" }}
@@ -67,8 +67,8 @@
     {% for item in page %}
       {% url 'catalog:detail' item.id as target %}
       <article class="idea-card">
-        <a class="card-photo{% if not item.cover %} no-photo{% endif %}" href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}" aria-label="{% blocktranslate with title=item.title %}Открыть инициативу «{{ title }}»{% endblocktranslate %}">
-          {% if item.cover %}<img src="{{ item.cover }}" alt="" {% if forloop.counter > 2 %}loading="lazy"{% endif %}>{% else %}{% include "icon.html" with name="city" %}{% endif %}
+        <a class="card-photo" href="{{ target }}{% if detail_query %}?{{ detail_query }}{% endif %}" aria-label="{% blocktranslate with title=item.title %}Открыть инициативу «{{ title }}»{% endblocktranslate %}">
+          <img src="{{ item.cover }}" alt="" {% if forloop.counter > 2 %}loading="lazy"{% endif %}>
         </a>
         <div class="card-copy">
           <div class="card-status">{% if item.kind_label %}<span class="category">{{ item.kind_label }}</span>{% endif %}{% if item.voting %}<span class="status voting">{% if item.kind == "local" %}{% translate "Сбор поддержки" %}{% else %}{% translate "Идёт голосование" %}{% endif %}</span>{% endif %}<div class="category">{{ item.category }}</div></div>

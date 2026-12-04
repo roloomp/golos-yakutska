@@ -13,7 +13,7 @@ from apps.surveys.models import Survey
 from . import services
 from .comments import comment_page
 from .duplicates import nearby_local, similar_initiatives
-from .feed import DEMO_PHOTOS, catalog_query
+from .feed import DEMO_PHOTOS, catalog_query, city_photo
 from .forms import ModerationForm, NewCommentForm
 from .models import Favorite, Initiative
 
@@ -76,6 +76,7 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
     photos = initiative.photos.order_by("pk")
     if not (owner or (moderator and not published)):
         photos = photos.filter(approved=True)
+    photo_ids = list(photos.values_list("pk", flat=True))
     query = discussion_query(request)
     comments = comment_page(initiative, request.user, query, comment_id) if published else None
     if comment_id is not None and not comments:
@@ -106,7 +107,8 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         "id": initiative.pk, "title": initiative.title, "description": initiative.description,
         "address": initiative.address, "solution": initiative.solution, "author": initiative.author.public_name,
         "author_url": reverse("accounts:public_profile", args=[initiative.author_id]) if published else "",
-        "created": initiative.created_at, "photos": photos.values_list("pk", flat=True),
+        "created": initiative.created_at, "photos": photo_ids,
+        "city_photo": city_photo(initiative.pk) if not photo_ids else None,
         "is_demo": bool(initiative.demo_slug),
         "demo_photo": DEMO_PHOTOS.get(initiative.demo_slug), "concept": initiative.demo_slug == "lermontova",
         "comments": comments, "comment_form": comment_form or NewCommentForm(),
@@ -126,6 +128,7 @@ def detail_context(request, initiative, *, moderation_form=None, comment_form=No
         "territory": initiative.territory.name if initiative.territory_id else "",
         "latitude": initiative.latitude, "longitude": initiative.longitude,
         "map_enabled": bool(settings.YANDEX_TILES_API_KEY or settings.MAP_LOCAL_FALLBACK),
+        "map_local_fallback": settings.MAP_LOCAL_FALLBACK,
         "map_point": map_point, "map_url": map_url, "yandex_tiles_api_key": settings.YANDEX_TILES_API_KEY,
         "state": initiative.status, "state_label": initiative.get_status_display(),
         "can_favorite": can_favorite,

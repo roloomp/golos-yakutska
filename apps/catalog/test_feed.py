@@ -14,7 +14,7 @@ from apps.polls import rounds as polls
 from apps.polls.models import Ballot, ContestCycle, ContestWinner, Vote, VotingRound
 from apps.testing import CatalogCase, CheckpointCase, CityCase
 
-from .models import Comment, Initiative, Territory
+from .models import Comment, Initiative, Photo, Territory
 
 Status = Initiative.Status
 
@@ -54,6 +54,31 @@ class CatalogFeedTemplateTests(SimpleTestCase):
 
 
 class CatalogFeedTests(CatalogCase):
+    def test_city_cover_has_no_source_caption_and_yields_to_an_approved_photo(self):
+        idea = self.initiative(status=Status.PUBLISHED)
+        photo = Photo.objects.create(initiative=idea, image=b"test photo")
+        response = self.client.get(self.url("index"))
+        row = response.context["page"][0]
+        self.assertIn("/static/city/yakutsk-", row["cover"])
+        self.assertNotContains(response, "commons.wikimedia.org")
+        self.assertNotContains(response, "Иллюстрация · Якутск")
+        self.assertNotContains(response, self.url("photo", photo.pk))
+
+        detail_url = self.url("detail", idea.pk)
+        detail = self.client.get(detail_url)
+        self.assertContains(detail, f'src="{row["cover"]}"')
+        self.assertNotContains(detail, "Фото Якутска")
+        self.assertNotContains(detail, "commons.wikimedia.org")
+        self.assertNotContains(detail, self.url("photo", photo.pk))
+
+        photo.approved = True
+        photo.save(update_fields=["approved"])
+        response = self.client.get(self.url("index"))
+        self.assertContains(response, self.url("photo", photo.pk))
+        detail = self.client.get(detail_url)
+        self.assertContains(detail, self.url("photo", photo.pk))
+        self.assertNotContains(detail, row["cover"])
+
     @override_settings(YANDEX_TILES_API_KEY="browser-test-key")
     def test_detail_map_loads_with_saved_point(self):
         idea = self.initiative(status=Status.PUBLISHED, latitude="0", longitude="129.732501")
@@ -82,6 +107,7 @@ class CatalogFeedTests(CatalogCase):
         self.assertContains(response, "Найти адрес в Яндекс Картах")
         self.assertNotContains(response, 'id="detail-map"')
 
+    @override_settings(YANDEX_TILES_API_KEY="", MAP_LOCAL_FALLBACK=True)
     def test_catalog_and_poll_list_query_counts_do_not_grow_with_rows(self):
         for start, size in ((0, 1), (1, 5)):
             for _ in range(start, size):
@@ -90,7 +116,7 @@ class CatalogFeedTests(CatalogCase):
                 Comment.objects.create(initiative=idea, author=self.author, state=Comment.State.APPROVED)
                 Comment.objects.create(initiative=idea, author=self.author, state=Comment.State.PENDING)
             with self.subTest(size=size):
-                with self.assertNumQueries(5):
+                with self.assertNumQueries(6):
                     catalog = self.client.get(self.url("index"))
                 with self.assertNumQueries(3):
                     voting = self.client.get(reverse("polls:index"))

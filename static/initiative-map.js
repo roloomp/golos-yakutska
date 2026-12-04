@@ -32,10 +32,34 @@ export async function createInitiativeMap(container, center, zoom) {
     .setView(center, zoom);
   // Контейнер только что показан: пересчитываем размер, иначе Leaflet может не запросить тайлы.
   requestAnimationFrame(() => map.invalidateSize());
-  L.DomEvent.disableClickPropagation(container.querySelector(".initiative-map-attribution"));
-  const tileUrl = container.dataset.tilesKey ? "https://tiles.api-maps.yandex.ru/v1/tiles/"
-    + `?x={x}&y={y}&z={z}&lang=ru_RU&l=map&projection=web_mercator&apikey=${encodeURIComponent(container.dataset.tilesKey)}`
-    : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-  const tiles = L.tileLayer(tileUrl, {maxZoom: 20, maxNativeZoom: container.dataset.tilesKey ? 20 : 19, referrerPolicy: "strict-origin-when-cross-origin"});
+  const yandex = container.querySelector(".initiative-map-attribution:not(.osm-credit)");
+  const osm = container.querySelector(".osm-credit");
+  container.querySelectorAll(".initiative-map-attribution").forEach(link => L.DomEvent.disableClickPropagation(link));
+  const osmUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const key = container.dataset.tilesKey;
+  const tileUrl = key ? "https://tiles.api-maps.yandex.ru/v1/tiles/"
+    + `?x={x}&y={y}&z={z}&lang=ru_RU&l=map&projection=web_mercator&apikey=${encodeURIComponent(key)}`
+    : osmUrl;
+  const tiles = L.tileLayer(tileUrl, {
+    maxZoom: 20, maxNativeZoom: key ? 20 : 19, referrerPolicy: "strict-origin-when-cross-origin",
+  });
+  let canSwitch = Boolean(yandex && osm);
+  let tileLoaded = false;
+  tiles.on("loading", () => { tileLoaded = false; });
+  tiles.on("tileload", () => { tileLoaded = true; });
+  tiles.on("load", () => {
+    // Частично загруженная подложка остаётся видимой. Переключаемся, если тайлы недоступны.
+    if (tileLoaded || container.querySelector(".leaflet-tile-loaded")) return;
+    if (!canSwitch) {
+      tiles.fire("basemaperror");
+      return;
+    }
+    canSwitch = false;
+    yandex.hidden = true;
+    osm.hidden = false;
+    tiles.remove();
+    tiles.options.maxNativeZoom = 19;
+    tiles.setUrl(osmUrl, true).addTo(map);
+  });
   return {map, tiles};
 }

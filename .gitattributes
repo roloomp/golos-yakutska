@@ -4,3 +4,5 @@
 *.pdf binary
 *.docx binary
 *.mo binary
+static/vendor/leaflet-1.9.4/leaflet.css -text
+static/vendor/leaflet-1.9.4/leaflet.js -text

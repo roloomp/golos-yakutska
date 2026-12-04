@@ -30,6 +30,12 @@ DEMO_PHOTOS = {
     "gagarina": "city-at-dusk.webp",
 }
 
+CITY_COVERS = (
+    "yakutsk-lenin-square.webp",
+    "yakutsk-prospekt-lenina.webp",
+    "yakutsk-microdistrict-203.webp",
+)
+
 
 # PostgreSQL with locale C does not fold Cyrillic case.
 SEARCH_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯҔҤӨҺҮ"
@@ -99,6 +105,10 @@ def card_rows(items):
              "author__display_name", "author_id", "category__name", "demo_slug", "cover_id", "comment_count", "voting")
 
 
+def city_photo(initiative_id):
+    return static("city/" + CITY_COVERS[initiative_id % len(CITY_COVERS)])
+
+
 def decorate_card(item):
     slug = item.pop("demo_slug")
     item["is_demo"] = bool(slug)
@@ -110,11 +120,10 @@ def decorate_card(item):
     category = item.pop("category__name")
     item["kind_label"] = Initiative.Kind(item["kind"]).label if item["kind"] else ""
     item["category"] = gettext(category) if category else gettext("Без категории")
-    item["cover"] = ""
     if item["cover_id"]:
         item["cover"] = reverse("catalog:photo", args=[item["cover_id"]])
-    elif slug in DEMO_PHOTOS:
-        item["cover"] = static("city/" + DEMO_PHOTOS[slug])
+    else:
+        item["cover"] = city_photo(item["id"])
     return item
 
 
